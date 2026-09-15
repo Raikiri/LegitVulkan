@@ -138,17 +138,22 @@ namespace legit
 
   struct StorageImageBinding
   {
-    StorageImageBinding() : imageView(nullptr) {}
-    StorageImageBinding(const legit::ImageView *_imageView, uint32_t _shaderBindingId) : imageView(_imageView), shaderBindingId(_shaderBindingId)
+    StorageImageBinding() {}
+    StorageImageBinding(uint32_t _shaderBindingId, const legit::ImageView *_imageView) : shaderBindingId(_shaderBindingId)
     {
       assert(_imageView);
+      imageViews.push_back(_imageView);
+    }
+    StorageImageBinding(uint32_t _shaderBindingId, const std::vector<const legit::ImageView *> &imageViews) : shaderBindingId(_shaderBindingId)
+    {
+      this->imageViews = imageViews;
     }
     bool operator < (const StorageImageBinding &other) const
     {
-      return std::tie(imageView, shaderBindingId) < std::tie(other.imageView, other.shaderBindingId);
+      return std::tie(imageViews, shaderBindingId) < std::tie(other.imageViews, other.shaderBindingId);
     }
-    const legit::ImageView *imageView;
-    uint32_t shaderBindingId;
+    std::vector<const legit::ImageView *> imageViews;
+    uint32_t shaderBindingId = uint32_t(-1);
   };
 
   struct AccelerationStructureBinding
@@ -267,10 +272,11 @@ namespace legit
     {
       bool operator<(const StorageImageData &other) const
       {
-        return std::tie(name, shaderBindingIndex) < std::tie(other.name, other.shaderBindingIndex);
+        return std::tie(name, count, shaderBindingIndex) < std::tie(other.name, other.count, other.shaderBindingIndex);
       }
 
       std::string name;
+      uint32_t count;
       uint32_t shaderBindingIndex;
       vk::ShaderStageFlags stageFlags;
     };
@@ -568,7 +574,17 @@ namespace legit
       auto imageId = GetStorageImageId(imageName);
       assert(imageId.IsValid());
       auto storageImageInfo = GetStorageImageInfo(imageId);
-      return StorageImageBinding(_imageView, storageImageInfo.shaderBindingIndex);
+      return StorageImageBinding(storageImageInfo.shaderBindingIndex, _imageView);
+    }
+    
+    StorageImageBinding MakeStorageImageBinding(std::string imageName, std::vector<const legit::ImageView*> _imageViews) const
+    {
+      auto imageId = GetStorageImageId(imageName);
+      assert(imageId.IsValid());
+      auto storageImageInfo = GetStorageImageInfo(imageId);
+      
+      assert(storageImageInfo.count == 0 || storageImageInfo.count == _imageViews.size());
+      return StorageImageBinding(storageImageInfo.shaderBindingIndex, _imageViews);
     }
     
     size_t GetAccelerationStructuresCount() const
@@ -875,6 +891,7 @@ namespace legit
 
             dstStorageImage.shaderBindingIndex = srcStorageImage.shaderBindingIndex;
             dstStorageImage.name = srcStorageImage.name;
+            dstStorageImage.count = srcStorageImage.count;
             dstStorageImage.stageFlags = srcStorageImage.stageFlags;
           }
           else
@@ -883,6 +900,7 @@ namespace legit
             dstStorageImage.stageFlags |= srcStorageImage.stageFlags;
             assert(srcStorageImage.shaderBindingIndex == dstStorageImage.shaderBindingIndex);
             assert(srcStorageImage.name == dstStorageImage.name);
+            assert(srcStorageImage.count == dstStorageImage.count);
           }
         }
       }
@@ -1316,6 +1334,7 @@ namespace legit
 
         for (auto image : setResources[setIndex].storageImages)
         {
+          auto imageType = compiler.get_type(image.type_id);
           auto imageSamplerId = DescriptorSetLayoutKey::ImageSamplerId(descriptorSetLayoutKey.imageSamplerDatum.size());
 
           uint32_t shaderBindingIndex = compiler.get_decoration(image.id, spv::DecorationBinding);
@@ -1324,6 +1343,7 @@ namespace legit
           storageImageData.shaderBindingIndex = shaderBindingIndex;
           storageImageData.stageFlags = stageFlags;
           storageImageData.name = image.name;
+          storageImageData.count = imageType.array.size() == 1 ? imageType.array[0] : 1u;
           //type?
         }
         

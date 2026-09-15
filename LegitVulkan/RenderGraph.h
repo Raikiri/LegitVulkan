@@ -618,6 +618,11 @@ namespace legit
           storageImageBindings.push_back(shaderDataSetInfo->MakeStorageImageBinding(name, imageView));
           return *this;
         }
+        DescriptorSetBindings &AddStorageImageBinding(std::string name, std::vector<const legit::ImageView *> imageViews)
+        {
+          storageImageBindings.push_back(shaderDataSetInfo->MakeStorageImageBinding(name, imageViews));
+          return *this;
+        }
         DescriptorSetBindings &AddStorageBufferBinding(std::string name, const legit::Buffer *buffer)
         {
           storageBufferBindings.push_back(shaderDataSetInfo->MakeStorageBufferBinding(name, buffer));
@@ -1276,7 +1281,10 @@ namespace legit
 
               for (auto &binding : bindings.storageImageBindings)
               {
-                AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(binding.imageView, ImageUsageTypes::GraphicsShaderReadWrite));
+                for(const auto *imageView : binding.imageViews)
+                {
+                  AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::GraphicsShaderReadWrite));
+                }
               }
 
               for (auto storageBuffer : bindings.storageBufferBindings)
@@ -1483,7 +1491,10 @@ namespace legit
 
               for (auto &binding : bindings.storageImageBindings)
               {
-                AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(binding.imageView, ImageUsageTypes::ComputeShaderReadWrite));
+                for(const auto *imageView : binding.imageViews)
+                {
+                  AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::ComputeShaderReadWrite));
+                }
               }
 
               for (auto storageBuffer : bindings.storageBufferBindings)

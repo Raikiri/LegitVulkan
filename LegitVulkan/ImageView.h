@@ -41,11 +41,14 @@ namespace legit
 
       vk::ImageViewType viewType;
       if (imageData->GetType() == vk::ImageType::e1D)
-        viewType = vk::ImageViewType::e1D;
+        viewType = arrayLayersCount == 1u ? vk::ImageViewType::e1D : vk::ImageViewType::e1DArray;
       if (imageData->GetType() == vk::ImageType::e2D)
-        viewType = vk::ImageViewType::e2D;
+        viewType = arrayLayersCount == 1u ? vk::ImageViewType::e2D : vk::ImageViewType::e2DArray;
       if (imageData->GetType() == vk::ImageType::e3D)
+      {
+        assert(arrayLayersCount == 1u);
         viewType = vk::ImageViewType::e3D;
+      }
 
 
       auto imageViewCreateInfo = vk::ImageViewCreateInfo()

@@ -404,7 +404,15 @@ namespace legit
         assert(bufferInfoStart == bufferInfosCount);
 
         assert(setBindings.storageImageBindings.size() == setLayoutKey.GetStorageImagesCount());
-        std::vector<vk::DescriptorImageInfo> storageImageInfos(setBindings.storageImageBindings.size());
+        
+        size_t storageImageViewsCount = 0;
+        for (size_t storageImageIndex = 0; storageImageIndex < setBindings.storageImageBindings.size(); storageImageIndex++)
+        {
+          storageImageViewsCount += setBindings.storageImageBindings[storageImageIndex].imageViews.size();
+        }
+        
+        std::vector<vk::DescriptorImageInfo> storageImageInfos(storageImageViewsCount);
+        size_t storageImageViewsStart = 0;
         for (size_t storageImageIndex = 0; storageImageIndex < setBindings.storageImageBindings.size(); storageImageIndex++)
         {
           auto &storageBinding = setBindings.storageImageBindings[storageImageIndex];
@@ -416,22 +424,27 @@ namespace legit
             //assert(storageImageData.format == storageBinding.format);
           }
 
-          storageImageInfos[storageImageIndex] = vk::DescriptorImageInfo()
-            .setImageView(storageBinding.imageView->GetHandle())
-            .setImageLayout(vk::ImageLayout::eGeneral);
+          for(size_t arrIndex = 0; arrIndex < storageBinding.imageViews.size(); arrIndex++)
+          {
+            storageImageInfos[storageImageViewsStart + arrIndex] = vk::DescriptorImageInfo()
+              .setImageView(storageBinding.imageViews[arrIndex]->GetHandle())
+              .setImageLayout(vk::ImageLayout::eGeneral);
+          }
 
           if(setBindings.imageSamplerBindings.size() > 0)
             storageImageInfos[storageImageIndex].setSampler(setBindings.imageSamplerBindings[0].sampler->GetHandle());
 
           auto setWrite = vk::WriteDescriptorSet()
-            .setDescriptorCount(1)
+            .setDescriptorCount(storageBinding.imageViews.size())
             .setDescriptorType(vk::DescriptorType::eStorageImage)
             .setDstBinding(storageBinding.shaderBindingId)
             .setDstSet(descriptorSet.get())
-            .setPImageInfo(&storageImageInfos[storageImageIndex]);
+            .setPImageInfo(storageImageInfos.data() + storageImageViewsStart);
 
           setWrites.push_back(setWrite);
+          storageImageViewsStart += storageBinding.imageViews.size();
         }
+        assert(storageImageViewsStart == storageImageViewsCount);
         
         assert(setBindings.accelerationStructureBindings.size() == setLayoutKey.GetAccelerationStructuresCount());
         std::vector<vk::WriteDescriptorSetAccelerationStructureKHR> accelerationStructureWrites(setBindings.accelerationStructureBindings.size());
