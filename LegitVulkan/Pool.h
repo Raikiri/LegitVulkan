@@ -6,10 +6,10 @@ namespace Utils
   {
     struct Id
     {
-      Id(size_t val) : asInt(val) {}
-      Id() : asInt(size_t(-1)) {}
-      bool operator == (const Id &other) const { return this->asInt == other.asInt; }
-      size_t asInt;
+      Id(size_t val) : as_int(val) {}
+      Id() : as_int(size_t(-1)) {}
+      bool operator == (const Id &other) const { return this->as_int == other.as_int; }
+      size_t as_int;
     };
     struct Iterator
     {
@@ -25,17 +25,17 @@ namespace Utils
       }
       void operator++()
       {
-        id.asInt++;
+        id.as_int++;
         Skip();
       }
       bool operator != (const Iterator &other)
       {
-        return this->id.asInt != other.id.asInt;
+        return this->id.as_int != other.id.as_int;
       }
     private:
       void Skip()
       {
-        for (; id.asInt < pool.GetSize() && !pool.IsPresent(id); id.asInt++);
+        for (; id.as_int < pool.GetSize() && !pool.IsPresent(id); id.as_int++);
       }
       Id id;
       Pool<T> &pool;
@@ -52,41 +52,41 @@ namespace Utils
 
     Id Add(T &&elem)
     {
-      if (freeIds.size() > 0)
+      if (free_ids.size() > 0)
       {
-        Id id = { freeIds.back() };
-        freeIds.pop_back();
-        data[id.asInt] = std::move(elem);
-        isPresent[id.asInt] = true;
+        Id id = { free_ids.back() };
+        free_ids.pop_back();
+        data[id.as_int] = std::move(elem);
+        is_present[id.as_int] = true;
         return id;
       }
       else
       {
         Id id = { data.size() };
         data.emplace_back(std::move(elem));
-        isPresent.push_back(true);
+        is_present.push_back(true);
         return id;
       }
     }
     void Release(const Id &id)
     {
-      assert(isPresent[id.asInt]);
-      isPresent[id.asInt] = false;
-      freeIds.push_back(id);
+      assert(is_present[id.as_int]);
+      is_present[id.as_int] = false;
+      free_ids.push_back(id);
     }
     const T& Get(const Id &id) const
     {
-      assert(id.asInt != size_t(-1));
-      assert(id.asInt < data.size());
-      assert(isPresent[id.asInt]);
-      return data[id.asInt];
+      assert(id.as_int != size_t(-1));
+      assert(id.as_int < data.size());
+      assert(is_present[id.as_int]);
+      return data[id.as_int];
     }
     T& Get(const Id &id)
     {
-      assert(id.asInt != size_t(-1));
-      assert(id.asInt < data.size());
-      assert(isPresent[id.asInt]);
-      return data[id.asInt];
+      assert(id.as_int != size_t(-1));
+      assert(id.as_int < data.size());
+      assert(is_present[id.as_int]);
+      return data[id.as_int];
     }
     size_t GetSize()
     {
@@ -94,11 +94,11 @@ namespace Utils
     }
     bool IsPresent(Id id)
     {
-      return isPresent[id.asInt];
+      return is_present[id.as_int];
     }
   private:
     std::vector<T> data;
-    std::vector<bool> isPresent;
-    std::vector<Id> freeIds;
+    std::vector<bool> is_present;
+    std::vector<Id> free_ids;
   };
 }

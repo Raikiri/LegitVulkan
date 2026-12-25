@@ -35,111 +35,111 @@ namespace legit
   class ImageCache
   {
   public:
-    ImageCache(vk::PhysicalDevice _physicalDevice, vk::Device _logicalDevice, vk::detail::DispatchLoaderDynamic _loader) : physicalDevice(_physicalDevice), logicalDevice(_logicalDevice), loader(_loader)
+    ImageCache(vk::PhysicalDevice _physicalDevice, vk::Device _logicalDevice, vk::detail::DispatchLoaderDynamic _loader) : physical_device(_physicalDevice), logical_device(_logicalDevice), loader(_loader)
     {}
 
     struct ImageKey
     {
       bool operator < (const ImageKey &other) const
       {
-        auto lUsageFlags = VkMemoryMapFlags(usageFlags);
-        auto rUsageFlags = VkMemoryMapFlags(other.usageFlags);
-        return std::tie(format, mipsCount, arrayLayersCount, lUsageFlags, size.x, size.y, size.z) < std::tie(other.format, other.mipsCount, other.arrayLayersCount, rUsageFlags, other.size.x, other.size.y, other.size.z);
+        auto l_usage_flags = VkMemoryMapFlags(usage_flags);
+        auto r_usage_flags = VkMemoryMapFlags(other.usage_flags);
+        return std::tie(format, mips_count, array_layers_count, l_usage_flags, size.x, size.y, size.z) < std::tie(other.format, other.mips_count, other.array_layers_count, r_usage_flags, other.size.x, other.size.y, other.size.z);
       }
       vk::Format format;
-      vk::ImageUsageFlags usageFlags;
-      uint32_t mipsCount;
-      uint32_t arrayLayersCount;
+      vk::ImageUsageFlags usage_flags;
+      uint32_t mips_count;
+      uint32_t array_layers_count;
       glm::uvec3 size;
-      std::string debugName;
+      std::string debug_name;
     };
 
     void Release()
     {
-      for (auto &cacheEntry : imageCache)
+      for (auto &cache_entry : image_cache)
       {
-        cacheEntry.second.usedCount = 0;
+        cache_entry.second.used_count = 0;
       }
     }
 
     void PurgeUnused()
     {
-      std::vector<ImageKey> toRemoveKeys;
-      for (auto& cacheEntry : imageCache)
+      std::vector<ImageKey> to_remove_keys;
+      for (auto& cache_entry : image_cache)
       {
-        assert(cacheEntry.second.usedCount <= cacheEntry.second.images.size());
-        cacheEntry.second.images.resize(cacheEntry.second.usedCount);
-        if (cacheEntry.second.usedCount == 0)
-          toRemoveKeys.push_back(cacheEntry.first);
+        assert(cache_entry.second.used_count <= cache_entry.second.images.size());
+        cache_entry.second.images.resize(cache_entry.second.used_count);
+        if (cache_entry.second.used_count == 0)
+          to_remove_keys.push_back(cache_entry.first);
       }
-      for (const auto& toRemoveKey: toRemoveKeys)
+      for (const auto& to_remove_key: to_remove_keys)
       {
-        imageCache.erase(toRemoveKey);
+        image_cache.erase(to_remove_key);
       }
     }
 
-    legit::ImageData *GetImage(ImageKey imageKey)
+    legit::ImageData *GetImage(ImageKey image_key)
     {
-      auto &cacheEntry = imageCache[imageKey];
-      if (cacheEntry.usedCount + 1 > cacheEntry.images.size())
+      auto &cache_entry = image_cache[image_key];
+      if (cache_entry.used_count + 1 > cache_entry.images.size())
       {
-        vk::ImageCreateInfo imageCreateInfo;
-        if(imageKey.size.z == glm::u32(-1))
-          imageCreateInfo = legit::Image::CreateInfo2d(glm::uvec2(imageKey.size.x, imageKey.size.y), imageKey.mipsCount, imageKey.arrayLayersCount, imageKey.format, imageKey.usageFlags);
+        vk::ImageCreateInfo image_create_info;
+        if(image_key.size.z == glm::u32(-1))
+          image_create_info = legit::Image::CreateInfo2d(glm::uvec2(image_key.size.x, image_key.size.y), image_key.mips_count, image_key.array_layers_count, image_key.format, image_key.usage_flags);
         else
-          imageCreateInfo = legit::Image::CreateInfoVolume(imageKey.size, imageKey.mipsCount, imageKey.arrayLayersCount, imageKey.format, imageKey.usageFlags);
-        auto newImage = std::unique_ptr<legit::Image>(new legit::Image(physicalDevice, logicalDevice, imageCreateInfo));
-        Core::SetObjectDebugName(logicalDevice, loader, newImage->GetImageData()->GetHandle(), imageKey.debugName);
-        cacheEntry.images.emplace_back(std::move(newImage));
+          image_create_info = legit::Image::CreateInfoVolume(image_key.size, image_key.mips_count, image_key.array_layers_count, image_key.format, image_key.usage_flags);
+        auto new_image = std::unique_ptr<legit::Image>(new legit::Image(physical_device, logical_device, image_create_info));
+        Core::SetObjectDebugName(logical_device, loader, new_image->GetImageData()->GetHandle(), image_key.debug_name);
+        cache_entry.images.emplace_back(std::move(new_image));
       }
-      return cacheEntry.images[cacheEntry.usedCount++]->GetImageData();
+      return cache_entry.images[cache_entry.used_count++]->GetImageData();
     }
   private:
     struct ImageCacheEntry
     {
-      ImageCacheEntry() : usedCount(0) {}
+      ImageCacheEntry() : used_count(0) {}
       std::vector<std::unique_ptr<legit::Image> > images;
-      size_t usedCount;
+      size_t used_count;
     };
-    std::map<ImageKey, ImageCacheEntry> imageCache;
-    vk::PhysicalDevice physicalDevice;
-    vk::Device logicalDevice;
+    std::map<ImageKey, ImageCacheEntry> image_cache;
+    vk::PhysicalDevice physical_device;
+    vk::Device logical_device;
     vk::detail::DispatchLoaderDynamic loader;
   };
 
   class ImageViewCache
   {
   public:
-    ImageViewCache(vk::PhysicalDevice _physicalDevice, vk::Device _logicalDevice) : physicalDevice(_physicalDevice), logicalDevice(_logicalDevice)
+    ImageViewCache(vk::PhysicalDevice _physicalDevice, vk::Device _logicalDevice) : physical_device(_physicalDevice), logical_device(_logicalDevice)
     {}
     struct ImageViewKey
     {
       legit::ImageData *image;
-      ImageSubresourceRange subresourceRange;
-      std::string debugName;
+      ImageSubresourceRange subresource_range;
+      std::string debug_name;
       bool operator < (const ImageViewKey &other) const
       {
-        return std::tie(image, subresourceRange) < std::tie(other.image, other.subresourceRange);
+        return std::tie(image, subresource_range) < std::tie(other.image, other.subresource_range);
       }
     };
 
-    legit::ImageView *GetImageView(ImageViewKey imageViewKey)
+    legit::ImageView *GetImageView(ImageViewKey image_view_key)
     {
-      auto &imageView = imageViewCache[imageViewKey];
-      if (!imageView)
-        imageView = std::unique_ptr<legit::ImageView>(new legit::ImageView(
-          logicalDevice,
-          imageViewKey.image,
-          imageViewKey.subresourceRange.baseMipLevel,
-          imageViewKey.subresourceRange.mipsCount,
-          imageViewKey.subresourceRange.baseArrayLayer,
-          imageViewKey.subresourceRange.arrayLayersCount));
-      return imageView.get();
+      auto &image_view = image_view_cache[image_view_key];
+      if (!image_view)
+        image_view = std::unique_ptr<legit::ImageView>(new legit::ImageView(
+          logical_device,
+          image_view_key.image,
+          image_view_key.subresource_range.base_mip_level,
+          image_view_key.subresource_range.mips_count,
+          image_view_key.subresource_range.base_array_layer,
+          image_view_key.subresource_range.array_layers_count));
+      return image_view.get();
     }
   private:
-    std::map<ImageViewKey, std::unique_ptr<legit::ImageView> > imageViewCache;
-    vk::PhysicalDevice physicalDevice;
-    vk::Device logicalDevice;
+    std::map<ImageViewKey, std::unique_ptr<legit::ImageView> > image_view_cache;
+    vk::PhysicalDevice physical_device;
+    vk::Device logical_device;
   };
 
 
@@ -148,68 +148,68 @@ namespace legit
   class BufferCache
   {
   public:
-    BufferCache(vk::PhysicalDevice _physicalDevice, vk::Device _logicalDevice) : physicalDevice(_physicalDevice), logicalDevice(_logicalDevice)
+    BufferCache(vk::PhysicalDevice _physicalDevice, vk::Device _logicalDevice) : physical_device(_physicalDevice), logical_device(_logicalDevice)
     {}
 
     struct BufferKey
     {
-      uint32_t elementSize;
-      uint32_t elementsCount;
+      uint32_t element_size;
+      uint32_t elements_count;
       bool operator < (const BufferKey &other) const
       {
-        return std::tie(elementSize, elementsCount) < std::tie(other.elementSize, other.elementsCount);
+        return std::tie(element_size, elements_count) < std::tie(other.element_size, other.elements_count);
       }
     };
 
     void Release()
     {
-      for (auto &cacheEntry : bufferCache)
+      for (auto &cache_entry : buffer_cache)
       {
-        cacheEntry.second.usedCount = 0;
+        cache_entry.second.used_count = 0;
       }
     }
 
     void PurgeUnused()
     {
-      std::vector<BufferKey> toRemoveKeys;
-      for (auto& cacheEntry : bufferCache)
+      std::vector<BufferKey> to_remove_keys;
+      for (auto& cache_entry : buffer_cache)
       {
-        assert(cacheEntry.second.usedCount <= cacheEntry.second.buffers.size());
-        cacheEntry.second.buffers.resize(cacheEntry.second.usedCount);
-        if (cacheEntry.second.usedCount == 0)
-          toRemoveKeys.push_back(cacheEntry.first);
+        assert(cache_entry.second.used_count <= cache_entry.second.buffers.size());
+        cache_entry.second.buffers.resize(cache_entry.second.used_count);
+        if (cache_entry.second.used_count == 0)
+          to_remove_keys.push_back(cache_entry.first);
       }
-      for (const auto& toRemoveKey : toRemoveKeys)
+      for (const auto& to_remove_key : to_remove_keys)
       {
-        bufferCache.erase(toRemoveKey);
+        buffer_cache.erase(to_remove_key);
       }
     }
 
-    legit::Buffer *GetBuffer(BufferKey bufferKey)
+    legit::Buffer *GetBuffer(BufferKey buffer_key)
     {
-      auto &cacheEntry = bufferCache[bufferKey];
-      if (cacheEntry.usedCount + 1 > cacheEntry.buffers.size())
+      auto &cache_entry = buffer_cache[buffer_key];
+      if (cache_entry.used_count + 1 > cache_entry.buffers.size())
       {
-        auto newBuffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(
-          physicalDevice,
-          logicalDevice,
-          bufferKey.elementSize * bufferKey.elementsCount,
+        auto new_buffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(
+          physical_device,
+          logical_device,
+          buffer_key.element_size * buffer_key.elements_count,
           vk::BufferUsageFlagBits::eStorageBuffer,
           vk::MemoryPropertyFlagBits::eDeviceLocal));
-        cacheEntry.buffers.emplace_back(std::move(newBuffer));
+        cache_entry.buffers.emplace_back(std::move(new_buffer));
       }
-      return cacheEntry.buffers[cacheEntry.usedCount++].get();
+      return cache_entry.buffers[cache_entry.used_count++].get();
     }
   private:
     struct BufferCacheEntry
     {
-      BufferCacheEntry() : usedCount(0) {}
+      BufferCacheEntry() : used_count(0) {}
       std::vector<std::unique_ptr<legit::Buffer> > buffers;
-      size_t usedCount;
+      size_t used_count;
     };
-    std::map<BufferKey, BufferCacheEntry> bufferCache;
-    vk::PhysicalDevice physicalDevice;
-    vk::Device logicalDevice;
+    std::map<BufferKey, BufferCacheEntry> buffer_cache;
+    vk::PhysicalDevice physical_device;
+    vk::Device logical_device;
   };
 
 
@@ -232,86 +232,86 @@ namespace legit
     struct ImageHandleInfo
     {
       ImageHandleInfo() {}
-      ImageHandleInfo(RenderGraph *renderGraph, ImageProxyId imageProxyId)
+      ImageHandleInfo(RenderGraph *render_graph, ImageProxyId image_proxy_id)
       {
-        this->renderGraph = renderGraph;
-        this->imageProxyId = imageProxyId;
+        this->render_graph = render_graph;
+        this->image_proxy_id = image_proxy_id;
       }
       void Reset()
       {
-        renderGraph->DeleteImage(imageProxyId);
+        render_graph->DeleteImage(image_proxy_id);
       }
       ImageProxyId Id() const
       {
-        return imageProxyId;
+        return image_proxy_id;
       }
       void SetDebugName(std::string name) const
       {
-        renderGraph->SetImageProxyDebugName(imageProxyId, name);
+        render_graph->SetImageProxyDebugName(image_proxy_id, name);
       }
     private:
-      RenderGraph *renderGraph;
-      ImageProxyId imageProxyId;
+      RenderGraph *render_graph;
+      ImageProxyId image_proxy_id;
       friend class RenderGraph;
     };
 
     struct ImageViewHandleInfo
     {
       ImageViewHandleInfo() {}
-      ImageViewHandleInfo(RenderGraph *renderGraph, ImageViewProxyId imageViewProxyId)
+      ImageViewHandleInfo(RenderGraph *render_graph, ImageViewProxyId image_view_proxy_id)
       {
-        this->renderGraph = renderGraph;
-        this->imageViewProxyId = imageViewProxyId;
+        this->render_graph = render_graph;
+        this->image_view_proxy_id = image_view_proxy_id;
       }
       void Reset()
       {
-        renderGraph->DeleteImageView(imageViewProxyId);
+        render_graph->DeleteImageView(image_view_proxy_id);
       }
       ImageViewProxyId Id() const
       {
-        return imageViewProxyId;
+        return image_view_proxy_id;
       }
       void SetDebugName(std::string name) const
       {
-        renderGraph->SetImageViewProxyDebugName(imageViewProxyId, name);
+        render_graph->SetImageViewProxyDebugName(image_view_proxy_id, name);
       }
     private:
-      RenderGraph *renderGraph;
-      ImageViewProxyId imageViewProxyId;
+      RenderGraph *render_graph;
+      ImageViewProxyId image_view_proxy_id;
       friend class RenderGraph;
     };
     struct BufferHandleInfo
     {
       BufferHandleInfo() {}
-      BufferHandleInfo(RenderGraph *renderGraph, BufferProxyId bufferProxyId)
+      BufferHandleInfo(RenderGraph *render_graph, BufferProxyId buffer_proxy_id)
       {
-        this->renderGraph = renderGraph;
-        this->bufferProxyId = bufferProxyId;
+        this->render_graph = render_graph;
+        this->buffer_proxy_id = buffer_proxy_id;
       }
       void Reset()
       {
-        renderGraph->DeleteBuffer(bufferProxyId);
+        render_graph->DeleteBuffer(buffer_proxy_id);
       }
       BufferProxyId Id() const
       {
-        return bufferProxyId;
+        return buffer_proxy_id;
       }
     private:
-      RenderGraph *renderGraph;
-      BufferProxyId bufferProxyId;
+      RenderGraph *render_graph;
+      BufferProxyId buffer_proxy_id;
       friend class RenderGraph;
     };
 
   public:
     RenderGraph(vk::PhysicalDevice _physicalDevice, vk::Device _logicalDevice, vk::detail::DispatchLoaderDynamic _loader) :
-      physicalDevice(_physicalDevice),
-      logicalDevice(_logicalDevice),
+      physical_device(_physicalDevice),
+      logical_device(_logicalDevice),
       loader(_loader),
-      renderPassCache(_logicalDevice),
-      framebufferCache(_logicalDevice),
-      imageCache(_physicalDevice, _logicalDevice, _loader),
-      imageViewCache(_physicalDevice, _logicalDevice),
-      bufferCache(_physicalDevice, _logicalDevice)
+      render_pass_cache(_logicalDevice),
+      framebuffer_cache(_logicalDevice),
+      image_cache(_physicalDevice, _logicalDevice, _loader),
+      image_view_cache(_physicalDevice, _logicalDevice),
+      buffer_cache(_physicalDevice, _logicalDevice)
     {
     }
 
@@ -320,115 +320,115 @@ namespace legit
     using BufferProxyUnique = UniqueHandle<BufferHandleInfo, RenderGraph>;
 
 
-    ImageProxyUnique AddImage(vk::Format format, uint32_t mipsCount, uint32_t arrayLayersCount, glm::uvec2 size, vk::ImageUsageFlags usageFlags)
+    ImageProxyUnique AddImage(vk::Format format, uint32_t mips_count, uint32_t array_layers_count, glm::uvec2 size, vk::ImageUsageFlags usage_flags)
     {
-      return AddImage(format, mipsCount, arrayLayersCount, glm::uvec3(size.x, size.y, -1), usageFlags);
+      return AddImage(format, mips_count, array_layers_count, glm::uvec3(size.x, size.y, -1), usage_flags);
     }
-    ImageProxyUnique AddImage(vk::Format format, uint32_t mipsCount, uint32_t arrayLayersCount, glm::uvec3 size, vk::ImageUsageFlags usageFlags)
+    ImageProxyUnique AddImage(vk::Format format, uint32_t mips_count, uint32_t array_layers_count, glm::uvec3 size, vk::ImageUsageFlags usage_flags)
     {
-      ImageProxy imageProxy;
-      imageProxy.type = ImageProxy::Types::Transient;
-      imageProxy.imageKey.format = format;
-      imageProxy.imageKey.usageFlags = usageFlags;
-      imageProxy.imageKey.mipsCount = mipsCount;
-      imageProxy.imageKey.arrayLayersCount = arrayLayersCount;
-      imageProxy.imageKey.size = size;
+      ImageProxy image_proxy;
+      image_proxy.type = ImageProxy::Types::Transient;
+      image_proxy.image_key.format = format;
+      image_proxy.image_key.usage_flags = usage_flags;
+      image_proxy.image_key.mips_count = mips_count;
+      image_proxy.image_key.array_layers_count = array_layers_count;
+      image_proxy.image_key.size = size;
       
-      imageProxy.externalImage = nullptr;
-      auto uniqueProxyHandle = ImageProxyUnique(ImageHandleInfo(this, imageProxies.Add(std::move(imageProxy))));
-      std::string debugName = std::string("Graph image [") + std::to_string(size.x) + ", " + std::to_string(size.y) + ", Id=" + std::to_string(uniqueProxyHandle->Id().asInt) + "]" + vk::to_string(imageProxy.imageKey.format);
-      uniqueProxyHandle->SetDebugName(debugName);
-      return uniqueProxyHandle;
+      image_proxy.external_image = nullptr;
+      auto unique_proxy_handle = ImageProxyUnique(ImageHandleInfo(this, image_proxies.Add(std::move(image_proxy))));
+      std::string debug_name = std::string("Graph image [") + std::to_string(size.x) + ", " + std::to_string(size.y) + ", Id=" + std::to_string(unique_proxy_handle->Id().as_int) + "]" + vk::to_string(image_proxy.image_key.format);
+      unique_proxy_handle->SetDebugName(debug_name);
+      return unique_proxy_handle;
     }
     ImageProxyUnique AddExternalImage(legit::ImageData *image)
     {
-      ImageProxy imageProxy;
-      imageProxy.type = ImageProxy::Types::External;
-      imageProxy.externalImage = image;
-      imageProxy.imageKey.debugName = "External graph image";
-      return ImageProxyUnique(ImageHandleInfo(this, imageProxies.Add(std::move(imageProxy))));
+      ImageProxy image_proxy;
+      image_proxy.type = ImageProxy::Types::External;
+      image_proxy.external_image = image;
+      image_proxy.image_key.debug_name = "External graph image";
+      return ImageProxyUnique(ImageHandleInfo(this, image_proxies.Add(std::move(image_proxy))));
     }
-    ImageViewProxyUnique AddImageView(ImageProxyId imageProxyId, uint32_t baseMipLevel, uint32_t mipLevelsCount, uint32_t baseArrayLayer, uint32_t arrayLayersCount)
+    ImageViewProxyUnique AddImageView(ImageProxyId image_proxy_id, uint32_t base_mip_level, uint32_t mip_levels_count, uint32_t base_array_layer, uint32_t array_layers_count)
     {
-      ImageViewProxy imageViewProxy;
-      imageViewProxy.externalView = nullptr;
-      imageViewProxy.type = ImageViewProxy::Types::Transient;
-      imageViewProxy.imageProxyId = imageProxyId;
-      imageViewProxy.subresourceRange.baseMipLevel = baseMipLevel;
-      imageViewProxy.subresourceRange.mipsCount = mipLevelsCount;
-      imageViewProxy.subresourceRange.baseArrayLayer = baseArrayLayer;
-      imageViewProxy.subresourceRange.arrayLayersCount = arrayLayersCount;
-      imageViewProxy.debugName = "View";
-      return ImageViewProxyUnique(ImageViewHandleInfo(this, imageViewProxies.Add(std::move(imageViewProxy))));
+      ImageViewProxy image_view_proxy;
+      image_view_proxy.external_view = nullptr;
+      image_view_proxy.type = ImageViewProxy::Types::Transient;
+      image_view_proxy.image_proxy_id = image_proxy_id;
+      image_view_proxy.subresource_range.base_mip_level = base_mip_level;
+      image_view_proxy.subresource_range.mips_count = mip_levels_count;
+      image_view_proxy.subresource_range.base_array_layer = base_array_layer;
+      image_view_proxy.subresource_range.array_layers_count = array_layers_count;
+      image_view_proxy.debug_name = "View";
+      return ImageViewProxyUnique(ImageViewHandleInfo(this, image_view_proxies.Add(std::move(image_view_proxy))));
     }
-    ImageViewProxyUnique AddExternalImageView(legit::ImageView *imageView, legit::ImageUsageTypes usageType = legit::ImageUsageTypes::Unknown)
+    ImageViewProxyUnique AddExternalImageView(legit::ImageView *image_view, legit::ImageUsageTypes usage_type = legit::ImageUsageTypes::Unknown)
     {
-      ImageViewProxy imageViewProxy;
-      imageViewProxy.externalView = imageView;
-      imageViewProxy.externalUsageType = usageType;
-      imageViewProxy.type = ImageViewProxy::Types::External;
-      imageViewProxy.imageProxyId = ImageProxyId();
-      imageViewProxy.debugName = "External view";
-      return ImageViewProxyUnique(ImageViewHandleInfo(this, imageViewProxies.Add(std::move(imageViewProxy))));
+      ImageViewProxy image_view_proxy;
+      image_view_proxy.external_view = image_view;
+      image_view_proxy.external_usage_type = usage_type;
+      image_view_proxy.type = ImageViewProxy::Types::External;
+      image_view_proxy.image_proxy_id = ImageProxyId();
+      image_view_proxy.debug_name = "External view";
+      return ImageViewProxyUnique(ImageViewHandleInfo(this, image_view_proxies.Add(std::move(image_view_proxy))));
     }
   private:
-    void DeleteImage(ImageProxyId imageId)
+    void DeleteImage(ImageProxyId image_id)
     {
-      imageProxies.Release(imageId);
+      image_proxies.Release(image_id);
     }
 
-    void SetImageProxyDebugName(ImageProxyId imageId, std::string debugName)
+    void SetImageProxyDebugName(ImageProxyId image_id, std::string debug_name)
     {
-      imageProxies.Get(imageId).imageKey.debugName = debugName;
+      image_proxies.Get(image_id).image_key.debug_name = debug_name;
     }
-    void SetImageViewProxyDebugName(ImageViewProxyId imageViewId, std::string debugName)
+    void SetImageViewProxyDebugName(ImageViewProxyId image_view_id, std::string debug_name)
     {
-      imageViewProxies.Get(imageViewId).debugName = debugName;
-    }
-
-    void DeleteImageView(ImageViewProxyId imageViewId)
-    {
-      imageViewProxies.Release(imageViewId);
+      image_view_proxies.Get(image_view_id).debug_name = debug_name;
     }
 
-    void DeleteBuffer(BufferProxyId bufferId)
+    void DeleteImageView(ImageViewProxyId image_view_id)
     {
-      bufferProxies.Release(bufferId);
+      image_view_proxies.Release(image_view_id);
+    }
+
+    void DeleteBuffer(BufferProxyId buffer_id)
+    {
+      buffer_proxies.Release(buffer_id);
     }
   public:
 
-    glm::uvec2 GetMipSize(ImageProxyId imageProxyId, uint32_t mipLevel)
+    glm::uvec2 GetMipSize(ImageProxyId image_proxy_id, uint32_t mip_level)
     {
-      auto &imageProxy = imageProxies.Get(imageProxyId);
-      switch (imageProxy.type)
+      auto &image_proxy = image_proxies.Get(image_proxy_id);
+      switch (image_proxy.type)
       {
         case ImageProxy::Types::External:
         {
-          return imageProxy.externalImage->GetMipSize(mipLevel);
+          return image_proxy.external_image->GetMipSize(mip_level);
         }break;
         case ImageProxy::Types::Transient:
         {
-          glm::u32 mipMult = (1 << mipLevel);
-          return glm::uvec2(imageProxy.imageKey.size.x / mipMult, imageProxy.imageKey.size.y / mipMult);
+          glm::u32 mip_mult = (1 << mip_level);
+          return glm::uvec2(image_proxy.image_key.size.x / mip_mult, image_proxy.image_key.size.y / mip_mult);
         }break;
       }
       return glm::uvec2(-1, -1);
     }
 
-    glm::uvec2 GetMipSize(ImageViewProxyId imageViewProxyId, uint32_t mipOffset)
+    glm::uvec2 GetMipSize(ImageViewProxyId image_view_proxy_id, uint32_t mip_offset)
     {
-      auto &imageViewProxy = imageViewProxies.Get(imageViewProxyId);
-      switch (imageViewProxy.type)
+      auto &image_view_proxy = image_view_proxies.Get(image_view_proxy_id);
+      switch (image_view_proxy.type)
       {
         case ImageViewProxy::Types::External:
         {
-          uint32_t mipLevel = imageViewProxy.externalView->GetBaseMipLevel() + mipOffset;
-          return imageViewProxy.externalView->GetImageData()->GetMipSize(mipLevel);
+          uint32_t mip_level = image_view_proxy.external_view->GetBaseMipLevel() + mip_offset;
+          return image_view_proxy.external_view->GetImageData()->GetMipSize(mip_level);
         }break;
         case ImageViewProxy::Types::Transient:
         {
-          uint32_t mipLevel = imageViewProxy.subresourceRange.baseMipLevel + mipOffset;
-          return GetMipSize(imageViewProxy.imageProxyId, mipLevel);
+          uint32_t mip_level = image_view_proxy.subresource_range.base_mip_level + mip_offset;
+          return GetMipSize(image_view_proxy.image_proxy_id, mip_level);
         }break;
       }
       return glm::uvec2(-1, -1);
@@ -438,42 +438,42 @@ namespace legit
     template<typename BufferType>
     BufferProxyUnique AddBuffer(uint32_t count)
     {
-      BufferProxy bufferProxy;
-      bufferProxy.type = BufferProxy::Types::Transient;
-      bufferProxy.bufferKey.elementSize = sizeof(BufferType);
-      bufferProxy.bufferKey.elementsCount = count;
-      bufferProxy.externalBuffer = nullptr;
-      return BufferProxyUnique(BufferHandleInfo(this, bufferProxies.Add(std::move(bufferProxy))));
+      BufferProxy buffer_proxy;
+      buffer_proxy.type = BufferProxy::Types::Transient;
+      buffer_proxy.buffer_key.element_size = sizeof(BufferType);
+      buffer_proxy.buffer_key.elements_count = count;
+      buffer_proxy.external_buffer = nullptr;
+      return BufferProxyUnique(BufferHandleInfo(this, buffer_proxies.Add(std::move(buffer_proxy))));
     }
 
     BufferProxyUnique AddExternalBuffer(legit::Buffer *buffer)
     {
-      BufferProxy bufferProxy;
-      bufferProxy.type = BufferProxy::Types::External;
-      bufferProxy.bufferKey.elementSize = -1;
-      bufferProxy.bufferKey.elementsCount = -1;
-      bufferProxy.externalBuffer = buffer;
-      return BufferProxyUnique(BufferHandleInfo(this, bufferProxies.Add(std::move(bufferProxy))));
+      BufferProxy buffer_proxy;
+      buffer_proxy.type = BufferProxy::Types::External;
+      buffer_proxy.buffer_key.element_size = -1;
+      buffer_proxy.buffer_key.elements_count = -1;
+      buffer_proxy.external_buffer = buffer;
+      return BufferProxyUnique(BufferHandleInfo(this, buffer_proxies.Add(std::move(buffer_proxy))));
     }
 
     struct PassContext
     {
-      legit::ImageView *GetImageView(ImageViewProxyId imageViewProxyId)
+      legit::ImageView *GetImageView(ImageViewProxyId image_view_proxy_id)
       {
-        return resolvedImageViews[imageViewProxyId.asInt];
+        return resolved_image_views[image_view_proxy_id.as_int];
       }
-      legit::Buffer *GetBuffer(BufferProxyId bufferProxy)
+      legit::Buffer *GetBuffer(BufferProxyId buffer_proxy)
       {
-        return resolvedBuffers[bufferProxy.asInt];
+        return resolved_buffers[buffer_proxy.as_int];
       }
       vk::CommandBuffer GetCommandBuffer()
       {
-        return commandBuffer;
+        return command_buffer;
       }
     private:
-      std::vector<legit::ImageView *> resolvedImageViews;
-      std::vector<legit::Buffer *> resolvedBuffers;
-      vk::CommandBuffer commandBuffer;
+      std::vector<legit::ImageView *> resolved_image_views;
+      std::vector<legit::Buffer *> resolved_buffers;
+      vk::CommandBuffer command_buffer;
       friend class RenderGraph;
     };
 
@@ -481,10 +481,10 @@ namespace legit
     {
       legit::RenderPass *GetRenderPass()
       {
-        return renderPass;
+        return render_pass;
       }
     private:
-      legit::RenderPass *renderPass;
+      legit::RenderPass *render_pass;
       friend class RenderGraph;
     };
 
@@ -492,30 +492,30 @@ namespace legit
     {
       RenderPassDesc()
       {
-        profilerTaskName = "RenderPass";
-        profilerTaskColor = glm::packUnorm4x8(glm::vec4(1.0f, 0.5f, 0.0f, 1.0f));
+        profiler_task_name = "RenderPass";
+        profiler_task_color = glm::packUnorm4x8(glm::vec4(1.0f, 0.5f, 0.0f, 1.0f));
       }
       struct Attachment
       {
-        ImageViewProxyId imageViewProxyId;
-        vk::AttachmentLoadOp loadOp;
-        vk::ClearValue clearValue;
+        ImageViewProxyId image_view_proxy_id;
+        vk::AttachmentLoadOp load_op;
+        vk::ClearValue clear_value;
       };
       RenderPassDesc &SetColorAttachments(
         const std::vector<ImageViewProxyId> &_colorAttachmentViewProxies, 
         vk::AttachmentLoadOp _loadOp = vk::AttachmentLoadOp::eDontCare, 
         vk::ClearValue _clearValue = vk::ClearColorValue(std::array<float, 4>{1.0f, 0.5f, 0.0f, 1.0f}))
       {
-        this->colorAttachments.resize(_colorAttachmentViewProxies.size());
+        this->color_attachments.resize(_colorAttachmentViewProxies.size());
         for (size_t index = 0; index < _colorAttachmentViewProxies.size(); index++)
         {
-          this->colorAttachments[index] = { _colorAttachmentViewProxies [index], _loadOp, _clearValue};
+          this->color_attachments[index] = { _colorAttachmentViewProxies [index], _loadOp, _clearValue};
         }
         return *this;
       }
       RenderPassDesc &SetColorAttachments(std::vector<Attachment> &&_colorAttachments)
       {
-        this->colorAttachments = std::move(_colorAttachments);
+        this->color_attachments = std::move(_colorAttachments);
         return *this;
       }
 
@@ -524,118 +524,118 @@ namespace legit
         vk::AttachmentLoadOp _loadOp = vk::AttachmentLoadOp::eDontCare,
         vk::ClearValue _clearValue = vk::ClearDepthStencilValue(1.0f, 0))
       {
-        this->depthAttachment.imageViewProxyId = _depthAttachmentViewProxyId;
-        this->depthAttachment.loadOp = _loadOp;
-        this->depthAttachment.clearValue = _clearValue;
+        this->depth_attachment.image_view_proxy_id = _depthAttachmentViewProxyId;
+        this->depth_attachment.load_op = _loadOp;
+        this->depth_attachment.clear_value = _clearValue;
         return *this;
       }
       RenderPassDesc &SetDepthAttachment(Attachment _depthAttachment)
       {
-        this->depthAttachment = _depthAttachment;
+        this->depth_attachment = _depthAttachment;
         return *this;
       }
       RenderPassDesc& SetVertexBuffers(std::vector<BufferProxyId>&& _vertexBufferProxies)
       {
-        this->vertexBufferProxies = std::move(_vertexBufferProxies);
+        this->vertex_buffer_proxies = std::move(_vertexBufferProxies);
         return *this;
       }
 
       RenderPassDesc &SetInputImages(std::vector<ImageViewProxyId> &&_inputImageViewProxies)
       {
-        this->inputImageViewProxies = std::move(_inputImageViewProxies);
+        this->input_image_view_proxies = std::move(_inputImageViewProxies);
         return *this;
       }
       RenderPassDesc &SetStorageBuffers(std::vector<BufferProxyId> &&_inoutStorageBufferProxies)
       {
-        this->inoutStorageBufferProxies = _inoutStorageBufferProxies;
+        this->inout_storage_buffer_proxies = _inoutStorageBufferProxies;
         return *this;
       }
       RenderPassDesc &SetStorageImages(std::vector<ImageViewProxyId> &&_inoutStorageImageProxies)
       {
-        this->inoutStorageImageProxies = _inoutStorageImageProxies;
+        this->inout_storage_image_proxies = _inoutStorageImageProxies;
         return *this;
       }
       RenderPassDesc &SetRenderAreaExtent(vk::Extent2D _renderAreaExtent)
       {
-        this->renderAreaExtent = _renderAreaExtent;
+        this->render_area_extent = _renderAreaExtent;
         return *this;
       }
 
       RenderPassDesc &SetRecordFunc(std::function<void(RenderPassContext)> _recordFunc)
       {
-        this->recordFunc = _recordFunc;
+        this->record_func = _recordFunc;
         return *this;
       }
-      RenderPassDesc &SetProfilerInfo(uint32_t taskColor, std::string taskName)
+      RenderPassDesc &SetProfilerInfo(uint32_t task_color, std::string task_name)
       {
-        this->profilerTaskColor = taskColor;
-        this->profilerTaskName = taskName;
+        this->profiler_task_color = task_color;
+        this->profiler_task_name = task_name;
         return *this;
       }
 
-      std::vector<Attachment> colorAttachments;
-      Attachment depthAttachment;
+      std::vector<Attachment> color_attachments;
+      Attachment depth_attachment;
 
-      std::vector<ImageViewProxyId> inputImageViewProxies;
-      std::vector<BufferProxyId> vertexBufferProxies;
-      std::vector<BufferProxyId> inoutStorageBufferProxies;
-      std::vector<ImageViewProxyId> inoutStorageImageProxies;
+      std::vector<ImageViewProxyId> input_image_view_proxies;
+      std::vector<BufferProxyId> vertex_buffer_proxies;
+      std::vector<BufferProxyId> inout_storage_buffer_proxies;
+      std::vector<ImageViewProxyId> inout_storage_image_proxies;
 
-      vk::Extent2D renderAreaExtent;
-      std::function<void(RenderPassContext)> recordFunc;
+      vk::Extent2D render_area_extent;
+      std::function<void(RenderPassContext)> record_func;
 
-      std::string profilerTaskName;
-      uint32_t profilerTaskColor;
+      std::string profiler_task_name;
+      uint32_t profiler_task_color;
     };
 
     struct PassContext2
     {
       struct DescriptorSetBindings
       {
-        DescriptorSetBindings(const legit::PipelineCache::PipelineInfo &pipelineInfo, size_t setIndex) :
-          setIndex(setIndex),
-          shaderDataSetInfo(pipelineInfo.shaderProgram ? pipelineInfo.shaderProgram->GetSetInfo(setIndex) : pipelineInfo.computeShader->GetSetInfo(setIndex)),
-          pipelineLayout(pipelineInfo.pipelineLayout)
+        DescriptorSetBindings(const legit::PipelineCache::PipelineInfo &pipeline_info, size_t set_index) :
+          set_index(set_index),
+          shader_data_set_info(pipeline_info.shader_program ? pipeline_info.shader_program->GetSetInfo(set_index) : pipeline_info.compute_shader->GetSetInfo(set_index)),
+          pipeline_layout(pipeline_info.pipeline_layout)
         {
         }
-        DescriptorSetBindings &AddImageSamplerBinding(std::string name, const legit::ImageView *imageView, legit::Sampler *sampler)
+        DescriptorSetBindings &AddImageSamplerBinding(std::string name, const legit::ImageView *image_view, legit::Sampler *sampler)
         {
-          imageSamplerBindings.push_back(shaderDataSetInfo->MakeImageSamplerBinding(name, imageView, sampler));
+          image_sampler_bindings.push_back(shader_data_set_info->MakeImageSamplerBinding(name, image_view, sampler));
           return *this;
         }
-        DescriptorSetBindings &AddTextureBinding(std::string name, const legit::ImageView *imageView)
+        DescriptorSetBindings &AddTextureBinding(std::string name, const legit::ImageView *image_view)
         {
-          textureBindings.push_back(shaderDataSetInfo->MakeTextureBinding(name, imageView));
+          texture_bindings.push_back(shader_data_set_info->MakeTextureBinding(name, image_view));
           return *this;
         }
         DescriptorSetBindings &AddSamplerBinding(std::string name, const legit::Sampler *sampler)
         {
-          samplerBindings.push_back(shaderDataSetInfo->MakeSamplerBinding(name, sampler));
+          sampler_bindings.push_back(shader_data_set_info->MakeSamplerBinding(name, sampler));
           return *this;
         }
-        DescriptorSetBindings &AddStorageImageBinding(std::string name, const legit::ImageView *imageView)
+        DescriptorSetBindings &AddStorageImageBinding(std::string name, const legit::ImageView *image_view)
         {
-          storageImageBindings.push_back(shaderDataSetInfo->MakeStorageImageBinding(name, imageView));
+          storage_image_bindings.push_back(shader_data_set_info->MakeStorageImageBinding(name, image_view));
           return *this;
         }
-        DescriptorSetBindings &AddStorageImageBinding(std::string name, std::vector<const legit::ImageView *> imageViews)
+        DescriptorSetBindings &AddStorageImageBinding(std::string name, std::vector<const legit::ImageView *> image_views)
         {
-          storageImageBindings.push_back(shaderDataSetInfo->MakeStorageImageBinding(name, imageViews));
+          storage_image_bindings.push_back(shader_data_set_info->MakeStorageImageBinding(name, image_views));
           return *this;
         }
         DescriptorSetBindings &AddStorageBufferBinding(std::string name, const legit::Buffer *buffer)
         {
-          storageBufferBindings.push_back(shaderDataSetInfo->MakeStorageBufferBinding(name, buffer));
+          storage_buffer_bindings.push_back(shader_data_set_info->MakeStorageBufferBinding(name, buffer));
           return *this;
         }
         DescriptorSetBindings &AddStorageBufferBinding(std::string name, std::vector<const legit::Buffer*> buffers)
         {
-          storageBufferBindings.push_back(shaderDataSetInfo->MakeStorageBufferBinding(name, buffers));
+          storage_buffer_bindings.push_back(shader_data_set_info->MakeStorageBufferBinding(name, buffers));
           return *this;
         }
-        DescriptorSetBindings &AddAccelerationStructureBinding(std::string name, const legit::AccelerationStructure *accelerationStructure)
+        DescriptorSetBindings &AddAccelerationStructureBinding(std::string name, const legit::AccelerationStructure *acceleration_structure)
         {
-          accelerationStructureBindings.push_back(shaderDataSetInfo->MakeAccelerationStructureBinding(name, accelerationStructure));
+          acceleration_structure_bindings.push_back(shader_data_set_info->MakeAccelerationStructureBinding(name, acceleration_structure));
           return *this;
         }
         
@@ -647,79 +647,79 @@ namespace legit
         };
         
         template<typename T>
-        DescriptorSetBindings &AddUniformBinding(std::string name, const T *uniformData)
+        DescriptorSetBindings &AddUniformBinding(std::string name, const T *uniform_data)
         {
-          UniformBinding uniformBinding;
-          uniformBinding.name = name;
-          uniformBinding.data = uniformData;
-          uniformBinding.size = sizeof(T);
-          uniformBindings.emplace_back(std::move(uniformBinding));
+          UniformBinding uniform_binding;
+          uniform_binding.name = name;
+          uniform_binding.data = uniform_data;
+          uniform_binding.size = sizeof(T);
+          uniform_bindings.emplace_back(std::move(uniform_binding));
           return *this;
         }
-        std::vector<legit::ImageSamplerBinding> imageSamplerBindings;
-        std::vector<legit::TextureBinding> textureBindings;
-        std::vector<legit::SamplerBinding> samplerBindings;
-        std::vector<legit::StorageImageBinding> storageImageBindings;
-        std::vector<legit::StorageBufferBinding> storageBufferBindings;
-        std::vector<legit::AccelerationStructureBinding> accelerationStructureBindings;
-        std::vector<UniformBinding> uniformBindings;
-        const legit::DescriptorSetLayoutKey *shaderDataSetInfo;
-        const vk::PipelineLayout pipelineLayout;
-        size_t setIndex;
+        std::vector<legit::ImageSamplerBinding> image_sampler_bindings;
+        std::vector<legit::TextureBinding> texture_bindings;
+        std::vector<legit::SamplerBinding> sampler_bindings;
+        std::vector<legit::StorageImageBinding> storage_image_bindings;
+        std::vector<legit::StorageBufferBinding> storage_buffer_bindings;
+        std::vector<legit::AccelerationStructureBinding> acceleration_structure_bindings;
+        std::vector<UniformBinding> uniform_bindings;
+        const legit::DescriptorSetLayoutKey *shader_data_set_info;
+        const vk::PipelineLayout pipeline_layout;
+        size_t set_index;
       };
       using BindDescriptorSetFunc = std::function<void(const DescriptorSetBindings &bindings)>;
       
-      PassContext2(BindDescriptorSetFunc bindDescriptorSetFunc) :
-        bindDescriptorSetFunc(bindDescriptorSetFunc)
+      PassContext2(BindDescriptorSetFunc bind_descriptor_set_func) :
+        bind_descriptor_set_func(bind_descriptor_set_func)
       {
       }
       void BindDescriptorSet(const DescriptorSetBindings &bindings)
       {
-        bindDescriptorSetFunc(bindings);
+        bind_descriptor_set_func(bindings);
       }
       vk::CommandBuffer GetCommandBuffer()
       {
-        return commandBuffer;
+        return command_buffer;
       }
     private:
-      BindDescriptorSetFunc bindDescriptorSetFunc;
-      vk::CommandBuffer commandBuffer;
+      BindDescriptorSetFunc bind_descriptor_set_func;
+      vk::CommandBuffer command_buffer;
       friend class RenderGraph;
     };
     
     struct RenderPassContext2 : public PassContext2
     {
       using DrawIndirectFunc = std::function<void(legit::Buffer *buf)>;
-      RenderPassContext2(PassContext2::BindDescriptorSetFunc bindDescriptorSetFunc, DrawIndirectFunc drawIndirectFunc) :
-        PassContext2(bindDescriptorSetFunc),
-        drawIndirectFunc(drawIndirectFunc)
+      RenderPassContext2(PassContext2::BindDescriptorSetFunc bind_descriptor_set_func, DrawIndirectFunc draw_indirect_func) :
+        PassContext2(bind_descriptor_set_func),
+        draw_indirect_func(draw_indirect_func)
       {
       }
-      void DrawIndirect(legit::Buffer *indirectBuf)
+      void DrawIndirect(legit::Buffer *indirect_buf)
       {
-        drawIndirectFunc(indirectBuf);
+        draw_indirect_func(indirect_buf);
       }
       legit::RenderPass *GetRenderPass()
       {
-        return renderPass;
+        return render_pass;
       }
     private:
-      DrawIndirectFunc drawIndirectFunc;
-      legit::RenderPass *renderPass;
+      DrawIndirectFunc draw_indirect_func;
+      legit::RenderPass *render_pass;
       friend class RenderGraph;
     };
     
     struct ComputePassContext2 : public PassContext2
     {
       using DispatchIndirectFunc = std::function<void(legit::Buffer *buf)>;
-      ComputePassContext2(PassContext2::BindDescriptorSetFunc bindDescriptorSetFunc, DispatchIndirectFunc dispatchIndirectFunc) :
-        PassContext2(bindDescriptorSetFunc),
-        dispatchIndirectFunc(dispatchIndirectFunc)
+      ComputePassContext2(PassContext2::BindDescriptorSetFunc bind_descriptor_set_func, DispatchIndirectFunc dispatch_indirect_func) :
+        PassContext2(bind_descriptor_set_func),
+        dispatch_indirect_func(dispatch_indirect_func)
       {
       }
-      void DispatchIndirect(legit::Buffer *indirectBuf)
+      void DispatchIndirect(legit::Buffer *indirect_buf)
       {
-        dispatchIndirectFunc(indirectBuf);
+        dispatch_indirect_func(indirect_buf);
       }
       void DispatchThreads(glm::uvec3 threads_count, glm::uvec3 workgroup_size)
       {
@@ -731,11 +731,11 @@ namespace legit
       }
       legit::RenderPass *GetRenderPass()
       {
-        return renderPass;
+        return render_pass;
       }
     private:
-      DispatchIndirectFunc dispatchIndirectFunc;
-      legit::RenderPass *renderPass;
+      DispatchIndirectFunc dispatch_indirect_func;
+      legit::RenderPass *render_pass;
       friend class RenderGraph;
     };
     
@@ -743,30 +743,30 @@ namespace legit
     {
       RenderPassDesc2()
       {
-        profilerTaskName = "RenderPass";
-        profilerTaskColor = glm::packUnorm4x8(glm::vec4(1.0f, 0.5f, 0.0f, 1.0f));
+        profiler_task_name = "RenderPass";
+        profiler_task_color = glm::packUnorm4x8(glm::vec4(1.0f, 0.5f, 0.0f, 1.0f));
       }
       struct Attachment
       {
-        const ImageView *imageView = nullptr;
-        vk::AttachmentLoadOp loadOp;
-        vk::ClearValue clearValue;
+        const ImageView *image_view = nullptr;
+        vk::AttachmentLoadOp load_op;
+        vk::ClearValue clear_value;
       };
       RenderPassDesc2 &SetColorAttachments(
         const std::vector<const ImageView*> _colorAttachments, 
         vk::AttachmentLoadOp _loadOp = vk::AttachmentLoadOp::eDontCare, 
         vk::ClearValue _clearValue = vk::ClearColorValue(std::array<float, 4>{1.0f, 0.5f, 0.0f, 1.0f}))
       {
-        this->colorAttachments.resize(_colorAttachments.size());
+        this->color_attachments.resize(_colorAttachments.size());
         for (size_t index = 0; index < _colorAttachments.size(); index++)
         {
-          this->colorAttachments[index] = { _colorAttachments [index], _loadOp, _clearValue};
+          this->color_attachments[index] = { _colorAttachments [index], _loadOp, _clearValue};
         }
         return *this;
       }
       RenderPassDesc2 &SetColorAttachments(std::vector<Attachment> &&_colorAttachments)
       {
-        this->colorAttachments = std::move(_colorAttachments);
+        this->color_attachments = std::move(_colorAttachments);
         return *this;
       }
 
@@ -775,258 +775,258 @@ namespace legit
         vk::AttachmentLoadOp _loadOp = vk::AttachmentLoadOp::eDontCare,
         vk::ClearValue _clearValue = vk::ClearDepthStencilValue(1.0f, 0))
       {
-        this->depthAttachment.imageView = _depthAttachmentView;
-        this->depthAttachment.loadOp = _loadOp;
-        this->depthAttachment.clearValue = _clearValue;
+        this->depth_attachment.image_view = _depthAttachmentView;
+        this->depth_attachment.load_op = _loadOp;
+        this->depth_attachment.clear_value = _clearValue;
         return *this;
       }
       RenderPassDesc2 &SetDepthAttachment(Attachment _depthAttachment)
       {
-        this->depthAttachment = _depthAttachment;
+        this->depth_attachment = _depthAttachment;
         return *this;
       }
       RenderPassDesc2 &SetRenderAreaExtent(vk::Extent2D _renderAreaExtent)
       {
-        this->renderAreaExtent = _renderAreaExtent;
+        this->render_area_extent = _renderAreaExtent;
         return *this;
       }
 
       RenderPassDesc2 &SetRecordFunc(std::function<void(RenderPassContext2)> _recordFunc)
       {
-        this->recordFunc = _recordFunc;
+        this->record_func = _recordFunc;
         return *this;
       }
-      RenderPassDesc2 &SetProfilerInfo(uint32_t taskColor, std::string taskName)
+      RenderPassDesc2 &SetProfilerInfo(uint32_t task_color, std::string task_name)
       {
-        this->profilerTaskColor = taskColor;
-        this->profilerTaskName = taskName;
+        this->profiler_task_color = task_color;
+        this->profiler_task_name = task_name;
         return *this;
       }
 
-      std::vector<Attachment> colorAttachments;
-      Attachment depthAttachment;
+      std::vector<Attachment> color_attachments;
+      Attachment depth_attachment;
 
 
-      vk::Extent2D renderAreaExtent = {0, 0};
-      std::function<void(RenderPassContext2)> recordFunc;
+      vk::Extent2D render_area_extent = {0, 0};
+      std::function<void(RenderPassContext2)> record_func;
 
-      std::string profilerTaskName;
-      uint32_t profilerTaskColor;
+      std::string profiler_task_name;
+      uint32_t profiler_task_color;
     };
 
     void AddRenderPass(
-      std::vector<ImageViewProxyId> colorAttachmentImageProxies,
-      ImageViewProxyId depthAttachmentImageProxy,
-      std::vector<ImageViewProxyId> inputImageViewProxies,
-      vk::Extent2D renderAreaExtent,
-      vk::AttachmentLoadOp loadOp,
-      std::function<void(RenderPassContext)> recordFunc)
+      std::vector<ImageViewProxyId> color_attachment_image_proxies,
+      ImageViewProxyId depth_attachment_image_proxy,
+      std::vector<ImageViewProxyId> input_image_view_proxies,
+      vk::Extent2D render_area_extent,
+      vk::AttachmentLoadOp load_op,
+      std::function<void(RenderPassContext)> record_func)
     {
-      RenderPassDesc renderPassDesc;
-      for (const auto &proxy : colorAttachmentImageProxies)
+      RenderPassDesc render_pass_desc;
+      for (const auto &proxy : color_attachment_image_proxies)
       {
-        RenderPassDesc::Attachment colorAttachment = { proxy, loadOp, vk::ClearColorValue(std::array<float, 4>{0.03f, 0.03f, 0.03f, 1.0f}) };
-        renderPassDesc.colorAttachments.push_back(colorAttachment);
+        RenderPassDesc::Attachment color_attachment = { proxy, load_op, vk::ClearColorValue(std::array<float, 4>{0.03f, 0.03f, 0.03f, 1.0f}) };
+        render_pass_desc.color_attachments.push_back(color_attachment);
       }
-      renderPassDesc.depthAttachment = { depthAttachmentImageProxy, loadOp, vk::ClearDepthStencilValue(1.0f, 0) };
-      renderPassDesc.inputImageViewProxies = inputImageViewProxies;
-      renderPassDesc.inoutStorageBufferProxies = {};
-      renderPassDesc.renderAreaExtent = renderAreaExtent;
-      renderPassDesc.recordFunc = recordFunc;
+      render_pass_desc.depth_attachment = { depth_attachment_image_proxy, load_op, vk::ClearDepthStencilValue(1.0f, 0) };
+      render_pass_desc.input_image_view_proxies = input_image_view_proxies;
+      render_pass_desc.inout_storage_buffer_proxies = {};
+      render_pass_desc.render_area_extent = render_area_extent;
+      render_pass_desc.record_func = record_func;
 
-      AddPass(renderPassDesc);
+      AddPass(render_pass_desc);
     }
 
-    void AddPass(RenderPassDesc &renderPassDesc)
+    void AddPass(RenderPassDesc &render_pass_desc)
     {
       Task task;
       task.type = Task::Types::RenderPass;
-      task.index = renderPassDescs.size();
+      task.index = render_pass_descs.size();
       AddTask(task);
 
-      renderPassDescs.emplace_back(renderPassDesc);
+      render_pass_descs.emplace_back(render_pass_desc);
     }
     
-    void AddPass(RenderPassDesc2 &renderPassDesc2)
+    void AddPass(RenderPassDesc2 &render_pass_desc2)
     {
       Task task;
       task.type = Task::Types::RenderPass2;
-      task.index = renderPassDescs2.size();
+      task.index = render_pass_descs2.size();
       AddTask(task);
 
-      renderPassDescs2.emplace_back(renderPassDesc2);
+      render_pass_descs2.emplace_back(render_pass_desc2);
     }
 
     void Clear()
     {
-      *this = RenderGraph(physicalDevice, logicalDevice, loader);
+      *this = RenderGraph(physical_device, logical_device, loader);
     }
 
     struct ComputePassDesc
     {
       ComputePassDesc()
       {
-        profilerTaskName = "ComputePass";
-        profilerTaskColor = legit::Colors::belizeHole;
+        profiler_task_name = "ComputePass";
+        profiler_task_color = legit::Colors::belize_hole;
       }
       ComputePassDesc &SetInputImages(std::vector<ImageViewProxyId> &&_inputImageViewProxies)
       {
-        this->inputImageViewProxies = std::move(_inputImageViewProxies);
+        this->input_image_view_proxies = std::move(_inputImageViewProxies);
         return *this;
       }
       ComputePassDesc &SetStorageBuffers(std::vector<BufferProxyId> &&_inoutStorageBufferProxies)
       {
-        this->inoutStorageBufferProxies = _inoutStorageBufferProxies;
+        this->inout_storage_buffer_proxies = _inoutStorageBufferProxies;
         return *this;
       }
       ComputePassDesc &SetStorageImages(std::vector<ImageViewProxyId> &&_inoutStorageImageProxies)
       {
-        this->inoutStorageImageProxies = _inoutStorageImageProxies;
+        this->inout_storage_image_proxies = _inoutStorageImageProxies;
         return *this;
       }
       ComputePassDesc &SetRecordFunc(std::function<void(PassContext)> _recordFunc)
       {
-        this->recordFunc = _recordFunc;
+        this->record_func = _recordFunc;
         return *this;
       }
-      ComputePassDesc &SetProfilerInfo(uint32_t taskColor, std::string taskName)
+      ComputePassDesc &SetProfilerInfo(uint32_t task_color, std::string task_name)
       {
-        this->profilerTaskColor = taskColor;
-        this->profilerTaskName = taskName;
+        this->profiler_task_color = task_color;
+        this->profiler_task_name = task_name;
         return *this;
       }
-      std::vector<BufferProxyId> inoutStorageBufferProxies;
-      std::vector<ImageViewProxyId> inputImageViewProxies;
-      std::vector<ImageViewProxyId> inoutStorageImageProxies;
+      std::vector<BufferProxyId> inout_storage_buffer_proxies;
+      std::vector<ImageViewProxyId> input_image_view_proxies;
+      std::vector<ImageViewProxyId> inout_storage_image_proxies;
 
-      std::function<void(PassContext)> recordFunc;
+      std::function<void(PassContext)> record_func;
 
-      std::string profilerTaskName;
-      uint32_t profilerTaskColor;
+      std::string profiler_task_name;
+      uint32_t profiler_task_color;
     };
 
     struct ComputePassDesc2
     {
       ComputePassDesc2()
       {
-        profilerTaskName = "ComputePass2";
-        profilerTaskColor = glm::packUnorm4x8(glm::vec4(0.0f, 0.5f, 1.0f, 1.0f));
+        profiler_task_name = "ComputePass2";
+        profiler_task_color = glm::packUnorm4x8(glm::vec4(0.0f, 0.5f, 1.0f, 1.0f));
       }
 
       ComputePassDesc2 &SetRecordFunc(std::function<void(ComputePassContext2)> _recordFunc)
       {
-        this->recordFunc = _recordFunc;
+        this->record_func = _recordFunc;
         return *this;
       }
-      ComputePassDesc2 &SetProfilerInfo(uint32_t taskColor, std::string taskName)
+      ComputePassDesc2 &SetProfilerInfo(uint32_t task_color, std::string task_name)
       {
-        this->profilerTaskColor = taskColor;
-        this->profilerTaskName = taskName;
+        this->profiler_task_color = task_color;
+        this->profiler_task_name = task_name;
         return *this;
       }
 
-      std::function<void(ComputePassContext2)> recordFunc;
+      std::function<void(ComputePassContext2)> record_func;
 
-      std::string profilerTaskName;
-      uint32_t profilerTaskColor;
+      std::string profiler_task_name;
+      uint32_t profiler_task_color;
     };
     
-    void AddPass(ComputePassDesc &computePassDesc)
+    void AddPass(ComputePassDesc &compute_pass_desc)
     {
       Task task;
       task.type = Task::Types::ComputePass;
-      task.index = computePassDescs.size();
+      task.index = compute_pass_descs.size();
       AddTask(task);
 
-      computePassDescs.emplace_back(computePassDesc);
+      compute_pass_descs.emplace_back(compute_pass_desc);
     }
 
-    void AddPass(ComputePassDesc2 &computePassDesc2)
+    void AddPass(ComputePassDesc2 &compute_pass_desc2)
     {
       Task task;
       task.type = Task::Types::ComputePass2;
-      task.index = computePassDescs2.size();
+      task.index = compute_pass_descs2.size();
       AddTask(task);
 
-      computePassDescs2.emplace_back(computePassDesc2);
+      compute_pass_descs2.emplace_back(compute_pass_desc2);
     }
     
     struct TransferPassDesc
     {
       TransferPassDesc()
       {
-        profilerTaskName = "TransferPass";
-        profilerTaskColor = legit::Colors::silver;
+        profiler_task_name = "TransferPass";
+        profiler_task_color = legit::Colors::silver;
       }
       TransferPassDesc& SetSrcImages(std::vector<ImageViewProxyId>&& _srcImageViewProxies)
       {
-        this->srcImageViewProxies = std::move(_srcImageViewProxies);
+        this->src_image_view_proxies = std::move(_srcImageViewProxies);
         return *this;
       }
 
       TransferPassDesc& SetDstImages(std::vector<ImageViewProxyId>&& _dstImageViewProxies)
       {
-        this->dstImageViewProxies = std::move(_dstImageViewProxies);
+        this->dst_image_view_proxies = std::move(_dstImageViewProxies);
         return *this;
       }
 
       TransferPassDesc& SetSrcBuffers(std::vector<BufferProxyId>&& _srcBufferProxies)
       {
-        this->srcBufferProxies = std::move(_srcBufferProxies);
+        this->src_buffer_proxies = std::move(_srcBufferProxies);
         return *this;
       }
 
       TransferPassDesc& SetDstBuffers(std::vector<BufferProxyId>&& _dstBufferProxies)
       {
-        this->dstBufferProxies = std::move(_dstBufferProxies);
+        this->dst_buffer_proxies = std::move(_dstBufferProxies);
         return *this;
       }
 
       TransferPassDesc& SetRecordFunc(std::function<void(PassContext)> _recordFunc)
       {
-        this->recordFunc = _recordFunc;
+        this->record_func = _recordFunc;
         return *this;
       }
 
-      TransferPassDesc& SetProfilerInfo(uint32_t taskColor, std::string taskName)
+      TransferPassDesc& SetProfilerInfo(uint32_t task_color, std::string task_name)
       {
-        this->profilerTaskColor = taskColor;
-        this->profilerTaskName = taskName;
+        this->profiler_task_color = task_color;
+        this->profiler_task_name = task_name;
         return *this;
       }
 
-      std::vector<BufferProxyId> srcBufferProxies;
-      std::vector<ImageViewProxyId> srcImageViewProxies;
+      std::vector<BufferProxyId> src_buffer_proxies;
+      std::vector<ImageViewProxyId> src_image_view_proxies;
 
-      std::vector<BufferProxyId> dstBufferProxies;
-      std::vector<ImageViewProxyId> dstImageViewProxies;
+      std::vector<BufferProxyId> dst_buffer_proxies;
+      std::vector<ImageViewProxyId> dst_image_view_proxies;
 
-      std::function<void(PassContext)> recordFunc;
+      std::function<void(PassContext)> record_func;
 
-      std::string profilerTaskName;
-      uint32_t profilerTaskColor;
+      std::string profiler_task_name;
+      uint32_t profiler_task_color;
     };
 
-    void AddPass(TransferPassDesc& transferPassDesc)
+    void AddPass(TransferPassDesc& transfer_pass_desc)
     {
       Task task;
       task.type = Task::Types::TransferPass;
-      task.index = transferPassDescs.size();
+      task.index = transfer_pass_descs.size();
       AddTask(task);
 
-      transferPassDescs.emplace_back(transferPassDesc);
+      transfer_pass_descs.emplace_back(transfer_pass_desc);
     }
     void AddComputePass(
-      std::vector<BufferProxyId> inoutBufferProxies,
-      std::vector<ImageViewProxyId> inputImageViewProxies,
-      std::function<void(PassContext)> recordFunc)
+      std::vector<BufferProxyId> inout_buffer_proxies,
+      std::vector<ImageViewProxyId> input_image_view_proxies,
+      std::function<void(PassContext)> record_func)
     {
-      ComputePassDesc computePassDesc;
-      computePassDesc.inoutStorageBufferProxies = inoutBufferProxies;
-      computePassDesc.inputImageViewProxies = inputImageViewProxies;
-      computePassDesc.recordFunc = recordFunc;
+      ComputePassDesc compute_pass_desc;
+      compute_pass_desc.inout_storage_buffer_proxies = inout_buffer_proxies;
+      compute_pass_desc.input_image_view_proxies = input_image_view_proxies;
+      compute_pass_desc.record_func = record_func;
 
-      AddPass(computePassDesc);
+      AddPass(compute_pass_desc);
     }
 
 
@@ -1034,26 +1034,26 @@ namespace legit
     {
       ImagePresentPassDesc &SetImage(ImageViewProxyId _presentImageViewProxyId)
       {
-        this->presentImageViewProxyId = _presentImageViewProxyId;
+        this->present_image_view_proxy_id = _presentImageViewProxyId;
         return *this;
       }
-      ImageViewProxyId presentImageViewProxyId;
+      ImageViewProxyId present_image_view_proxy_id;
     };
-    void AddPass(ImagePresentPassDesc &&imagePresentDesc)
+    void AddPass(ImagePresentPassDesc &&image_present_desc)
     {
       Task task;
       task.type = Task::Types::ImagePresent;
-      task.index = imagePresentDescs.size();
+      task.index = image_present_descs.size();
       AddTask(task);
 
-      imagePresentDescs.push_back(imagePresentDesc);
+      image_present_descs.push_back(image_present_desc);
     }
-    void AddImagePresent(ImageViewProxyId presentImageViewProxyId)
+    void AddImagePresent(ImageViewProxyId present_image_view_proxy_id)
     {
-      ImagePresentPassDesc imagePresentDesc;
-      imagePresentDesc.presentImageViewProxyId = presentImageViewProxyId;
+      ImagePresentPassDesc image_present_desc;
+      image_present_desc.present_image_view_proxy_id = present_image_view_proxy_id;
 
-      AddPass(std::move(imagePresentDesc));
+      AddPass(std::move(image_present_desc));
     }
 
     struct FrameSyncBeginPassDesc
@@ -1063,579 +1063,579 @@ namespace legit
     {
     };
 
-    void AddPass(FrameSyncBeginPassDesc &&frameSyncBeginDesc)
+    void AddPass(FrameSyncBeginPassDesc &&frame_sync_begin_desc)
     {
       Task task;
       task.type = Task::Types::FrameSyncBegin;
-      task.index = frameSyncBeginDescs.size();
+      task.index = frame_sync_begin_descs.size();
       AddTask(task);
 
-      frameSyncBeginDescs.push_back(frameSyncBeginDesc);
+      frame_sync_begin_descs.push_back(frame_sync_begin_desc);
     }
 
-    void AddPass(FrameSyncEndPassDesc&& frameSyncEndDesc)
+    void AddPass(FrameSyncEndPassDesc&& frame_sync_end_desc)
     {
       Task task;
       task.type = Task::Types::FrameSyncEnd;
-      task.index = frameSyncEndDescs.size();
+      task.index = frame_sync_end_descs.size();
       AddTask(task);
 
-      frameSyncEndDescs.push_back(frameSyncEndDesc);
+      frame_sync_end_descs.push_back(frame_sync_end_desc);
     }
     
-    static void SubmitBarriers(vk::CommandBuffer commandBuffer, Span<StateTracker::ImageBarrier> imageBarriers, Span<StateTracker::BufferBarrier> bufferBarriers)
+    static void SubmitBarriers(vk::CommandBuffer command_buffer, Span<StateTracker::ImageBarrier> image_barriers, Span<StateTracker::BufferBarrier> buffer_barriers)
     {
-      vk::PipelineStageFlags srcStage = {};
-      vk::PipelineStageFlags dstStage = {};
+      vk::PipelineStageFlags src_stage = {};
+      vk::PipelineStageFlags dst_stage = {};
 
-      std::vector<vk::ImageMemoryBarrier> vkImageMemoryBarriers;
-      for(auto imageBarrier : imageBarriers)
+      std::vector<vk::ImageMemoryBarrier> vk_image_memory_barriers;
+      for(auto image_barrier : image_barriers)
       {
-        srcStage |= imageBarrier.srcStage;
-        dstStage |= imageBarrier.dstStage;
-        vkImageMemoryBarriers.push_back(imageBarrier.imageMemoryBarrier);
+        src_stage |= image_barrier.src_stage;
+        dst_stage |= image_barrier.dst_stage;
+        vk_image_memory_barriers.push_back(image_barrier.image_memory_barrier);
       }
 
-      std::vector<vk::BufferMemoryBarrier> vkBufferMemoryBarriers;
-      for(auto bufferBarrier : bufferBarriers)
+      std::vector<vk::BufferMemoryBarrier> vk_buffer_memory_barriers;
+      for(auto buffer_barrier : buffer_barriers)
       {
-        srcStage |= bufferBarrier.srcStage;
-        dstStage |= bufferBarrier.dstStage;
-        vkBufferMemoryBarriers.push_back(bufferBarrier.bufferMemoryBarrier);
+        src_stage |= buffer_barrier.src_stage;
+        dst_stage |= buffer_barrier.dst_stage;
+        vk_buffer_memory_barriers.push_back(buffer_barrier.buffer_memory_barrier);
       }
       
-      if (imageBarriers.size() > 0 || bufferBarriers.size() > 0)
-        commandBuffer.pipelineBarrier(srcStage, dstStage, vk::DependencyFlags(), {}, vkBufferMemoryBarriers, vkImageMemoryBarriers);
+      if (image_barriers.size() > 0 || buffer_barriers.size() > 0)
+        command_buffer.pipelineBarrier(src_stage, dst_stage, vk::DependencyFlags(), {}, vk_buffer_memory_barriers, vk_image_memory_barriers);
     }
 
-    void Execute(vk::Device logicalDevice, vk::CommandPool transientCommandPool, legit::DescriptorSetCache *descriptorSetCache, legit::ShaderMemoryPool *memoryPool, vk::CommandBuffer commandBuffer, legit::CpuProfiler *cpuProfiler, legit::GpuProfiler *gpuProfiler)
+    void Execute(vk::Device logical_device, vk::CommandPool transient_command_pool, legit::DescriptorSetCache *descriptor_set_cache, legit::ShaderMemoryPool *memory_pool, vk::CommandBuffer command_buffer, legit::CpuProfiler *cpu_profiler, legit::GpuProfiler *gpu_profiler)
     {
       ResolveImages();
       ResolveImageViews();
       ResolveBuffers();
 
-      StateTracker stateTracker;
+      StateTracker state_tracker;
       
-      for (size_t taskIndex = 0; taskIndex < tasks.size(); taskIndex++)
+      for (size_t task_index = 0; task_index < tasks.size(); task_index++)
       {
-        auto &task = tasks[taskIndex];
+        auto &task = tasks[task_index];
         switch (task.type)
         {
           case Task::Types::RenderPass:
           {
-            auto &renderPassDesc = renderPassDescs[task.index];
-            auto profilerTask = CreateProfilerTask(renderPassDesc);
-            auto gpuTask = gpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color, vk::PipelineStageFlagBits::eBottomOfPipe);
-            auto cpuTask = cpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color);
+            auto &render_pass_desc = render_pass_descs[task.index];
+            auto profiler_task = CreateProfilerTask(render_pass_desc);
+            auto gpu_task = gpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color, vk::PipelineStageFlagBits::eBottomOfPipe);
+            auto cpu_task = cpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color);
 
-            RenderPassContext passContext;
-            passContext.resolvedImageViews.resize(imageViewProxies.GetSize(), nullptr);
-            passContext.resolvedBuffers.resize(bufferProxies.GetSize(), nullptr);
+            RenderPassContext pass_context;
+            pass_context.resolved_image_views.resize(image_view_proxies.GetSize(), nullptr);
+            pass_context.resolved_buffers.resize(buffer_proxies.GetSize(), nullptr);
 
-            for (auto &inputImageViewProxy : renderPassDesc.inputImageViewProxies)
+            for (auto &input_image_view_proxy : render_pass_desc.input_image_view_proxies)
             {
-              passContext.resolvedImageViews[inputImageViewProxy.asInt] = GetResolvedImageView(taskIndex, inputImageViewProxy);
+              pass_context.resolved_image_views[input_image_view_proxy.as_int] = GetResolvedImageView(task_index, input_image_view_proxy);
             }
 
-            for (auto &inoutStorageImageProxy : renderPassDesc.inoutStorageImageProxies)
+            for (auto &inout_storage_image_proxy : render_pass_desc.inout_storage_image_proxies)
             {
-              passContext.resolvedImageViews[inoutStorageImageProxy.asInt] = GetResolvedImageView(taskIndex, inoutStorageImageProxy);
+              pass_context.resolved_image_views[inout_storage_image_proxy.as_int] = GetResolvedImageView(task_index, inout_storage_image_proxy);
             }
 
-            for (auto &inoutBufferProxy : renderPassDesc.inoutStorageBufferProxies)
+            for (auto &inout_buffer_proxy : render_pass_desc.inout_storage_buffer_proxies)
             {
-              passContext.resolvedBuffers[inoutBufferProxy.asInt] = GetResolvedBuffer(taskIndex, inoutBufferProxy);
+              pass_context.resolved_buffers[inout_buffer_proxy.as_int] = GetResolvedBuffer(task_index, inout_buffer_proxy);
             }
 
-            for (auto& vertexBufferProxy : renderPassDesc.vertexBufferProxies)
+            for (auto& vertex_buffer_proxy : render_pass_desc.vertex_buffer_proxies)
             {
-              passContext.resolvedBuffers[vertexBufferProxy.asInt] = GetResolvedBuffer(taskIndex, vertexBufferProxy);
+              pass_context.resolved_buffers[vertex_buffer_proxy.as_int] = GetResolvedBuffer(task_index, vertex_buffer_proxy);
             }
 
-            std::vector<StateTracker::ImageBarrier> imageBarriers;
-            for (auto inputImageViewProxy : renderPassDesc.inputImageViewProxies)
+            std::vector<StateTracker::ImageBarrier> image_barriers;
+            for (auto input_image_view_proxy : render_pass_desc.input_image_view_proxies)
             {
-              auto imageView = GetResolvedImageView(taskIndex, inputImageViewProxy);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::GraphicsShaderRead));
+              auto image_view = GetResolvedImageView(task_index, input_image_view_proxy);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::GraphicsShaderRead));
             }
 
-            for (auto &inoutStorageImageProxy : renderPassDesc.inoutStorageImageProxies)
+            for (auto &inout_storage_image_proxy : render_pass_desc.inout_storage_image_proxies)
             {
-              auto imageView = GetResolvedImageView(taskIndex, inoutStorageImageProxy);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::GraphicsShaderReadWrite));
+              auto image_view = GetResolvedImageView(task_index, inout_storage_image_proxy);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::GraphicsShaderReadWrite));
             }
 
-            for (auto colorAttachment : renderPassDesc.colorAttachments)
+            for (auto color_attachment : render_pass_desc.color_attachments)
             {
-              auto imageView = GetResolvedImageView(taskIndex, colorAttachment.imageViewProxyId);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::ColorAttachment));
+              auto image_view = GetResolvedImageView(task_index, color_attachment.image_view_proxy_id);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::ColorAttachment));
             }
 
-            if(!(renderPassDesc.depthAttachment.imageViewProxyId == ImageViewProxyId()))
+            if(!(render_pass_desc.depth_attachment.image_view_proxy_id == ImageViewProxyId()))
             {
-              auto imageView = GetResolvedImageView(taskIndex, renderPassDesc.depthAttachment.imageViewProxyId);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::DepthAttachment));
+              auto image_view = GetResolvedImageView(task_index, render_pass_desc.depth_attachment.image_view_proxy_id);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::DepthAttachment));
             }
 
-            std::vector<StateTracker::BufferBarrier> bufferBarriers;
-            for (auto vertexBufferProxy : renderPassDesc.vertexBufferProxies)
+            std::vector<StateTracker::BufferBarrier> buffer_barriers;
+            for (auto vertex_buffer_proxy : render_pass_desc.vertex_buffer_proxies)
             {
-              auto storageBuffer = GetResolvedBuffer(taskIndex, vertexBufferProxy);
-              AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(storageBuffer, BufferUsageTypes::VertexBuffer));
+              auto storage_buffer = GetResolvedBuffer(task_index, vertex_buffer_proxy);
+              AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(storage_buffer, BufferUsageTypes::VertexBuffer));
             }
 
-            for (auto inoutBufferProxy : renderPassDesc.inoutStorageBufferProxies)
+            for (auto inout_buffer_proxy : render_pass_desc.inout_storage_buffer_proxies)
             {
-              auto storageBuffer = GetResolvedBuffer(taskIndex, inoutBufferProxy);
-              AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(storageBuffer, BufferUsageTypes::GraphicsShaderReadWrite));
+              auto storage_buffer = GetResolvedBuffer(task_index, inout_buffer_proxy);
+              AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(storage_buffer, BufferUsageTypes::GraphicsShaderReadWrite));
             }
 
-            SubmitBarriers(commandBuffer, imageBarriers, bufferBarriers);
+            SubmitBarriers(command_buffer, image_barriers, buffer_barriers);
             
-            std::vector<FramebufferCache::Attachment> colorAttachments;
-            FramebufferCache::Attachment depthAttachment;
+            std::vector<FramebufferCache::Attachment> color_attachments;
+            FramebufferCache::Attachment depth_attachment;
 
-            legit::RenderPassCache::RenderPassKey renderPassKey;
+            legit::RenderPassCache::RenderPassKey render_pass_key;
 
-            for (auto &attachment : renderPassDesc.colorAttachments)
+            for (auto &attachment : render_pass_desc.color_attachments)
             {
-              auto imageView = GetResolvedImageView(taskIndex, attachment.imageViewProxyId);
+              auto image_view = GetResolvedImageView(task_index, attachment.image_view_proxy_id);
 
-              renderPassKey.colorAttachmentDescs.push_back({imageView->GetImageData()->GetFormat(), attachment.loadOp, attachment.clearValue });
-              colorAttachments.push_back({ imageView, attachment.clearValue });
+              render_pass_key.color_attachment_descs.push_back({image_view->GetImageData()->GetFormat(), attachment.load_op, attachment.clear_value });
+              color_attachments.push_back({ image_view, attachment.clear_value });
             }
-            bool depthPresent = !(renderPassDesc.depthAttachment.imageViewProxyId == ImageViewProxyId());
-            if (depthPresent)
+            bool depth_present = !(render_pass_desc.depth_attachment.image_view_proxy_id == ImageViewProxyId());
+            if (depth_present)
             {
-              auto imageView = GetResolvedImageView(taskIndex, renderPassDesc.depthAttachment.imageViewProxyId);
+              auto image_view = GetResolvedImageView(task_index, render_pass_desc.depth_attachment.image_view_proxy_id);
 
-              renderPassKey.depthAttachmentDesc = { imageView->GetImageData()->GetFormat(), renderPassDesc.depthAttachment.loadOp, renderPassDesc.depthAttachment.clearValue };
-              depthAttachment = { imageView, renderPassDesc.depthAttachment.clearValue };
+              render_pass_key.depth_attachment_desc = { image_view->GetImageData()->GetFormat(), render_pass_desc.depth_attachment.load_op, render_pass_desc.depth_attachment.clear_value };
+              depth_attachment = { image_view, render_pass_desc.depth_attachment.clear_value };
             }
             else
             {
-              renderPassKey.depthAttachmentDesc.format = vk::Format::eUndefined;
+              render_pass_key.depth_attachment_desc.format = vk::Format::eUndefined;
             }
 
-            auto renderPass = renderPassCache.GetRenderPass(renderPassKey);
-            passContext.renderPass = renderPass;
+            auto render_pass = render_pass_cache.GetRenderPass(render_pass_key);
+            pass_context.render_pass = render_pass;
 
-            framebufferCache.BeginPass(commandBuffer, colorAttachments, depthPresent ? (&depthAttachment) : nullptr, renderPass, renderPassDesc.renderAreaExtent);
-            passContext.commandBuffer = commandBuffer;
-            renderPassDesc.recordFunc(passContext);
-            framebufferCache.EndPass(commandBuffer);
+            framebuffer_cache.BeginPass(command_buffer, color_attachments, depth_present ? (&depth_attachment) : nullptr, render_pass, render_pass_desc.render_area_extent);
+            pass_context.command_buffer = command_buffer;
+            render_pass_desc.record_func(pass_context);
+            framebuffer_cache.EndPass(command_buffer);
           }break;
           case Task::Types::RenderPass2:
           {
-            auto &renderPassDesc2 = renderPassDescs2[task.index];
-            auto profilerTask = CreateProfilerTask(renderPassDesc2);
-            auto gpuTask = gpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color, vk::PipelineStageFlagBits::eBottomOfPipe);
-            auto cpuTask = cpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color);
+            auto &render_pass_desc2 = render_pass_descs2[task.index];
+            auto profiler_task = CreateProfilerTask(render_pass_desc2);
+            auto gpu_task = gpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color, vk::PipelineStageFlagBits::eBottomOfPipe);
+            auto cpu_task = cpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color);
             
-            auto commandBufferAllocateInfo = vk::CommandBufferAllocateInfo()
-              .setCommandPool(transientCommandPool)
+            auto command_buffer_allocate_info = vk::CommandBufferAllocateInfo()
+              .setCommandPool(transient_command_pool)
               .setLevel(vk::CommandBufferLevel::eSecondary)
               .setCommandBufferCount(1u);
-            auto transientCommandBuffer = logicalDevice.allocateCommandBuffers(commandBufferAllocateInfo)[0];
+            auto transient_command_buffer = logical_device.allocateCommandBuffers(command_buffer_allocate_info)[0];
 
-            std::vector<StateTracker::ImageBarrier> imageBarriers;
-            std::vector<StateTracker::BufferBarrier> bufferBarriers;
+            std::vector<StateTracker::ImageBarrier> image_barriers;
+            std::vector<StateTracker::BufferBarrier> buffer_barriers;
 
-            RenderPassContext2 passContext([&](const PassContext2::DescriptorSetBindings &bindings)
+            RenderPassContext2 pass_context([&](const PassContext2::DescriptorSetBindings &bindings)
             {
-              std::vector<legit::DescriptorSetLayoutKey::UniformBufferId> uniformBufferIds;
-              uniformBufferIds.resize(bindings.shaderDataSetInfo->GetUniformBuffersCount());
-              bindings.shaderDataSetInfo->GetUniformBufferIds(uniformBufferIds.data());
-              assert(uniformBufferIds.size() == bindings.uniformBindings.size());
+              std::vector<legit::DescriptorSetLayoutKey::UniformBufferId> uniform_buffer_ids;
+              uniform_buffer_ids.resize(bindings.shader_data_set_info->GetUniformBuffersCount());
+              bindings.shader_data_set_info->GetUniformBufferIds(uniform_buffer_ids.data());
+              assert(uniform_buffer_ids.size() == bindings.uniform_bindings.size());
               
-              auto uniforms = memoryPool->BeginSet(bindings.shaderDataSetInfo);
-              size_t bufIndex = 0;
-              for(auto uniformBinding : bindings.uniformBindings)
+              auto uniforms = memory_pool->BeginSet(bindings.shader_data_set_info);
+              size_t buf_index = 0;
+              for(auto uniform_binding : bindings.uniform_bindings)
               {
-                auto uniformBufferInfo = bindings.shaderDataSetInfo->GetUniformBufferInfo(uniformBufferIds[bufIndex]);
-                assert(uniformBinding.size == uniformBufferInfo.size);
-                void *uniformData = memoryPool->GetUniformBufferData(uniformBinding.name, uniformBinding.size);
-                memcpy(uniformData, uniformBinding.data, uniformBinding.size);
-                bufIndex++;
+                auto uniform_buffer_info = bindings.shader_data_set_info->GetUniformBufferInfo(uniform_buffer_ids[buf_index]);
+                assert(uniform_binding.size == uniform_buffer_info.size);
+                void *uniform_data = memory_pool->GetUniformBufferData(uniform_binding.name, uniform_binding.size);
+                memcpy(uniform_data, uniform_binding.data, uniform_binding.size);
+                buf_index++;
               }
-              memoryPool->EndSet();
+              memory_pool->EndSet();
 
-              auto descriptoSetBindings = legit::DescriptorSetBindings()
-                .SetUniformBufferBindings(uniforms.uniformBufferBindings)
-                .SetImageSamplerBindings(bindings.imageSamplerBindings)
-                .SetTextureBindings(bindings.textureBindings)
-                .SetSamplerBindings(bindings.samplerBindings)
-                .SetStorageImageBindings(bindings.storageImageBindings)
-                .SetStorageBufferBindings(bindings.storageBufferBindings)
-                .SetAccelerationStructureBindings(bindings.accelerationStructureBindings);
+              auto descripto_set_bindings = legit::DescriptorSetBindings()
+                .SetUniformBufferBindings(uniforms.uniform_buffer_bindings)
+                .SetImageSamplerBindings(bindings.image_sampler_bindings)
+                .SetTextureBindings(bindings.texture_bindings)
+                .SetSamplerBindings(bindings.sampler_bindings)
+                .SetStorageImageBindings(bindings.storage_image_bindings)
+                .SetStorageBufferBindings(bindings.storage_buffer_bindings)
+                .SetAccelerationStructureBindings(bindings.acceleration_structure_bindings);
 
-              for (auto binding : bindings.imageSamplerBindings)
+              for (auto binding : bindings.image_sampler_bindings)
               {
-                AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(binding.imageView, ImageUsageTypes::GraphicsShaderRead));
-              }
-
-              for (auto binding : bindings.textureBindings)
-              {
-                AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(binding.imageView, ImageUsageTypes::GraphicsShaderRead));
+                AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(binding.image_view, ImageUsageTypes::GraphicsShaderRead));
               }
 
-              for (auto &binding : bindings.storageImageBindings)
+              for (auto binding : bindings.texture_bindings)
               {
-                for(const auto *imageView : binding.imageViews)
+                AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(binding.image_view, ImageUsageTypes::GraphicsShaderRead));
+              }
+
+              for (auto &binding : bindings.storage_image_bindings)
+              {
+                for(const auto *image_view : binding.image_views)
                 {
-                  AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::GraphicsShaderReadWrite));
+                  AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::GraphicsShaderReadWrite));
                 }
               }
 
-              for (auto storageBuffer : bindings.storageBufferBindings)
+              for (auto storage_buffer : bindings.storage_buffer_bindings)
               {
-                for(auto desc : storageBuffer.descriptors)
+                for(auto desc : storage_buffer.descriptors)
                 {
-                  AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(desc.buffer, BufferUsageTypes::GraphicsShaderReadWrite));
+                  AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(desc.buffer, BufferUsageTypes::GraphicsShaderReadWrite));
                 }
               }
 
-              auto descriptorSet = descriptorSetCache->GetDescriptorSet(*bindings.shaderDataSetInfo, descriptoSetBindings);
-              std::vector<uint32_t> dynamicOffsets;
-              if(bindings.uniformBindings.size() > 0)
+              auto descriptor_set = descriptor_set_cache->GetDescriptorSet(*bindings.shader_data_set_info, descripto_set_bindings);
+              std::vector<uint32_t> dynamic_offsets;
+              if(bindings.uniform_bindings.size() > 0)
               {
-                dynamicOffsets.push_back(uniforms.dynamicOffset);
+                dynamic_offsets.push_back(uniforms.dynamic_offset);
               }
-              transientCommandBuffer.bindDescriptorSets(
+              transient_command_buffer.bindDescriptorSets(
                 vk::PipelineBindPoint::eGraphics,
-                bindings.pipelineLayout,
-                bindings.setIndex,
-                { descriptorSet },
-                dynamicOffsets);
+                bindings.pipeline_layout,
+                bindings.set_index,
+                { descriptor_set },
+                dynamic_offsets);
             },
-            [&](const legit::Buffer *indirectBuf)
+            [&](const legit::Buffer *indirect_buf)
             {
-              AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(indirectBuf, BufferUsageTypes::DrawIndirect));
-              transientCommandBuffer.drawIndirect(indirectBuf->GetHandle(), 0, 1, sizeof(uint32_t) * 4);
+              AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(indirect_buf, BufferUsageTypes::DrawIndirect));
+              transient_command_buffer.drawIndirect(indirect_buf->GetHandle(), 0, 1, sizeof(uint32_t) * 4);
             });
             // for (auto storageBuffer : bindings.vertexBuffers)
             // {
             //   AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(storageBuffer, BufferUsageTypes::VertexBuffer));
             // }
 
-            for (auto colorAttachment : renderPassDesc2.colorAttachments)
+            for (auto color_attachment : render_pass_desc2.color_attachments)
             {
-              auto imageView = colorAttachment.imageView;
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::ColorAttachment));
+              auto image_view = color_attachment.image_view;
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::ColorAttachment));
             }
 
-            if(auto imageView = renderPassDesc2.depthAttachment.imageView)
+            if(auto image_view = render_pass_desc2.depth_attachment.image_view)
             {
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::DepthAttachment));
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::DepthAttachment));
             }
 
-            std::vector<FramebufferCache::Attachment> colorAttachments;
-            FramebufferCache::Attachment depthAttachment;
+            std::vector<FramebufferCache::Attachment> color_attachments;
+            FramebufferCache::Attachment depth_attachment;
 
-            legit::RenderPassCache::RenderPassKey renderPassKey;
+            legit::RenderPassCache::RenderPassKey render_pass_key;
 
-            for (auto &attachment : renderPassDesc2.colorAttachments)
+            for (auto &attachment : render_pass_desc2.color_attachments)
             {
-              renderPassKey.colorAttachmentDescs.push_back({attachment.imageView->GetImageData()->GetFormat(), attachment.loadOp, attachment.clearValue });
-              colorAttachments.push_back({ attachment.imageView, attachment.clearValue });
+              render_pass_key.color_attachment_descs.push_back({attachment.image_view->GetImageData()->GetFormat(), attachment.load_op, attachment.clear_value });
+              color_attachments.push_back({ attachment.image_view, attachment.clear_value });
             }
-            if (auto imageView = renderPassDesc2.depthAttachment.imageView)
+            if (auto image_view = render_pass_desc2.depth_attachment.image_view)
             {
-              renderPassKey.depthAttachmentDesc = { imageView->GetImageData()->GetFormat(), renderPassDesc2.depthAttachment.loadOp, renderPassDesc2.depthAttachment.clearValue };
-              depthAttachment = { imageView, renderPassDesc2.depthAttachment.clearValue };
+              render_pass_key.depth_attachment_desc = { image_view->GetImageData()->GetFormat(), render_pass_desc2.depth_attachment.load_op, render_pass_desc2.depth_attachment.clear_value };
+              depth_attachment = { image_view, render_pass_desc2.depth_attachment.clear_value };
             }
             else
             {
-              renderPassKey.depthAttachmentDesc.format = vk::Format::eUndefined;
+              render_pass_key.depth_attachment_desc.format = vk::Format::eUndefined;
             }
 
-            auto renderPass = renderPassCache.GetRenderPass(renderPassKey);
-            passContext.renderPass = renderPass;
-            passContext.commandBuffer = transientCommandBuffer;
+            auto render_pass = render_pass_cache.GetRenderPass(render_pass_key);
+            pass_context.render_pass = render_pass;
+            pass_context.command_buffer = transient_command_buffer;
 
-            auto renderAreaExtent = renderPassDesc2.renderAreaExtent;
-            if(renderAreaExtent.width == 0 && renderAreaExtent.height == 0)
+            auto render_area_extent = render_pass_desc2.render_area_extent;
+            if(render_area_extent.width == 0 && render_area_extent.height == 0)
             {
-              if(colorAttachments.size() > 0)
+              if(color_attachments.size() > 0)
               {
-                auto mipSize = colorAttachments[0].imageView->GetBaseSize();
-                renderAreaExtent = vk::Extent2D(mipSize.x, mipSize.y);
+                auto mip_size = color_attachments[0].image_view->GetBaseSize();
+                render_area_extent = vk::Extent2D(mip_size.x, mip_size.y);
               }else
               {
-                assert(depthAttachment.imageView);
-                auto mipSize = depthAttachment.imageView->GetBaseSize();
-                renderAreaExtent = vk::Extent2D(mipSize.x, mipSize.y);                
+                assert(depth_attachment.image_view);
+                auto mip_size = depth_attachment.image_view->GetBaseSize();
+                render_area_extent = vk::Extent2D(mip_size.x, mip_size.y);                
               }
             }
             
-            auto passInfo = framebufferCache.GetPassInfo(colorAttachments, renderPassDesc2.depthAttachment.imageView ? (&depthAttachment) : nullptr, renderPass, renderAreaExtent);
-            auto inheritanceInfo = vk::CommandBufferInheritanceInfo()
-              .setRenderPass(renderPass->GetHandle())
-              .setFramebuffer(passInfo.framebuffer->GetHandle());
-            auto oneTimeBeginInfo = vk::CommandBufferBeginInfo()
+            auto pass_info = framebuffer_cache.GetPassInfo(color_attachments, render_pass_desc2.depth_attachment.image_view ? (&depth_attachment) : nullptr, render_pass, render_area_extent);
+            auto inheritance_info = vk::CommandBufferInheritanceInfo()
+              .setRenderPass(render_pass->GetHandle())
+              .setFramebuffer(pass_info.framebuffer->GetHandle());
+            auto one_time_begin_info = vk::CommandBufferBeginInfo()
               .setFlags(vk::CommandBufferUsageFlagBits::eRenderPassContinue)
-              .setPInheritanceInfo(&inheritanceInfo);      
-            passContext.commandBuffer.begin(oneTimeBeginInfo);
+              .setPInheritanceInfo(&inheritance_info);      
+            pass_context.command_buffer.begin(one_time_begin_info);
             {
-              passContext.commandBuffer.setViewport(0, { passInfo.viewport });
-              passContext.commandBuffer.setScissor(0, { passInfo.scissorRect });                
-              renderPassDesc2.recordFunc(passContext);
+              pass_context.command_buffer.setViewport(0, { pass_info.viewport });
+              pass_context.command_buffer.setScissor(0, { pass_info.scissor_rect });                
+              render_pass_desc2.record_func(pass_context);
             }
-            passContext.commandBuffer.end();            
+            pass_context.command_buffer.end();            
             
-            SubmitBarriers(commandBuffer, imageBarriers, bufferBarriers);
+            SubmitBarriers(command_buffer, image_barriers, buffer_barriers);
 
-            framebufferCache.BeginPass(commandBuffer, colorAttachments, renderPassDesc2.depthAttachment.imageView ? (&depthAttachment) : nullptr, renderPass, renderAreaExtent, vk::SubpassContents::eSecondaryCommandBuffers);
+            framebuffer_cache.BeginPass(command_buffer, color_attachments, render_pass_desc2.depth_attachment.image_view ? (&depth_attachment) : nullptr, render_pass, render_area_extent, vk::SubpassContents::eSecondaryCommandBuffers);
             {
-              commandBuffer.executeCommands({passContext.commandBuffer});
+              command_buffer.executeCommands({pass_context.command_buffer});
             }
-            framebufferCache.EndPass(commandBuffer);
+            framebuffer_cache.EndPass(command_buffer);
           }break;
           case Task::Types::ComputePass:
           {
-            auto &computePassDesc = computePassDescs[task.index];
-            auto profilerTask = CreateProfilerTask(computePassDesc);
-            auto gpuTask = gpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color, vk::PipelineStageFlagBits::eBottomOfPipe);
-            auto cpuTask = cpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color);
+            auto &compute_pass_desc = compute_pass_descs[task.index];
+            auto profiler_task = CreateProfilerTask(compute_pass_desc);
+            auto gpu_task = gpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color, vk::PipelineStageFlagBits::eBottomOfPipe);
+            auto cpu_task = cpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color);
 
-            PassContext passContext;
-            passContext.resolvedImageViews.resize(imageViewProxies.GetSize(), nullptr);
-            passContext.resolvedBuffers.resize(bufferProxies.GetSize(), nullptr);
+            PassContext pass_context;
+            pass_context.resolved_image_views.resize(image_view_proxies.GetSize(), nullptr);
+            pass_context.resolved_buffers.resize(buffer_proxies.GetSize(), nullptr);
 
-            for (auto &inputImageViewProxy : computePassDesc.inputImageViewProxies)
+            for (auto &input_image_view_proxy : compute_pass_desc.input_image_view_proxies)
             {
-              passContext.resolvedImageViews[inputImageViewProxy.asInt] = GetResolvedImageView(taskIndex, inputImageViewProxy);
+              pass_context.resolved_image_views[input_image_view_proxy.as_int] = GetResolvedImageView(task_index, input_image_view_proxy);
             }
 
-            for (auto &inoutBufferProxy : computePassDesc.inoutStorageBufferProxies)
+            for (auto &inout_buffer_proxy : compute_pass_desc.inout_storage_buffer_proxies)
             {
-              passContext.resolvedBuffers[inoutBufferProxy.asInt] = GetResolvedBuffer(taskIndex, inoutBufferProxy);
+              pass_context.resolved_buffers[inout_buffer_proxy.as_int] = GetResolvedBuffer(task_index, inout_buffer_proxy);
             }
 
-            for (auto &inoutStorageImageProxy : computePassDesc.inoutStorageImageProxies)
+            for (auto &inout_storage_image_proxy : compute_pass_desc.inout_storage_image_proxies)
             {
-              passContext.resolvedImageViews[inoutStorageImageProxy.asInt] = GetResolvedImageView(taskIndex, inoutStorageImageProxy);
+              pass_context.resolved_image_views[inout_storage_image_proxy.as_int] = GetResolvedImageView(task_index, inout_storage_image_proxy);
             }
 
-            std::vector<StateTracker::ImageBarrier> imageBarriers;
-            for (auto inputImageViewProxy : computePassDesc.inputImageViewProxies)
+            std::vector<StateTracker::ImageBarrier> image_barriers;
+            for (auto input_image_view_proxy : compute_pass_desc.input_image_view_proxies)
             {
-              auto imageView = GetResolvedImageView(taskIndex, inputImageViewProxy);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::ComputeShaderRead));
+              auto image_view = GetResolvedImageView(task_index, input_image_view_proxy);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::ComputeShaderRead));
             }
 
-            for (auto &inoutStorageImageProxy : computePassDesc.inoutStorageImageProxies)
+            for (auto &inout_storage_image_proxy : compute_pass_desc.inout_storage_image_proxies)
             {
-              auto imageView = GetResolvedImageView(taskIndex, inoutStorageImageProxy);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::ComputeShaderReadWrite));
+              auto image_view = GetResolvedImageView(task_index, inout_storage_image_proxy);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::ComputeShaderReadWrite));
             }
 
-            std::vector<StateTracker::BufferBarrier> bufferBarriers;
-            for (auto inoutBufferProxy : computePassDesc.inoutStorageBufferProxies)
+            std::vector<StateTracker::BufferBarrier> buffer_barriers;
+            for (auto inout_buffer_proxy : compute_pass_desc.inout_storage_buffer_proxies)
             {
-              auto storageBuffer = GetResolvedBuffer(taskIndex, inoutBufferProxy);
-              AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(storageBuffer, BufferUsageTypes::ComputeShaderReadWrite));
+              auto storage_buffer = GetResolvedBuffer(task_index, inout_buffer_proxy);
+              AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(storage_buffer, BufferUsageTypes::ComputeShaderReadWrite));
             }
 
-            SubmitBarriers(commandBuffer, imageBarriers, bufferBarriers);
+            SubmitBarriers(command_buffer, image_barriers, buffer_barriers);
 
-            passContext.commandBuffer = commandBuffer;
-            if(computePassDesc.recordFunc)
-              computePassDesc.recordFunc(passContext);
+            pass_context.command_buffer = command_buffer;
+            if(compute_pass_desc.record_func)
+              compute_pass_desc.record_func(pass_context);
           }break;
           case Task::Types::ComputePass2:
           {
-            auto &computePassDesc2 = computePassDescs2[task.index];
-            auto profilerTask = CreateProfilerTask(computePassDesc2);
-            auto gpuTask = gpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color, vk::PipelineStageFlagBits::eBottomOfPipe);
-            auto cpuTask = cpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color);
+            auto &compute_pass_desc2 = compute_pass_descs2[task.index];
+            auto profiler_task = CreateProfilerTask(compute_pass_desc2);
+            auto gpu_task = gpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color, vk::PipelineStageFlagBits::eBottomOfPipe);
+            auto cpu_task = cpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color);
             
-            auto commandBufferAllocateInfo = vk::CommandBufferAllocateInfo()
-              .setCommandPool(transientCommandPool)
+            auto command_buffer_allocate_info = vk::CommandBufferAllocateInfo()
+              .setCommandPool(transient_command_pool)
               .setLevel(vk::CommandBufferLevel::eSecondary)
               .setCommandBufferCount(1u);
-            auto transientCommandBuffer = logicalDevice.allocateCommandBuffers(commandBufferAllocateInfo)[0];
+            auto transient_command_buffer = logical_device.allocateCommandBuffers(command_buffer_allocate_info)[0];
 
-            std::vector<StateTracker::ImageBarrier> imageBarriers;
-            std::vector<StateTracker::BufferBarrier> bufferBarriers;
+            std::vector<StateTracker::ImageBarrier> image_barriers;
+            std::vector<StateTracker::BufferBarrier> buffer_barriers;
 
-            ComputePassContext2 passContext([&](const PassContext2::DescriptorSetBindings &bindings)
+            ComputePassContext2 pass_context([&](const PassContext2::DescriptorSetBindings &bindings)
             {
-              auto uniforms = memoryPool->BeginSet(bindings.shaderDataSetInfo);
-              for(auto uniformBinding : bindings.uniformBindings)
+              auto uniforms = memory_pool->BeginSet(bindings.shader_data_set_info);
+              for(auto uniform_binding : bindings.uniform_bindings)
               {
-                void *uniformData = memoryPool->GetUniformBufferData(uniformBinding.name, uniformBinding.size);
-                memcpy(uniformData, uniformBinding.data, uniformBinding.size);
+                void *uniform_data = memory_pool->GetUniformBufferData(uniform_binding.name, uniform_binding.size);
+                memcpy(uniform_data, uniform_binding.data, uniform_binding.size);
               }
-              memoryPool->EndSet();
+              memory_pool->EndSet();
 
-              auto descriptoSetBindings = legit::DescriptorSetBindings()
-                .SetUniformBufferBindings(uniforms.uniformBufferBindings)
-                .SetImageSamplerBindings(bindings.imageSamplerBindings)
-                .SetTextureBindings(bindings.textureBindings)
-                .SetSamplerBindings(bindings.samplerBindings)
-                .SetStorageImageBindings(bindings.storageImageBindings)
-                .SetStorageBufferBindings(bindings.storageBufferBindings)
-                .SetAccelerationStructureBindings(bindings.accelerationStructureBindings);
+              auto descripto_set_bindings = legit::DescriptorSetBindings()
+                .SetUniformBufferBindings(uniforms.uniform_buffer_bindings)
+                .SetImageSamplerBindings(bindings.image_sampler_bindings)
+                .SetTextureBindings(bindings.texture_bindings)
+                .SetSamplerBindings(bindings.sampler_bindings)
+                .SetStorageImageBindings(bindings.storage_image_bindings)
+                .SetStorageBufferBindings(bindings.storage_buffer_bindings)
+                .SetAccelerationStructureBindings(bindings.acceleration_structure_bindings);
 
 
-              for (auto binding : bindings.imageSamplerBindings)
+              for (auto binding : bindings.image_sampler_bindings)
               {
-                AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(binding.imageView, ImageUsageTypes::ComputeShaderRead));
-              }
-
-              for (auto binding : bindings.textureBindings)
-              {
-                AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(binding.imageView, ImageUsageTypes::ComputeShaderRead));
+                AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(binding.image_view, ImageUsageTypes::ComputeShaderRead));
               }
 
-              for (auto &binding : bindings.storageImageBindings)
+              for (auto binding : bindings.texture_bindings)
               {
-                for(const auto *imageView : binding.imageViews)
+                AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(binding.image_view, ImageUsageTypes::ComputeShaderRead));
+              }
+
+              for (auto &binding : bindings.storage_image_bindings)
+              {
+                for(const auto *image_view : binding.image_views)
                 {
-                  AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::ComputeShaderReadWrite));
+                  AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::ComputeShaderReadWrite));
                 }
               }
 
-              for (auto storageBuffer : bindings.storageBufferBindings)
+              for (auto storage_buffer : bindings.storage_buffer_bindings)
               {
-                for(auto desc : storageBuffer.descriptors)
+                for(auto desc : storage_buffer.descriptors)
                 {
-                  AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(desc.buffer, BufferUsageTypes::ComputeShaderReadWrite));
+                  AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(desc.buffer, BufferUsageTypes::ComputeShaderReadWrite));
                 }
               }
 
-              auto descriptorSet = descriptorSetCache->GetDescriptorSet(*bindings.shaderDataSetInfo, descriptoSetBindings);
+              auto descriptor_set = descriptor_set_cache->GetDescriptorSet(*bindings.shader_data_set_info, descripto_set_bindings);
 
-              std::vector<uint32_t> dynamicOffsets;
-              if(bindings.uniformBindings.size() > 0)
+              std::vector<uint32_t> dynamic_offsets;
+              if(bindings.uniform_bindings.size() > 0)
               {
-                dynamicOffsets.push_back(uniforms.dynamicOffset);
+                dynamic_offsets.push_back(uniforms.dynamic_offset);
               }
-              transientCommandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eCompute, bindings.pipelineLayout, bindings.setIndex, { descriptorSet }, dynamicOffsets);
+              transient_command_buffer.bindDescriptorSets(vk::PipelineBindPoint::eCompute, bindings.pipeline_layout, bindings.set_index, { descriptor_set }, dynamic_offsets);
             },
-            [&](legit::Buffer *indirectBuf)
+            [&](legit::Buffer *indirect_buf)
             {
-              AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(indirectBuf, BufferUsageTypes::DispatchIndirect));
-              transientCommandBuffer.dispatchIndirect(indirectBuf->GetHandle(), 0);
+              AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(indirect_buf, BufferUsageTypes::DispatchIndirect));
+              transient_command_buffer.dispatchIndirect(indirect_buf->GetHandle(), 0);
             });
 
-            passContext.commandBuffer = transientCommandBuffer;
+            pass_context.command_buffer = transient_command_buffer;
 
-            auto inheritanceInfo = vk::CommandBufferInheritanceInfo();
-            auto oneTimeBeginInfo = vk::CommandBufferBeginInfo()
+            auto inheritance_info = vk::CommandBufferInheritanceInfo();
+            auto one_time_begin_info = vk::CommandBufferBeginInfo()
               .setFlags(vk::CommandBufferUsageFlagBits::eOneTimeSubmit)
-              .setPInheritanceInfo(&inheritanceInfo);      
-            passContext.commandBuffer.begin(oneTimeBeginInfo);
+              .setPInheritanceInfo(&inheritance_info);      
+            pass_context.command_buffer.begin(one_time_begin_info);
             {
-              computePassDesc2.recordFunc(passContext);
+              compute_pass_desc2.record_func(pass_context);
             }
-            passContext.commandBuffer.end();            
+            pass_context.command_buffer.end();            
             
-            SubmitBarriers(commandBuffer, imageBarriers, bufferBarriers);
+            SubmitBarriers(command_buffer, image_barriers, buffer_barriers);
 
-            commandBuffer.executeCommands({passContext.commandBuffer});
+            command_buffer.executeCommands({pass_context.command_buffer});
           }break;
           case Task::Types::TransferPass:
           {
-            auto& transferPassDesc = transferPassDescs[task.index];
-            auto profilerTask = CreateProfilerTask(transferPassDesc);
-            auto gpuTask = gpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color, vk::PipelineStageFlagBits::eBottomOfPipe);
-            auto cpuTask = cpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color);
+            auto& transfer_pass_desc = transfer_pass_descs[task.index];
+            auto profiler_task = CreateProfilerTask(transfer_pass_desc);
+            auto gpu_task = gpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color, vk::PipelineStageFlagBits::eBottomOfPipe);
+            auto cpu_task = cpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color);
 
-            PassContext passContext;
-            passContext.resolvedImageViews.resize(imageViewProxies.GetSize(), nullptr);
-            passContext.resolvedBuffers.resize(bufferProxies.GetSize(), nullptr);
+            PassContext pass_context;
+            pass_context.resolved_image_views.resize(image_view_proxies.GetSize(), nullptr);
+            pass_context.resolved_buffers.resize(buffer_proxies.GetSize(), nullptr);
 
-            for (auto& srcImageViewProxy : transferPassDesc.srcImageViewProxies)
+            for (auto& src_image_view_proxy : transfer_pass_desc.src_image_view_proxies)
             {
-              passContext.resolvedImageViews[srcImageViewProxy.asInt] = GetResolvedImageView(taskIndex, srcImageViewProxy);
+              pass_context.resolved_image_views[src_image_view_proxy.as_int] = GetResolvedImageView(task_index, src_image_view_proxy);
             }
-            for (auto& dstImageViewProxy : transferPassDesc.dstImageViewProxies)
+            for (auto& dst_image_view_proxy : transfer_pass_desc.dst_image_view_proxies)
             {
-              passContext.resolvedImageViews[dstImageViewProxy.asInt] = GetResolvedImageView(taskIndex, dstImageViewProxy);
-            }
-
-            for (auto& srcBufferProxy : transferPassDesc.srcBufferProxies)
-            {
-              passContext.resolvedBuffers[srcBufferProxy.asInt] = GetResolvedBuffer(taskIndex, srcBufferProxy);
+              pass_context.resolved_image_views[dst_image_view_proxy.as_int] = GetResolvedImageView(task_index, dst_image_view_proxy);
             }
 
-            for (auto& dstBufferProxy : transferPassDesc.dstBufferProxies)
+            for (auto& src_buffer_proxy : transfer_pass_desc.src_buffer_proxies)
             {
-              passContext.resolvedBuffers[dstBufferProxy.asInt] = GetResolvedBuffer(taskIndex, dstBufferProxy);
+              pass_context.resolved_buffers[src_buffer_proxy.as_int] = GetResolvedBuffer(task_index, src_buffer_proxy);
             }
 
-            std::vector<StateTracker::ImageBarrier> imageBarriers;
-            for (auto srcImageViewProxy : transferPassDesc.srcImageViewProxies)
+            for (auto& dst_buffer_proxy : transfer_pass_desc.dst_buffer_proxies)
             {
-              auto imageView = GetResolvedImageView(taskIndex, srcImageViewProxy);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::TransferSrc));
+              pass_context.resolved_buffers[dst_buffer_proxy.as_int] = GetResolvedBuffer(task_index, dst_buffer_proxy);
             }
 
-            for (auto dstImageViewProxy : transferPassDesc.dstImageViewProxies)
+            std::vector<StateTracker::ImageBarrier> image_barriers;
+            for (auto src_image_view_proxy : transfer_pass_desc.src_image_view_proxies)
             {
-              auto imageView = GetResolvedImageView(taskIndex, dstImageViewProxy);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::TransferDst));
+              auto image_view = GetResolvedImageView(task_index, src_image_view_proxy);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::TransferSrc));
             }
 
-            std::vector<StateTracker::BufferBarrier> bufferBarriers;
-            for (auto srcBufferProxy : transferPassDesc.srcBufferProxies)
+            for (auto dst_image_view_proxy : transfer_pass_desc.dst_image_view_proxies)
             {
-              auto storageBuffer = GetResolvedBuffer(taskIndex, srcBufferProxy);
-              AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(storageBuffer, BufferUsageTypes::TransferSrc));
+              auto image_view = GetResolvedImageView(task_index, dst_image_view_proxy);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::TransferDst));
             }
 
-            for (auto dstBufferProxy : transferPassDesc.dstBufferProxies)
+            std::vector<StateTracker::BufferBarrier> buffer_barriers;
+            for (auto src_buffer_proxy : transfer_pass_desc.src_buffer_proxies)
             {
-              auto storageBuffer = GetResolvedBuffer(taskIndex, dstBufferProxy);
-              AppendVectors(bufferBarriers, stateTracker.TransitionBufferAndCreateBarriers(storageBuffer, BufferUsageTypes::TransferDst));
+              auto storage_buffer = GetResolvedBuffer(task_index, src_buffer_proxy);
+              AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(storage_buffer, BufferUsageTypes::TransferSrc));
             }
 
-            SubmitBarriers(commandBuffer, imageBarriers, bufferBarriers);
+            for (auto dst_buffer_proxy : transfer_pass_desc.dst_buffer_proxies)
+            {
+              auto storage_buffer = GetResolvedBuffer(task_index, dst_buffer_proxy);
+              AppendVectors(buffer_barriers, state_tracker.TransitionBufferAndCreateBarriers(storage_buffer, BufferUsageTypes::TransferDst));
+            }
 
-            passContext.commandBuffer = commandBuffer;
-            if (transferPassDesc.recordFunc)
-              transferPassDesc.recordFunc(passContext);
+            SubmitBarriers(command_buffer, image_barriers, buffer_barriers);
+
+            pass_context.command_buffer = command_buffer;
+            if (transfer_pass_desc.record_func)
+              transfer_pass_desc.record_func(pass_context);
           }break;
           case Task::Types::ImagePresent:
           {
-            auto imagePesentDesc = imagePresentDescs[task.index];
-            auto profilerTask = CreateProfilerTask(imagePesentDesc);
-            auto gpuTask = gpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color, vk::PipelineStageFlagBits::eBottomOfPipe);
-            auto cpuTask = cpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color);
+            auto image_pesent_desc = image_present_descs[task.index];
+            auto profiler_task = CreateProfilerTask(image_pesent_desc);
+            auto gpu_task = gpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color, vk::PipelineStageFlagBits::eBottomOfPipe);
+            auto cpu_task = cpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color);
 
-            std::vector<StateTracker::ImageBarrier> imageBarriers;
+            std::vector<StateTracker::ImageBarrier> image_barriers;
             {
-              auto imageView = GetResolvedImageView(taskIndex, imagePesentDesc.presentImageViewProxyId);
-              AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageView, ImageUsageTypes::Present));
+              auto image_view = GetResolvedImageView(task_index, image_pesent_desc.present_image_view_proxy_id);
+              AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view, ImageUsageTypes::Present));
             }
 
-            std::vector<StateTracker::BufferBarrier> bufferBarriers;
-            SubmitBarriers(commandBuffer, imageBarriers, bufferBarriers);
+            std::vector<StateTracker::BufferBarrier> buffer_barriers;
+            SubmitBarriers(command_buffer, image_barriers, buffer_barriers);
           }break;
           case Task::Types::FrameSyncBegin:
           {
-            auto frameSyncDesc = frameSyncBeginDescs[task.index];
-            auto profilerTask = CreateProfilerTask(frameSyncDesc);
-            auto gpuTask = gpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color, vk::PipelineStageFlagBits::eBottomOfPipe);
-            auto cpuTask = cpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color);
+            auto frame_sync_desc = frame_sync_begin_descs[task.index];
+            auto profiler_task = CreateProfilerTask(frame_sync_desc);
+            auto gpu_task = gpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color, vk::PipelineStageFlagBits::eBottomOfPipe);
+            auto cpu_task = cpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color);
 
-            std::vector<vk::ImageMemoryBarrier> imageBarriers;
-            vk::PipelineStageFlags srcStage = vk::PipelineStageFlagBits::eBottomOfPipe;
-            vk::PipelineStageFlags dstStage = vk::PipelineStageFlagBits::eTopOfPipe;
+            std::vector<vk::ImageMemoryBarrier> image_barriers;
+            vk::PipelineStageFlags src_stage = vk::PipelineStageFlagBits::eBottomOfPipe;
+            vk::PipelineStageFlags dst_stage = vk::PipelineStageFlagBits::eTopOfPipe;
 
-            auto memoryBarrier = vk::MemoryBarrier();
-            commandBuffer.pipelineBarrier(srcStage, dstStage, vk::DependencyFlags(), { memoryBarrier }, {}, {});
+            auto memory_barrier = vk::MemoryBarrier();
+            command_buffer.pipelineBarrier(src_stage, dst_stage, vk::DependencyFlags(), { memory_barrier }, {}, {});
           }break;
           case Task::Types::FrameSyncEnd:
           {
-            auto frameSyncDesc = frameSyncEndDescs[task.index];
-            auto profilerTask = CreateProfilerTask(frameSyncDesc);
-            auto gpuTask = gpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color, vk::PipelineStageFlagBits::eBottomOfPipe);
-            auto cpuTask = cpuProfiler->StartScopedTask(profilerTask.name, profilerTask.color);
+            auto frame_sync_desc = frame_sync_end_descs[task.index];
+            auto profiler_task = CreateProfilerTask(frame_sync_desc);
+            auto gpu_task = gpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color, vk::PipelineStageFlagBits::eBottomOfPipe);
+            auto cpu_task = cpu_profiler->StartScopedTask(profiler_task.name, profiler_task.color);
 
-            std::vector<StateTracker::ImageBarrier> imageBarriers;
+            std::vector<StateTracker::ImageBarrier> image_barriers;
 
             // Not transitioning any images into Undefined at the end of the frame if they're transitioned from Undefined next frame, because:
             
@@ -1643,106 +1643,106 @@ namespace legit
             // If srcQueueFamilyIndex and dstQueueFamilyIndex define a queue family ownership transfer or oldLayout and newLayout define an image layout transition,
             // oldLayout must be VK_IMAGE_LAYOUT_UNDEFINED or the current layout of the image subresources affected by the barrier
 
-            for (auto imageViewProxy : imageViewProxies)
+            for (auto image_view_proxy : image_view_proxies)
             {
-              if(imageViewProxy.externalView != nullptr && imageViewProxy.externalUsageType != legit::ImageUsageTypes::Unknown && imageViewProxy.externalUsageType != legit::ImageUsageTypes::None)
+              if(image_view_proxy.external_view != nullptr && image_view_proxy.external_usage_type != legit::ImageUsageTypes::Unknown && image_view_proxy.external_usage_type != legit::ImageUsageTypes::None)
               {
-                AppendVectors(imageBarriers, stateTracker.TransitionImageAndCreateBarriers(imageViewProxy.externalView, imageViewProxy.externalUsageType));
+                AppendVectors(image_barriers, state_tracker.TransitionImageAndCreateBarriers(image_view_proxy.external_view, image_view_proxy.external_usage_type));
               }
             }
             
-            for(auto &imageBarrier : imageBarriers)
+            for(auto &image_barrier : image_barriers)
             {
-              imageBarrier.srcStage |= vk::PipelineStageFlagBits::eBottomOfPipe;
-              imageBarrier.dstStage |= vk::PipelineStageFlagBits::eTopOfPipe;
+              image_barrier.src_stage |= vk::PipelineStageFlagBits::eBottomOfPipe;
+              image_barrier.dst_stage |= vk::PipelineStageFlagBits::eTopOfPipe;
             }
-            std::vector<StateTracker::BufferBarrier> bufferBarriers;
-            SubmitBarriers(commandBuffer, imageBarriers, bufferBarriers);
+            std::vector<StateTracker::BufferBarrier> buffer_barriers;
+            SubmitBarriers(command_buffer, image_barriers, buffer_barriers);
           }break;
         }
       }
 
-      renderPassDescs.clear();
-      transferPassDescs.clear();
-      imagePresentDescs.clear();
-      frameSyncBeginDescs.clear();
-      frameSyncEndDescs.clear();
+      render_pass_descs.clear();
+      transfer_pass_descs.clear();
+      image_present_descs.clear();
+      frame_sync_begin_descs.clear();
+      frame_sync_end_descs.clear();
       tasks.clear();
     }
     
   private:
 
-    bool ImageViewContainsSubresource(const legit::ImageView *imageView, const legit::ImageData *imageData, uint32_t mipLevel, uint32_t arrayLayer)
+    bool ImageViewContainsSubresource(const legit::ImageView *image_view, const legit::ImageData *image_data, uint32_t mip_level, uint32_t array_layer)
     {
       return (
-        imageView->GetImageData() == imageData &&
-        arrayLayer >= imageView->GetBaseArrayLayer() && arrayLayer < imageView->GetBaseArrayLayer() + imageView->GetArrayLayersCount() &&
-        mipLevel >= imageView->GetBaseMipLevel() && mipLevel < imageView->GetBaseMipLevel() + imageView->GetMipLevelsCount());
+        image_view->GetImageData() == image_data &&
+        array_layer >= image_view->GetBaseArrayLayer() && array_layer < image_view->GetBaseArrayLayer() + image_view->GetArrayLayersCount() &&
+        mip_level >= image_view->GetBaseMipLevel() && mip_level < image_view->GetBaseMipLevel() + image_view->GetMipLevelsCount());
     }
 
-    ImageUsageTypes GetTaskImageSubresourceUsageType(size_t taskIndex, const legit::ImageData *imageData, uint32_t mipLevel, uint32_t arrayLayer)
+    ImageUsageTypes GetTaskImageSubresourceUsageType(size_t task_index, const legit::ImageData *image_data, uint32_t mip_level, uint32_t array_layer)
     {
-      Task &task = tasks[taskIndex];
+      Task &task = tasks[task_index];
       switch (task.type)
       {
         case Task::Types::RenderPass:
         {
-          auto &renderPassDesc = renderPassDescs[task.index];
-          for (auto colorAttachment : renderPassDesc.colorAttachments)
+          auto &render_pass_desc = render_pass_descs[task.index];
+          for (auto color_attachment : render_pass_desc.color_attachments)
           {
-            auto attachmentImageView = GetResolvedImageView(taskIndex, colorAttachment.imageViewProxyId);
-            if(ImageViewContainsSubresource(attachmentImageView, imageData, mipLevel, arrayLayer))
+            auto attachment_image_view = GetResolvedImageView(task_index, color_attachment.image_view_proxy_id);
+            if(ImageViewContainsSubresource(attachment_image_view, image_data, mip_level, array_layer))
               return ImageUsageTypes::ColorAttachment;
           }
-          if (!(renderPassDesc.depthAttachment.imageViewProxyId == ImageViewProxyId()))
+          if (!(render_pass_desc.depth_attachment.image_view_proxy_id == ImageViewProxyId()))
           {
-            auto attachmentImageView = GetResolvedImageView(taskIndex, renderPassDesc.depthAttachment.imageViewProxyId);
-            if (ImageViewContainsSubresource(attachmentImageView, imageData, mipLevel, arrayLayer))
+            auto attachment_image_view = GetResolvedImageView(task_index, render_pass_desc.depth_attachment.image_view_proxy_id);
+            if (ImageViewContainsSubresource(attachment_image_view, image_data, mip_level, array_layer))
               return ImageUsageTypes::DepthAttachment;
           }
-          for (auto imageViewProxy : renderPassDesc.inputImageViewProxies)
+          for (auto image_view_proxy : render_pass_desc.input_image_view_proxies)
           {
-            if(ImageViewContainsSubresource(GetResolvedImageView(taskIndex, imageViewProxy), imageData, mipLevel, arrayLayer))
+            if(ImageViewContainsSubresource(GetResolvedImageView(task_index, image_view_proxy), image_data, mip_level, array_layer))
               return ImageUsageTypes::GraphicsShaderRead;
           }
-          for (auto imageViewProxy : renderPassDesc.inoutStorageImageProxies)
+          for (auto image_view_proxy : render_pass_desc.inout_storage_image_proxies)
           {
-            if (ImageViewContainsSubresource(GetResolvedImageView(taskIndex, imageViewProxy), imageData, mipLevel, arrayLayer))
+            if (ImageViewContainsSubresource(GetResolvedImageView(task_index, image_view_proxy), image_data, mip_level, array_layer))
               return ImageUsageTypes::GraphicsShaderReadWrite;
           }
         }break;
         case Task::Types::ComputePass:
         {
-          auto &computePassDesc = computePassDescs[task.index];
-          for (auto imageViewProxy : computePassDesc.inputImageViewProxies)
+          auto &compute_pass_desc = compute_pass_descs[task.index];
+          for (auto image_view_proxy : compute_pass_desc.input_image_view_proxies)
           {
-            if (ImageViewContainsSubresource(GetResolvedImageView(taskIndex, imageViewProxy), imageData, mipLevel, arrayLayer))
+            if (ImageViewContainsSubresource(GetResolvedImageView(task_index, image_view_proxy), image_data, mip_level, array_layer))
               return ImageUsageTypes::ComputeShaderRead;
           }
-          for (auto imageViewProxy : computePassDesc.inoutStorageImageProxies)
+          for (auto image_view_proxy : compute_pass_desc.inout_storage_image_proxies)
           {
-            if (ImageViewContainsSubresource(GetResolvedImageView(taskIndex, imageViewProxy), imageData, mipLevel, arrayLayer))
+            if (ImageViewContainsSubresource(GetResolvedImageView(task_index, image_view_proxy), image_data, mip_level, array_layer))
               return ImageUsageTypes::ComputeShaderReadWrite;
           }
         }break;
         case Task::Types::TransferPass:
         {
-          auto &transferPassDesc = transferPassDescs[task.index];
-          for (auto srcImageViewProxy : transferPassDesc.srcImageViewProxies)
+          auto &transfer_pass_desc = transfer_pass_descs[task.index];
+          for (auto src_image_view_proxy : transfer_pass_desc.src_image_view_proxies)
           {
-            if (ImageViewContainsSubresource(GetResolvedImageView(taskIndex, srcImageViewProxy), imageData, mipLevel, arrayLayer))
+            if (ImageViewContainsSubresource(GetResolvedImageView(task_index, src_image_view_proxy), image_data, mip_level, array_layer))
               return ImageUsageTypes::TransferSrc;
           }
-          for (auto dstImageViewProxy : transferPassDesc.dstImageViewProxies)
+          for (auto dst_image_view_proxy : transfer_pass_desc.dst_image_view_proxies)
           {
-            if (ImageViewContainsSubresource(GetResolvedImageView(taskIndex, dstImageViewProxy), imageData, mipLevel, arrayLayer))
+            if (ImageViewContainsSubresource(GetResolvedImageView(task_index, dst_image_view_proxy), image_data, mip_level, array_layer))
               return ImageUsageTypes::TransferDst;
           }
         }break;
         case Task::Types::ImagePresent:
         {
-          auto &imagePresentDesc = imagePresentDescs[task.index];
-          if (ImageViewContainsSubresource(GetResolvedImageView(taskIndex, imagePresentDesc.presentImageViewProxyId), imageData, mipLevel, arrayLayer))
+          auto &image_present_desc = image_present_descs[task.index];
+          if (ImageViewContainsSubresource(GetResolvedImageView(task_index, image_present_desc.present_image_view_proxy_id), image_data, mip_level, array_layer))
             return ImageUsageTypes::Present;
         }break;
         default:{}
@@ -1751,51 +1751,51 @@ namespace legit
     }
 
     
-    BufferUsageTypes GetTaskBufferUsageType(size_t taskIndex, const legit::Buffer *buffer)
+    BufferUsageTypes GetTaskBufferUsageType(size_t task_index, const legit::Buffer *buffer)
     {
-      Task &task = tasks[taskIndex];
+      Task &task = tasks[task_index];
       switch (task.type)
       {
         case Task::Types::RenderPass:
         {
-          auto &renderPassDesc = renderPassDescs[task.index];
-          for (auto storageBufferProxy : renderPassDesc.inoutStorageBufferProxies)
+          auto &render_pass_desc = render_pass_descs[task.index];
+          for (auto storage_buffer_proxy : render_pass_desc.inout_storage_buffer_proxies)
           {
-            auto storageBuffer = GetResolvedBuffer(taskIndex, storageBufferProxy);
-            if (buffer->GetHandle() == storageBuffer->GetHandle())
+            auto storage_buffer = GetResolvedBuffer(task_index, storage_buffer_proxy);
+            if (buffer->GetHandle() == storage_buffer->GetHandle())
               return BufferUsageTypes::GraphicsShaderReadWrite;
           }
-          for (auto vertexBufferProxy : renderPassDesc.vertexBufferProxies)
+          for (auto vertex_buffer_proxy : render_pass_desc.vertex_buffer_proxies)
           {
-            auto vertexBuffer = GetResolvedBuffer(taskIndex, vertexBufferProxy);
-            if (buffer->GetHandle() == vertexBuffer->GetHandle())
+            auto vertex_buffer = GetResolvedBuffer(task_index, vertex_buffer_proxy);
+            if (buffer->GetHandle() == vertex_buffer->GetHandle())
               return BufferUsageTypes::VertexBuffer;
           }
         }break;
         case Task::Types::ComputePass:
         {
-          auto &computePassDesc = computePassDescs[task.index];
-          for (auto storageBufferProxy : computePassDesc.inoutStorageBufferProxies)
+          auto &compute_pass_desc = compute_pass_descs[task.index];
+          for (auto storage_buffer_proxy : compute_pass_desc.inout_storage_buffer_proxies)
           {
-            auto storageBuffer = GetResolvedBuffer(taskIndex, storageBufferProxy);
-            if (buffer->GetHandle() == storageBuffer->GetHandle())
+            auto storage_buffer = GetResolvedBuffer(task_index, storage_buffer_proxy);
+            if (buffer->GetHandle() == storage_buffer->GetHandle())
               return BufferUsageTypes::ComputeShaderReadWrite;
           }
         }break;
 
         case Task::Types::TransferPass:
         {
-          auto& transferPassDesc = transferPassDescs[task.index];
-          for (auto srcBufferProxy : transferPassDesc.srcBufferProxies)
+          auto& transfer_pass_desc = transfer_pass_descs[task.index];
+          for (auto src_buffer_proxy : transfer_pass_desc.src_buffer_proxies)
           {
-            auto srcBuffer = GetResolvedBuffer(taskIndex, srcBufferProxy);
-            if (buffer->GetHandle() == srcBuffer->GetHandle())
+            auto src_buffer = GetResolvedBuffer(task_index, src_buffer_proxy);
+            if (buffer->GetHandle() == src_buffer->GetHandle())
               return BufferUsageTypes::TransferSrc;
           }
-          for (auto dstBufferProxy : transferPassDesc.dstBufferProxies)
+          for (auto dst_buffer_proxy : transfer_pass_desc.dst_buffer_proxies)
           {
-            auto dstBuffer = GetResolvedBuffer(taskIndex, dstBufferProxy);
-            if (buffer->GetHandle() == dstBuffer->GetHandle())
+            auto dst_buffer = GetResolvedBuffer(task_index, dst_buffer_proxy);
+            if (buffer->GetHandle() == dst_buffer->GetHandle())
               return BufferUsageTypes::TransferSrc;
           }
         }break;
@@ -1804,21 +1804,21 @@ namespace legit
       return BufferUsageTypes::None;
     }
 
-    ImageUsageTypes GetLastImageSubresourceUsageType(size_t taskIndex, const legit::ImageData *imageData, uint32_t mipLevel, uint32_t arrayLayer)
+    ImageUsageTypes GetLastImageSubresourceUsageType(size_t task_index, const legit::ImageData *image_data, uint32_t mip_level, uint32_t array_layer)
     {
-      for (size_t taskOffset = 0; taskOffset < taskIndex; taskOffset++)
+      for (size_t task_offset = 0; task_offset < task_index; task_offset++)
       {
-        size_t prevTaskIndex = taskIndex - taskOffset - 1;
-        auto usageType = GetTaskImageSubresourceUsageType(prevTaskIndex, imageData, mipLevel, arrayLayer);
-        if (usageType != ImageUsageTypes::None)
-          return usageType;
+        size_t prev_task_index = task_index - task_offset - 1;
+        auto usage_type = GetTaskImageSubresourceUsageType(prev_task_index, image_data, mip_level, array_layer);
+        if (usage_type != ImageUsageTypes::None)
+          return usage_type;
       }
 
-      for (auto &imageViewProxy : imageViewProxies)
+      for (auto &image_view_proxy : image_view_proxies)
       {
-        if (imageViewProxy.type == ImageViewProxy::Types::External && imageViewProxy.externalView->GetImageData() == imageData)
+        if (image_view_proxy.type == ImageViewProxy::Types::External && image_view_proxy.external_view->GetImageData() == image_data)
         {
-          return imageViewProxy.externalUsageType;
+          return image_view_proxy.external_usage_type;
         }
       }
       return ImageUsageTypes::None;
@@ -1842,14 +1842,14 @@ namespace legit
       return ImageUsageTypes::Undefined;
     }*/
 
-    BufferUsageTypes GetLastBufferUsageType(size_t taskIndex, const legit::Buffer *buffer)
+    BufferUsageTypes GetLastBufferUsageType(size_t task_index, const legit::Buffer *buffer)
     {
-      for (size_t taskOffset = 1; taskOffset < taskIndex; taskOffset++)
+      for (size_t task_offset = 1; task_offset < task_index; task_offset++)
       {
-        size_t prevTaskIndex = taskIndex - taskOffset;
-        auto usageType = GetTaskBufferUsageType(prevTaskIndex, buffer);
-        if (usageType != BufferUsageTypes::None)
-          return usageType;
+        size_t prev_task_index = task_index - task_offset;
+        auto usage_type = GetTaskBufferUsageType(prev_task_index, buffer);
+        if (usage_type != BufferUsageTypes::None)
+          return usage_type;
       }
       return BufferUsageTypes::None;
     }
@@ -1865,116 +1865,116 @@ namespace legit
       return BufferUsageTypes::Undefined;
     }*/
 
-    void FlushImageTransitionBarriers(const legit::ImageData *imageData, vk::ImageSubresourceRange range, ImageUsageTypes srcUsageType, ImageUsageTypes dstUsageType, vk::PipelineStageFlags &srcStage, vk::PipelineStageFlags &dstStage, std::vector<vk::ImageMemoryBarrier> &imageBarriers)
+    void FlushImageTransitionBarriers(const legit::ImageData *image_data, vk::ImageSubresourceRange range, ImageUsageTypes src_usage_type, ImageUsageTypes dst_usage_type, vk::PipelineStageFlags &src_stage, vk::PipelineStageFlags &dst_stage, std::vector<vk::ImageMemoryBarrier> &image_barriers)
     {
       if (
-        IsImageBarrierNeeded(srcUsageType, dstUsageType) &&
+        IsImageBarrierNeeded(src_usage_type, dst_usage_type) &&
         //srcUsageType != ImageUsageTypes::ColorAttachment && //this is done automatically when constructing render pass
         //srcUsageType != ImageUsageTypes::DepthAttachment &&
         range.layerCount > 0 &&
         range.levelCount > 0) //this is done automatically when constructing render pass
       {
-        auto srcImageAccessPattern = GetSrcImageAccessPattern(srcUsageType);
-        auto dstImageAccessPattern = GetDstImageAccessPattern(dstUsageType);
-        auto imageBarrier = vk::ImageMemoryBarrier()
-          .setSrcAccessMask(srcImageAccessPattern.accessMask)
-          .setOldLayout(srcImageAccessPattern.layout)
-          .setDstAccessMask(dstImageAccessPattern.accessMask)
-          .setNewLayout(dstImageAccessPattern.layout)
+        auto src_image_access_pattern = GetSrcImageAccessPattern(src_usage_type);
+        auto dst_image_access_pattern = GetDstImageAccessPattern(dst_usage_type);
+        auto image_barrier = vk::ImageMemoryBarrier()
+          .setSrcAccessMask(src_image_access_pattern.access_mask)
+          .setOldLayout(src_image_access_pattern.layout)
+          .setDstAccessMask(dst_image_access_pattern.access_mask)
+          .setNewLayout(dst_image_access_pattern.layout)
           .setSubresourceRange(range)
-          .setImage(imageData->GetHandle());
+          .setImage(image_data->GetHandle());
 
-        if (srcImageAccessPattern.queueFamilyType == dstImageAccessPattern.queueFamilyType)
+        if (src_image_access_pattern.queue_family_type == dst_image_access_pattern.queue_family_type)
         {
-          imageBarrier
+          image_barrier
             .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
         }
         else
         {
-          imageBarrier
+          image_barrier
             .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
           /*imageBarrier
             .setSrcQueueFamilyIndex(srcImageAccessPattern.queueFamilyIndex)
             .setDstQueueFamilyIndex(dstImageAccessPattern.queueFamilyIndex);*/
         }
-        srcStage |= srcImageAccessPattern.stage;
-        dstStage |= dstImageAccessPattern.stage;
-        imageBarriers.push_back(imageBarrier);
+        src_stage |= src_image_access_pattern.stage;
+        dst_stage |= dst_image_access_pattern.stage;
+        image_barriers.push_back(image_barrier);
       }
     }
 
-    void AddImageTransitionBarriers(const legit::ImageView *imageView, ImageUsageTypes dstUsageType, size_t dstTaskIndex, vk::PipelineStageFlags &srcStage, vk::PipelineStageFlags &dstStage, std::vector<vk::ImageMemoryBarrier> &imageBarriers)
+    void AddImageTransitionBarriers(const legit::ImageView *image_view, ImageUsageTypes dst_usage_type, size_t dst_task_index, vk::PipelineStageFlags &src_stage, vk::PipelineStageFlags &dst_stage, std::vector<vk::ImageMemoryBarrier> &image_barriers)
     {
       auto range = vk::ImageSubresourceRange()
-        .setAspectMask(imageView->GetImageData()->GetAspectFlags());
+        .setAspectMask(image_view->GetImageData()->GetAspectFlags());
 
-      for (uint32_t arrayLayer = imageView->GetBaseArrayLayer(); arrayLayer < imageView->GetBaseArrayLayer() + imageView->GetArrayLayersCount(); arrayLayer++)
+      for (uint32_t array_layer = image_view->GetBaseArrayLayer(); array_layer < image_view->GetBaseArrayLayer() + image_view->GetArrayLayersCount(); array_layer++)
       {
         range
-          .setBaseArrayLayer(arrayLayer)
+          .setBaseArrayLayer(array_layer)
           .setLayerCount(1)
-          .setBaseMipLevel(imageView->GetBaseMipLevel())
+          .setBaseMipLevel(image_view->GetBaseMipLevel())
           .setLevelCount(0);
-        ImageUsageTypes prevSubresourceUsageType = ImageUsageTypes::None;
+        ImageUsageTypes prev_subresource_usage_type = ImageUsageTypes::None;
 
-        for (uint32_t mipLevel = imageView->GetBaseMipLevel(); mipLevel < imageView->GetBaseMipLevel() + imageView->GetMipLevelsCount(); mipLevel++)
+        for (uint32_t mip_level = image_view->GetBaseMipLevel(); mip_level < image_view->GetBaseMipLevel() + image_view->GetMipLevelsCount(); mip_level++)
         {
-          auto lastUsageType = GetLastImageSubresourceUsageType(dstTaskIndex, imageView->GetImageData(), mipLevel, arrayLayer);
-          if (prevSubresourceUsageType != lastUsageType)
+          auto last_usage_type = GetLastImageSubresourceUsageType(dst_task_index, image_view->GetImageData(), mip_level, array_layer);
+          if (prev_subresource_usage_type != last_usage_type)
           {
-            FlushImageTransitionBarriers(imageView->GetImageData(), range, prevSubresourceUsageType, dstUsageType, srcStage, dstStage, imageBarriers);
+            FlushImageTransitionBarriers(image_view->GetImageData(), range, prev_subresource_usage_type, dst_usage_type, src_stage, dst_stage, image_barriers);
             range
-              .setBaseMipLevel(mipLevel)
+              .setBaseMipLevel(mip_level)
               .setLevelCount(0);
-            prevSubresourceUsageType = lastUsageType;
+            prev_subresource_usage_type = last_usage_type;
           }
           range.levelCount++;
         }
-        FlushImageTransitionBarriers(imageView->GetImageData(), range, prevSubresourceUsageType, dstUsageType, srcStage, dstStage, imageBarriers);
+        FlushImageTransitionBarriers(image_view->GetImageData(), range, prev_subresource_usage_type, dst_usage_type, src_stage, dst_stage, image_barriers);
       }
     }
 
 
-    void FlushBufferTransitionBarriers(const legit::Buffer *buffer, BufferUsageTypes srcUsageType, BufferUsageTypes dstUsageType, vk::PipelineStageFlags &srcStage, vk::PipelineStageFlags &dstStage, std::vector<vk::BufferMemoryBarrier> &bufferBarriers)
+    void FlushBufferTransitionBarriers(const legit::Buffer *buffer, BufferUsageTypes src_usage_type, BufferUsageTypes dst_usage_type, vk::PipelineStageFlags &src_stage, vk::PipelineStageFlags &dst_stage, std::vector<vk::BufferMemoryBarrier> &buffer_barriers)
     {
-      if (IsBufferBarrierNeeded(srcUsageType, dstUsageType))
+      if (IsBufferBarrierNeeded(src_usage_type, dst_usage_type))
       {
-        auto srcBufferAccessPattern = GetSrcBufferAccessPattern(srcUsageType);
-        auto dstBufferAccessPattern = GetDstBufferAccessPattern(dstUsageType);
-        auto bufferBarrier = vk::BufferMemoryBarrier()
-          .setSrcAccessMask(srcBufferAccessPattern.accessMask)
+        auto src_buffer_access_pattern = GetSrcBufferAccessPattern(src_usage_type);
+        auto dst_buffer_access_pattern = GetDstBufferAccessPattern(dst_usage_type);
+        auto buffer_barrier = vk::BufferMemoryBarrier()
+          .setSrcAccessMask(src_buffer_access_pattern.access_mask)
           .setOffset(0)
           .setSize(VK_WHOLE_SIZE)
-          .setDstAccessMask(dstBufferAccessPattern.accessMask)
+          .setDstAccessMask(dst_buffer_access_pattern.access_mask)
           .setBuffer(buffer->GetHandle());
 
-        if (srcBufferAccessPattern.queueFamilyType == dstBufferAccessPattern.queueFamilyType)
+        if (src_buffer_access_pattern.queue_family_type == dst_buffer_access_pattern.queue_family_type)
         {
-          bufferBarrier
+          buffer_barrier
             .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
         }
         else
         {
-          bufferBarrier
+          buffer_barrier
             .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
           /*imageBarrier
           .setSrcQueueFamilyIndex(srcImageAccessPattern.queueFamilyIndex)
           .setDstQueueFamilyIndex(dstImageAccessPattern.queueFamilyIndex);*/
         }
-        srcStage |= srcBufferAccessPattern.stage;
-        dstStage |= dstBufferAccessPattern.stage;
-        bufferBarriers.push_back(bufferBarrier);
+        src_stage |= src_buffer_access_pattern.stage;
+        dst_stage |= dst_buffer_access_pattern.stage;
+        buffer_barriers.push_back(buffer_barrier);
       }
     }
 
-    void AddBufferBarriers(const legit::Buffer *buffer, BufferUsageTypes dstUsageType, size_t dstTaskIndex, vk::PipelineStageFlags &srcStage, vk::PipelineStageFlags &dstStage, std::vector<vk::BufferMemoryBarrier> &bufferBarriers)
+    void AddBufferBarriers(const legit::Buffer *buffer, BufferUsageTypes dst_usage_type, size_t dst_task_index, vk::PipelineStageFlags &src_stage, vk::PipelineStageFlags &dst_stage, std::vector<vk::BufferMemoryBarrier> &buffer_barriers)
     {
-      auto lastUsageType = GetLastBufferUsageType(dstTaskIndex, buffer);
-      FlushBufferTransitionBarriers(buffer, lastUsageType, dstUsageType, srcStage, dstStage, bufferBarriers);
+      auto last_usage_type = GetLastBufferUsageType(dst_task_index, buffer);
+      FlushBufferTransitionBarriers(buffer, last_usage_type, dst_usage_type, src_stage, dst_stage, buffer_barriers);
     }
 
     struct ImageProxy
@@ -1985,42 +1985,42 @@ namespace legit
         External
       };
 
-      ImageCache::ImageKey imageKey;
-      legit::ImageData *externalImage;
+      ImageCache::ImageKey image_key;
+      legit::ImageData *external_image;
 
-      legit::ImageData *resolvedImage;
+      legit::ImageData *resolved_image;
 
       Types type;
     };
 
 
-    ImageCache imageCache;
+    ImageCache image_cache;
 
-    ImageProxyPool imageProxies;
+    ImageProxyPool image_proxies;
     void ResolveImages()
     {
-      imageCache.Release();
+      image_cache.Release();
 
-      for (auto &imageProxy : imageProxies)
+      for (auto &image_proxy : image_proxies)
       {
-        switch (imageProxy.type)
+        switch (image_proxy.type)
         {
           case ImageProxy::Types::External:
           {
-            imageProxy.resolvedImage = imageProxy.externalImage;
+            image_proxy.resolved_image = image_proxy.external_image;
           }break;
           case ImageProxy::Types::Transient:
           {
-            imageProxy.resolvedImage = imageCache.GetImage(imageProxy.imageKey);
+            image_proxy.resolved_image = image_cache.GetImage(image_proxy.image_key);
           }break;
         }
       }
 
-      imageCache.PurgeUnused();
+      image_cache.PurgeUnused();
     }
-    legit::ImageData *GetResolvedImage(size_t taskIndex, ImageProxyId imageProxy)
+    legit::ImageData *GetResolvedImage(size_t task_index, ImageProxyId image_proxy)
     {
-      return imageProxies.Get(imageProxy).resolvedImage;
+      return image_proxies.Get(image_proxy).resolved_image;
     }
 
     struct ImageViewProxy
@@ -2032,56 +2032,56 @@ namespace legit
       };
       bool Contains(const ImageViewProxy &other)
       {
-        if (type == Types::Transient && subresourceRange.Contains(other.subresourceRange) && type == other.type && imageProxyId == other.imageProxyId)
+        if (type == Types::Transient && subresource_range.Contains(other.subresource_range) && type == other.type && image_proxy_id == other.image_proxy_id)
         {
           return true;
         }
 
-        if (type == Types::External && externalView == other.externalView)
+        if (type == Types::External && external_view == other.external_view)
         {
           return true;
         }
         return false;
       }
-      ImageProxyId imageProxyId;
-      ImageSubresourceRange subresourceRange;
+      ImageProxyId image_proxy_id;
+      ImageSubresourceRange subresource_range;
 
-      legit::ImageView *externalView;
-      legit::ImageUsageTypes externalUsageType;
+      legit::ImageView *external_view;
+      legit::ImageUsageTypes external_usage_type;
 
-      legit::ImageView *resolvedImageView;
-      std::string debugName;
+      legit::ImageView *resolved_image_view;
+      std::string debug_name;
 
       Types type;
     };
 
-    ImageViewCache imageViewCache;
-    ImageViewProxyPool imageViewProxies;
+    ImageViewCache image_view_cache;
+    ImageViewProxyPool image_view_proxies;
     void ResolveImageViews()
     {
-      for (auto &imageViewProxy : imageViewProxies)
+      for (auto &image_view_proxy : image_view_proxies)
       {
-        switch (imageViewProxy.type)
+        switch (image_view_proxy.type)
         {
           case ImageViewProxy::Types::External:
           {
-            imageViewProxy.resolvedImageView = imageViewProxy.externalView;
+            image_view_proxy.resolved_image_view = image_view_proxy.external_view;
           }break;
           case ImageViewProxy::Types::Transient:
           {
-            ImageViewCache::ImageViewKey imageViewKey;
-            imageViewKey.image = GetResolvedImage(0, imageViewProxy.imageProxyId);
-            imageViewKey.subresourceRange = imageViewProxy.subresourceRange;
-            imageViewKey.debugName = imageViewProxy.debugName + "[img: " + imageProxies.Get(imageViewProxy.imageProxyId).imageKey.debugName + "]";
+            ImageViewCache::ImageViewKey image_view_key;
+            image_view_key.image = GetResolvedImage(0, image_view_proxy.image_proxy_id);
+            image_view_key.subresource_range = image_view_proxy.subresource_range;
+            image_view_key.debug_name = image_view_proxy.debug_name + "[img: " + image_proxies.Get(image_view_proxy.image_proxy_id).image_key.debug_name + "]";
 
-            imageViewProxy.resolvedImageView = imageViewCache.GetImageView(imageViewKey);
+            image_view_proxy.resolved_image_view = image_view_cache.GetImageView(image_view_key);
           }break;
         }
       }
     }
-    legit::ImageView *GetResolvedImageView(size_t taskIndex, ImageViewProxyId imageViewProxyId)
+    legit::ImageView *GetResolvedImageView(size_t task_index, ImageViewProxyId image_view_proxy_id)
     {
-      return imageViewProxies.Get(imageViewProxyId).resolvedImageView;
+      return image_view_proxies.Get(image_view_proxy_id).resolved_image_view;
     }
 
     struct BufferProxy
@@ -2092,53 +2092,53 @@ namespace legit
         External
       };
 
-      BufferCache::BufferKey bufferKey;
-      legit::Buffer *externalBuffer;
+      BufferCache::BufferKey buffer_key;
+      legit::Buffer *external_buffer;
 
-      legit::Buffer *resolvedBuffer;
+      legit::Buffer *resolved_buffer;
 
       Types type;
     };
 
-    BufferCache bufferCache;
-    BufferProxyPool bufferProxies;
+    BufferCache buffer_cache;
+    BufferProxyPool buffer_proxies;
     void ResolveBuffers()
     {
-      bufferCache.Release();
+      buffer_cache.Release();
 
-      for (auto &bufferProxy : bufferProxies)
+      for (auto &buffer_proxy : buffer_proxies)
       {
-        switch (bufferProxy.type)
+        switch (buffer_proxy.type)
         {
           case BufferProxy::Types::External:
           {
-            bufferProxy.resolvedBuffer = bufferProxy.externalBuffer;
+            buffer_proxy.resolved_buffer = buffer_proxy.external_buffer;
           }break;
           case BufferProxy::Types::Transient:
           {
-            bufferProxy.resolvedBuffer = bufferCache.GetBuffer(bufferProxy.bufferKey);
+            buffer_proxy.resolved_buffer = buffer_cache.GetBuffer(buffer_proxy.buffer_key);
           }break;
         }
       }
-      bufferCache.PurgeUnused();
+      buffer_cache.PurgeUnused();
     }
-    legit::Buffer *GetResolvedBuffer(size_t taskIndex, BufferProxyId bufferProxyId)
+    legit::Buffer *GetResolvedBuffer(size_t task_index, BufferProxyId buffer_proxy_id)
     {
-      return bufferProxies.Get(bufferProxyId).resolvedBuffer;
+      return buffer_proxies.Get(buffer_proxy_id).resolved_buffer;
     }
 
 
 
-    std::vector<RenderPassDesc> renderPassDescs;
-    std::vector<RenderPassDesc2> renderPassDescs2;
-    std::vector<ComputePassDesc> computePassDescs;
-    std::vector<ComputePassDesc2> computePassDescs2;
-    std::vector<TransferPassDesc> transferPassDescs;
+    std::vector<RenderPassDesc> render_pass_descs;
+    std::vector<RenderPassDesc2> render_pass_descs2;
+    std::vector<ComputePassDesc> compute_pass_descs;
+    std::vector<ComputePassDesc2> compute_pass_descs2;
+    std::vector<TransferPassDesc> transfer_pass_descs;
 
 
-    std::vector<ImagePresentPassDesc> imagePresentDescs;
-    std::vector<FrameSyncBeginPassDesc> frameSyncBeginDescs;
-    std::vector<FrameSyncEndPassDesc> frameSyncEndDescs;
+    std::vector<ImagePresentPassDesc> image_present_descs;
+    std::vector<FrameSyncBeginPassDesc> frame_sync_begin_descs;
+    std::vector<FrameSyncEndPassDesc> frame_sync_end_descs;
 
     struct Task
     {
@@ -2162,87 +2162,87 @@ namespace legit
       tasks.push_back(task);
     }
 
-    legit::ProfilerTask CreateProfilerTask(const RenderPassDesc &renderPassDesc)
+    legit::ProfilerTask CreateProfilerTask(const RenderPassDesc &render_pass_desc)
     {
       legit::ProfilerTask task;
-      task.startTime = -1.0f;
-      task.endTime = -1.0f;
-      task.name = renderPassDesc.profilerTaskName;
-      task.color = renderPassDesc.profilerTaskColor;
+      task.start_time = -1.0f;
+      task.end_time = -1.0f;
+      task.name = render_pass_desc.profiler_task_name;
+      task.color = render_pass_desc.profiler_task_color;
       return task;
     }
-    legit::ProfilerTask CreateProfilerTask(const RenderPassDesc2 &renderPassDesc2)
+    legit::ProfilerTask CreateProfilerTask(const RenderPassDesc2 &render_pass_desc2)
     {
       legit::ProfilerTask task;
-      task.startTime = -1.0f;
-      task.endTime = -1.0f;
-      task.name = renderPassDesc2.profilerTaskName;
-      task.color = renderPassDesc2.profilerTaskColor;
+      task.start_time = -1.0f;
+      task.end_time = -1.0f;
+      task.name = render_pass_desc2.profiler_task_name;
+      task.color = render_pass_desc2.profiler_task_color;
       return task;
     }    
-    legit::ProfilerTask CreateProfilerTask(const ComputePassDesc &computePassDesc)
+    legit::ProfilerTask CreateProfilerTask(const ComputePassDesc &compute_pass_desc)
     {
       legit::ProfilerTask task;
-      task.startTime = -1.0f;
-      task.endTime = -1.0f;
-      task.name = computePassDesc.profilerTaskName;
-      task.color = computePassDesc.profilerTaskColor;
+      task.start_time = -1.0f;
+      task.end_time = -1.0f;
+      task.name = compute_pass_desc.profiler_task_name;
+      task.color = compute_pass_desc.profiler_task_color;
       return task;
     }
-    legit::ProfilerTask CreateProfilerTask(const ComputePassDesc2 &computePassDesc2)
+    legit::ProfilerTask CreateProfilerTask(const ComputePassDesc2 &compute_pass_desc2)
     {
       legit::ProfilerTask task;
-      task.startTime = -1.0f;
-      task.endTime = -1.0f;
-      task.name = computePassDesc2.profilerTaskName;
-      task.color = computePassDesc2.profilerTaskColor;
+      task.start_time = -1.0f;
+      task.end_time = -1.0f;
+      task.name = compute_pass_desc2.profiler_task_name;
+      task.color = compute_pass_desc2.profiler_task_color;
       return task;
     }
-    legit::ProfilerTask CreateProfilerTask(const TransferPassDesc& transferPassDesc)
+    legit::ProfilerTask CreateProfilerTask(const TransferPassDesc& transfer_pass_desc)
     {
       legit::ProfilerTask task;
-      task.startTime = -1.0f;
-      task.endTime = -1.0f;
-      task.name = transferPassDesc.profilerTaskName;
-      task.color = transferPassDesc.profilerTaskColor;
+      task.start_time = -1.0f;
+      task.end_time = -1.0f;
+      task.name = transfer_pass_desc.profiler_task_name;
+      task.color = transfer_pass_desc.profiler_task_color;
       return task;
     }
-    legit::ProfilerTask CreateProfilerTask(const ImagePresentPassDesc &imagePresentPassDesc)
+    legit::ProfilerTask CreateProfilerTask(const ImagePresentPassDesc &image_present_pass_desc)
     {
       legit::ProfilerTask task;
-      task.startTime = -1.0f;
-      task.endTime = -1.0f;
+      task.start_time = -1.0f;
+      task.end_time = -1.0f;
       task.name = "ImagePresent";
       task.color = glm::packUnorm4x8(glm::vec4(0.0f, 1.0f, 0.5f, 1.0f));
       return task;
     }
 
-    legit::ProfilerTask CreateProfilerTask(const FrameSyncBeginPassDesc& frameSyncBeginPassDesc)
+    legit::ProfilerTask CreateProfilerTask(const FrameSyncBeginPassDesc& frame_sync_begin_pass_desc)
     {
       legit::ProfilerTask task;
-      task.startTime = -1.0f;
-      task.endTime = -1.0f;
+      task.start_time = -1.0f;
+      task.end_time = -1.0f;
       task.name = "FrameSyncBegin";
       task.color = glm::packUnorm4x8(glm::vec4(0.0f, 0.5f, 1.0f, 1.0f));
       return task;
     }
-    legit::ProfilerTask CreateProfilerTask(const FrameSyncEndPassDesc& frameSyncEndPassDesc)
+    legit::ProfilerTask CreateProfilerTask(const FrameSyncEndPassDesc& frame_sync_end_pass_desc)
     {
       legit::ProfilerTask task;
-      task.startTime = -1.0f;
-      task.endTime = -1.0f;
+      task.start_time = -1.0f;
+      task.end_time = -1.0f;
       task.name = "FrameSyncEnd";
       task.color = glm::packUnorm4x8(glm::vec4(0.0f, 0.5f, 1.0f, 1.0f));
       return task;
     }
 
-    RenderPassCache renderPassCache;
-    FramebufferCache framebufferCache;
+    RenderPassCache render_pass_cache;
+    FramebufferCache framebuffer_cache;
 
-    vk::Device logicalDevice;
-    vk::PhysicalDevice physicalDevice;
+    vk::Device logical_device;
+    vk::PhysicalDevice physical_device;
     vk::detail::DispatchLoaderDynamic loader;
-    size_t imageAllocations = 0;
+    size_t image_allocations = 0;
   };
 
 }

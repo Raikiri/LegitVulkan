@@ -5,33 +5,33 @@ namespace legit
   public:
     vk::Sampler GetHandle() const
     {
-      return samplerHandle.get();
+      return sampler_handle.get();
     }
     
     bool operator <(const Sampler &other) const
     {
-      return std::tie(samplerHandle.get()) < std::tie(other.samplerHandle.get());
+      return std::tie(sampler_handle.get()) < std::tie(other.sampler_handle.get());
     }
-    Sampler(vk::Device logicalDevice, vk::SamplerAddressMode addressMode, vk::Filter minMagFilterType, vk::SamplerMipmapMode mipFilterType, bool useComparison = false, vk::BorderColor borderColor = vk::BorderColor())
+    Sampler(vk::Device logical_device, vk::SamplerAddressMode address_mode, vk::Filter min_mag_filter_type, vk::SamplerMipmapMode mip_filter_type, bool use_comparison = false, vk::BorderColor border_color = vk::BorderColor())
     {
-      auto samplerCreateInfo = vk::SamplerCreateInfo()
-        .setAddressModeU(addressMode)
-        .setAddressModeV(addressMode)
-        .setAddressModeW(addressMode)
+      auto sampler_create_info = vk::SamplerCreateInfo()
+        .setAddressModeU(address_mode)
+        .setAddressModeV(address_mode)
+        .setAddressModeW(address_mode)
         .setAnisotropyEnable(false)
-        .setCompareEnable(useComparison)
-        .setCompareOp(useComparison ? vk::CompareOp::eLessOrEqual : vk::CompareOp::eAlways)
-        .setMagFilter(minMagFilterType)
-        .setMinFilter(minMagFilterType)
+        .setCompareEnable(use_comparison)
+        .setCompareOp(use_comparison ? vk::CompareOp::eLessOrEqual : vk::CompareOp::eAlways)
+        .setMagFilter(min_mag_filter_type)
+        .setMinFilter(min_mag_filter_type)
         .setMaxLod(1e7f)
         .setMinLod(0.0f)
-        .setMipmapMode(mipFilterType)
+        .setMipmapMode(mip_filter_type)
         .setUnnormalizedCoordinates(false)
-        .setBorderColor(borderColor);
+        .setBorderColor(border_color);
 
-      samplerHandle = logicalDevice.createSamplerUnique(samplerCreateInfo);
+      sampler_handle = logical_device.createSamplerUnique(sampler_create_info);
     }
   private:
-    vk::UniqueSampler samplerHandle;
+    vk::UniqueSampler sampler_handle;
   };
 }

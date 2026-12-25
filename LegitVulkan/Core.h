@@ -10,36 +10,36 @@ namespace legit
   {
   public:    
     inline Core(
-      Span<std::string> instanceExtensions,
-      Span<std::string> deviceExtensions,
-      std::optional<WindowDesc> compatibleWindowDesc,
-      bool enableDebugging,
-      vk::PhysicalDeviceFeatures physicalDeviceFeatures = {},
-      void *physicalDeviceChainFeatures = nullptr);
+      Span<std::string> instance_extensions,
+      Span<std::string> device_extensions,
+      std::optional<WindowDesc> compatible_window_desc,
+      bool enable_debugging,
+      vk::PhysicalDeviceFeatures physical_device_features = {},
+      void *physical_device_chain_features = nullptr);
 
     inline ~Core();
     inline void ClearCaches();
-    inline std::unique_ptr<Swapchain> CreateSwapchain(WindowDesc windowDesc, glm::uvec2 defaultSize, uint32_t imagesCount, vk::PresentModeKHR preferredMode);
+    inline std::unique_ptr<Swapchain> CreateSwapchain(WindowDesc window_desc, glm::uvec2 default_size, uint32_t images_count, vk::PresentModeKHR preferred_mode);
 
 
     template<typename Handle, typename Loader>
-    static inline void SetObjectDebugName(vk::Device logicalDevice, Loader& loader, Handle objHandle, std::string name)
+    static inline void SetObjectDebugName(vk::Device logical_device, Loader& loader, Handle obj_handle, std::string name)
     {
-      auto nameInfo = vk::DebugUtilsObjectNameInfoEXT()
-        .setObjectHandle(uint64_t(typename Handle::CType(objHandle)))
-        .setObjectType(objHandle.objectType)
+      auto name_info = vk::DebugUtilsObjectNameInfoEXT()
+        .setObjectHandle(uint64_t(typename Handle::CType(obj_handle)))
+        .setObjectType(obj_handle.objectType)
         .setPObjectName(name.c_str());
       if(loader.vkSetDebugUtilsObjectNameEXT)
-        auto res = logicalDevice.setDebugUtilsObjectNameEXT(&nameInfo, loader);
+        auto res = logical_device.setDebugUtilsObjectNameEXT(&name_info, loader);
     }
 
     template<typename T>
-    void SetObjectDebugName(T objHandle, std::string name)
+    void SetObjectDebugName(T obj_handle, std::string name)
     {
-      SetObjectDebugName(logicalDevice.get(), loader, objHandle, name);
+      SetObjectDebugName(logical_device.get(), loader, obj_handle, name);
     }
     
-    inline void SetDebugName(legit::ImageData* imageData, std::string name);
+    inline void SetDebugName(legit::ImageData* image_data, std::string name);
 
     inline vk::CommandPool GetCommandPool();
     inline vk::Device GetLogicalDevice();
@@ -60,44 +60,44 @@ namespace legit
     inline QueueFamilyIndices GetQueueFamilyIndices();
   private:
 
-    static inline vk::UniqueInstance CreateInstance(Span<const char*> instanceExtensions, Span<const char*> validationLayers);
+    static inline vk::UniqueInstance CreateInstance(Span<const char*> instance_extensions, Span<const char*> validation_layers);
 
-    static inline vk::UniqueHandle<vk::DebugUtilsMessengerEXT, vk::detail::DispatchLoaderDynamic> CreateDebugUtilsMessenger(vk::Instance instance, vk::PFN_DebugUtilsMessengerCallbackEXT debugCallback, vk::detail::DispatchLoaderDynamic& loader);
+    static inline vk::UniqueHandle<vk::DebugUtilsMessengerEXT, vk::detail::DispatchLoaderDynamic> CreateDebugUtilsMessenger(vk::Instance instance, vk::PFN_DebugUtilsMessengerCallbackEXT debug_callback, vk::detail::DispatchLoaderDynamic& loader);
 
     static inline vk::Bool32 DebugMessageCallback(
-      vk::DebugUtilsMessageSeverityFlagBitsEXT       messageSeverity,
-      vk::DebugUtilsMessageTypeFlagsEXT              messageTypes,
-      const vk::DebugUtilsMessengerCallbackDataEXT * pCallbackData,
-      void *pUserData );
+      vk::DebugUtilsMessageSeverityFlagBitsEXT       message_severity,
+      vk::DebugUtilsMessageTypeFlagsEXT              message_types,
+      const vk::DebugUtilsMessengerCallbackDataEXT * p_callback_data,
+      void *p_user_data );
 
     friend class Swapchain;
     static inline vk::PhysicalDevice FindPhysicalDevice(vk::Instance instance);
 
-    static inline QueueFamilyIndices FindQueueFamilyIndices(vk::PhysicalDevice physicalDevice, vk::SurfaceKHR surface);
+    static inline QueueFamilyIndices FindQueueFamilyIndices(vk::PhysicalDevice physical_device, vk::SurfaceKHR surface);
 
     static inline vk::UniqueDevice CreateLogicalDevice(
-      vk::PhysicalDevice physicalDevice,
-      QueueFamilyIndices familyIndices,
-      Span<const char*> deviceExtensions,
-      vk::PhysicalDeviceFeatures physicalDeviceFeatures,
-      void *physicalDeviceChainFeatures);
-    static inline vk::Queue GetDeviceQueue(vk::Device logicalDevice, uint32_t queueFamilyIndex);
-    static inline vk::UniqueCommandPool CreateCommandPool(vk::Device logicalDevice, uint32_t familyIndex);
+      vk::PhysicalDevice physical_device,
+      QueueFamilyIndices family_indices,
+      Span<const char*> device_extensions,
+      vk::PhysicalDeviceFeatures physical_device_features,
+      void *physical_device_chain_features);
+    static inline vk::Queue GetDeviceQueue(vk::Device logical_device, uint32_t queue_family_index);
+    static inline vk::UniqueCommandPool CreateCommandPool(vk::Device logical_device, uint32_t family_index);
 
     vk::UniqueInstance instance;
     vk::detail::DispatchLoaderDynamic loader;
-    vk::UniqueHandle<vk::DebugUtilsMessengerEXT, vk::detail::DispatchLoaderDynamic> debugUtilsMessenger;
-    vk::PhysicalDevice physicalDevice;
-    vk::UniqueDevice logicalDevice;
-    vk::UniqueCommandPool commandPool;
-    vk::Queue graphicsQueue;
-    vk::Queue presentQueue;
+    vk::UniqueHandle<vk::DebugUtilsMessengerEXT, vk::detail::DispatchLoaderDynamic> debug_utils_messenger;
+    vk::PhysicalDevice physical_device;
+    vk::UniqueDevice logical_device;
+    vk::UniqueCommandPool command_pool;
+    vk::Queue graphics_queue;
+    vk::Queue present_queue;
 
-    std::unique_ptr<legit::DescriptorSetCache> descriptorSetCache;
-    std::unique_ptr<legit::PipelineCache> pipelineCache;
-    std::unique_ptr<legit::RenderGraph> renderGraph;
+    std::unique_ptr<legit::DescriptorSetCache> descriptor_set_cache;
+    std::unique_ptr<legit::PipelineCache> pipeline_cache;
+    std::unique_ptr<legit::RenderGraph> render_graph;
 
 
-    QueueFamilyIndices queueFamilyIndices;
+    QueueFamilyIndices queue_family_indices;
   };
 }

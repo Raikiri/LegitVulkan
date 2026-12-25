@@ -10,7 +10,7 @@ namespace legit
   public:
     vk::ShaderModule GetHandle()
     {
-      return shaderModule.get();
+      return shader_module.get();
     }
     uint32_t GetHash()
     {
@@ -23,17 +23,17 @@ namespace legit
   private:
     void Init(vk::Device device, const std::vector<uint32_t> &bytecode)
     {
-      auto shaderModuleCreateInfo = vk::ShaderModuleCreateInfo()
+      auto shader_module_create_info = vk::ShaderModuleCreateInfo()
         .setCodeSize(bytecode.size() * sizeof(uint32_t))
         .setPCode(bytecode.data());
-      this->shaderModule = device.createShaderModuleUnique(shaderModuleCreateInfo);
+      this->shader_module = device.createShaderModuleUnique(shader_module_create_info);
       this->hash = 0;
       for(auto b : bytecode)
       {
         this->hash ^= b; //actually terrible hash
       }
     }
-    vk::UniqueShaderModule shaderModule;
+    vk::UniqueShaderModule shader_module;
     uint32_t hash;
     friend class Core;
   };

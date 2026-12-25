@@ -16,25 +16,25 @@ namespace legit
     return res;
   }
 
-  static bool CheckInstanceExtensions(std::vector<const char*> requiredExtensions)
+  static bool CheckInstanceExtensions(std::vector<const char*> required_extensions)
   {
-    auto supportedExtensions = vk::enumerateInstanceExtensionProperties();
-    std::set<std::string> supportedExtensionsMap;
+    auto supported_extensions = vk::enumerateInstanceExtensionProperties();
+    std::set<std::string> supported_extensions_map;
 
-    for (auto supportedExtension : supportedExtensions)
+    for (auto supported_extension : supported_extensions)
     {
-      supportedExtensionsMap.insert(supportedExtension.extensionName);
+      supported_extensions_map.insert(supported_extension.extensionName);
     }
 
-    for (auto requiredExtension : requiredExtensions)
+    for (auto required_extension : required_extensions)
     {
-      if (!supportedExtensionsMap.count(std::string(requiredExtension)))
+      if (!supported_extensions_map.count(std::string(required_extension)))
       {
-        std::cout << "[CRITICAL]: Unsupported Instance extension: " << requiredExtension << "\n";
+        std::cout << "[CRITICAL]: Unsupported Instance extension: " << required_extension << "\n";
         std::cout << "Supported Instance extensions:\n";
-        for (auto supportedExtension : supportedExtensions)
+        for (auto supported_extension : supported_extensions)
         {
-          std::cout << "  " << supportedExtension.extensionName << "\n";
+          std::cout << "  " << supported_extension.extensionName << "\n";
         }
         return false;
       }
@@ -42,23 +42,23 @@ namespace legit
     return true;
   }
 
-  static bool CheckValidationLayers(std::vector<const char*> requiredLayers)
+  static bool CheckValidationLayers(std::vector<const char*> required_layers)
   {
-    auto supportedLayers = vk::enumerateInstanceLayerProperties();
-    std::set<std::string> supportedLayersSet;
-    for (auto supportedLayer : supportedLayers)
+    auto supported_layers = vk::enumerateInstanceLayerProperties();
+    std::set<std::string> supported_layers_set;
+    for (auto supported_layer : supported_layers)
     {
-      supportedLayersSet.insert(supportedLayer.layerName);
+      supported_layers_set.insert(supported_layer.layerName);
     }
-    for (auto requiredLayer : requiredLayers)
+    for (auto required_layer : required_layers)
     {
-      if (!supportedLayersSet.count(std::string(requiredLayer)))
+      if (!supported_layers_set.count(std::string(required_layer)))
       {
-        std::cout << "[CRITICAL]: Unsupported ValidationLayer: " << requiredLayer << "\n";
+        std::cout << "[CRITICAL]: Unsupported ValidationLayer: " << required_layer << "\n";
         std::cout << "Supported ValidationLayers:\n";
-        for (auto supportedLayer : supportedLayers)
+        for (auto supported_layer : supported_layers)
         {
-          std::cout << "  " << supportedLayer.layerName << "\n";
+          std::cout << "  " << supported_layer.layerName << "\n";
         }
         return false;
       }
@@ -66,23 +66,23 @@ namespace legit
     return true;
   }
 
-  static bool CheckDeviceExtensions(vk::PhysicalDevice physicalDevice, std::vector<const char*> requiredExtensions)
+  static bool CheckDeviceExtensions(vk::PhysicalDevice physical_device, std::vector<const char*> required_extensions)
   {
-    auto supportedExtensions = physicalDevice.enumerateDeviceExtensionProperties();
-    std::set<std::string> supportedExtensionsMap;
-    for (auto supportedExtension : supportedExtensions)
+    auto supported_extensions = physical_device.enumerateDeviceExtensionProperties();
+    std::set<std::string> supported_extensions_map;
+    for (auto supported_extension : supported_extensions)
     {
-      supportedExtensionsMap.insert(supportedExtension.extensionName);
+      supported_extensions_map.insert(supported_extension.extensionName);
     }
-    for (auto requiredExtension : requiredExtensions)
+    for (auto required_extension : required_extensions)
     {
-      if (!supportedExtensionsMap.count(std::string(requiredExtension)))
+      if (!supported_extensions_map.count(std::string(required_extension)))
       {
-        std::cout << "[CRITICAL]: Unsupported PhysicalDevice extension: " << requiredExtension << "\n";
+        std::cout << "[CRITICAL]: Unsupported PhysicalDevice extension: " << required_extension << "\n";
         std::cout << "Supported Device extensions:\n";
-        for (auto supportedExtension : supportedExtensions)
+        for (auto supported_extension : supported_extensions)
         {
-          std::cout << "  " << supportedExtension.extensionName << "\n";
+          std::cout << "  " << supported_extension.extensionName << "\n";
         }
         return false;
       }
@@ -91,50 +91,50 @@ namespace legit
   }
 
   Core::Core(
-    Span<std::string> instanceExtensions,
-    Span<std::string> deviceExtensions,
-    std::optional<WindowDesc> compatibleWindowDesc,
-    bool enableDebugging,
-    vk::PhysicalDeviceFeatures physicalDeviceFeatures,
-    void *physicalDeviceChainFeatures)
+    Span<std::string> instance_extensions,
+    Span<std::string> device_extensions,
+    std::optional<WindowDesc> compatible_window_desc,
+    bool enable_debugging,
+    vk::PhysicalDeviceFeatures physical_device_features,
+    void *physical_device_chain_features)
   {
-    std::vector<const char*> resIntanceExtensions = GetCStrArray(instanceExtensions);
-    std::vector<const char*> validationLayers;
-    if (enableDebugging)
+    std::vector<const char*> res_intance_extensions = GetCStrArray(instance_extensions);
+    std::vector<const char*> validation_layers;
+    if (enable_debugging)
     {
-      validationLayers.push_back("VK_LAYER_KHRONOS_validation");
+      validation_layers.push_back("VK_LAYER_KHRONOS_validation");
     }
     
-    bool enableRaytracing = false;
-    for(const auto &extension : deviceExtensions)
+    bool enable_raytracing = false;
+    for(const auto &extension : device_extensions)
     {
       if(extension == "VK_KHR_acceleration_structure")
       {
-        enableRaytracing = true;
+        enable_raytracing = true;
         break;
       }
     }
 
-    std::vector<const char*> resDeviceExtensions = GetCStrArray(deviceExtensions);
-    resDeviceExtensions.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
-    resDeviceExtensions.push_back("VK_EXT_shader_atomic_float");
+    std::vector<const char*> res_device_extensions = GetCStrArray(device_extensions);
+    res_device_extensions.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
+    res_device_extensions.push_back("VK_EXT_shader_atomic_float");
 
-    if (!CheckInstanceExtensions(resIntanceExtensions))
+    if (!CheckInstanceExtensions(res_intance_extensions))
     {
       throw std::runtime_error("[CRITICAL]: Instance extension unsupported");
     }
-    if (!CheckValidationLayers(validationLayers))
+    if (!CheckValidationLayers(validation_layers))
     {
       std::cout << "[BAD BUT NOT CRITICAL]: Validation layer unsupported, falling back to not using validation\n";
-      validationLayers.clear();
-      enableDebugging = false;
+      validation_layers.clear();
+      enable_debugging = false;
     }
     else
     {
-      resIntanceExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+      res_intance_extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
     }
 
-    this->instance = CreateInstance(resIntanceExtensions, validationLayers);
+    this->instance = CreateInstance(res_intance_extensions, validation_layers);
     VULKAN_HPP_DEFAULT_DISPATCHER.init(this->instance.get());
     
     //loader = vk::DispatchLoaderDynamic();
@@ -142,136 +142,136 @@ namespace legit
 
     
 
-    if(enableDebugging)
-      this->debugUtilsMessenger = CreateDebugUtilsMessenger(instance.get(), DebugMessageCallback, loader);
-    this->physicalDevice = FindPhysicalDevice(instance.get());
+    if(enable_debugging)
+      this->debug_utils_messenger = CreateDebugUtilsMessenger(instance.get(), DebugMessageCallback, loader);
+    this->physical_device = FindPhysicalDevice(instance.get());
     
-    if (!CheckDeviceExtensions(physicalDevice, resDeviceExtensions))
+    if (!CheckDeviceExtensions(physical_device, res_device_extensions))
     {
       throw std::runtime_error("Device extension unsupported");
     }
 
-    if(compatibleWindowDesc)
+    if(compatible_window_desc)
     {
-      vk::UniqueSurfaceKHR compatibleSurface;
-      compatibleSurface = CreateSurface(instance.get(), *compatibleWindowDesc);
-      this->queueFamilyIndices = FindQueueFamilyIndices(physicalDevice, compatibleSurface.get());
+      vk::UniqueSurfaceKHR compatible_surface;
+      compatible_surface = CreateSurface(instance.get(), *compatible_window_desc);
+      this->queue_family_indices = FindQueueFamilyIndices(physical_device, compatible_surface.get());
     }
   
       
-    this->logicalDevice = CreateLogicalDevice(
-      physicalDevice,
-      queueFamilyIndices,
-      resDeviceExtensions,
-      physicalDeviceFeatures,
-      physicalDeviceChainFeatures);
+    this->logical_device = CreateLogicalDevice(
+      physical_device,
+      queue_family_indices,
+      res_device_extensions,
+      physical_device_features,
+      physical_device_chain_features);
 
 
-    this->graphicsQueue = GetDeviceQueue(logicalDevice.get(), queueFamilyIndices.graphicsFamilyIndex);
-    this->presentQueue = GetDeviceQueue(logicalDevice.get(), queueFamilyIndices.presentFamilyIndex);
-    this->commandPool = CreateCommandPool(logicalDevice.get(), queueFamilyIndices.graphicsFamilyIndex);
+    this->graphics_queue = GetDeviceQueue(logical_device.get(), queue_family_indices.graphics_family_index);
+    this->present_queue = GetDeviceQueue(logical_device.get(), queue_family_indices.present_family_index);
+    this->command_pool = CreateCommandPool(logical_device.get(), queue_family_indices.graphics_family_index);
 
-    this->descriptorSetCache.reset(new legit::DescriptorSetCache(logicalDevice.get(), enableRaytracing));
-    this->pipelineCache.reset(new legit::PipelineCache(logicalDevice.get(), this->descriptorSetCache.get()));
+    this->descriptor_set_cache.reset(new legit::DescriptorSetCache(logical_device.get(), enable_raytracing));
+    this->pipeline_cache.reset(new legit::PipelineCache(logical_device.get(), this->descriptor_set_cache.get()));
 
-    this->renderGraph.reset(new legit::RenderGraph(physicalDevice, logicalDevice.get(), loader));
+    this->render_graph.reset(new legit::RenderGraph(physical_device, logical_device.get(), loader));
   }
   Core::~Core()
   {
   }
   void Core::ClearCaches()
   {
-    this->descriptorSetCache->Clear();
-    this->pipelineCache->Clear();
+    this->descriptor_set_cache->Clear();
+    this->pipeline_cache->Clear();
   }
-  std::unique_ptr<Swapchain> Core::CreateSwapchain(WindowDesc windowDesc, glm::uvec2 defaultSize, uint32_t imagesCount, vk::PresentModeKHR preferredMode)
+  std::unique_ptr<Swapchain> Core::CreateSwapchain(WindowDesc window_desc, glm::uvec2 default_size, uint32_t images_count, vk::PresentModeKHR preferred_mode)
   {
     auto swapchain = std::unique_ptr<Swapchain>(new Swapchain(
       instance.get(),
-      physicalDevice,
-      logicalDevice.get(),
-      windowDesc,
-      defaultSize,
-      imagesCount,
-      queueFamilyIndices,
-      preferredMode));
+      physical_device,
+      logical_device.get(),
+      window_desc,
+      default_size,
+      images_count,
+      queue_family_indices,
+      preferred_mode));
     return swapchain;
   }
     
-  void Core::SetDebugName(legit::ImageData *imageData, std::string name)
+  void Core::SetDebugName(legit::ImageData *image_data, std::string name)
   {
-    SetObjectDebugName(imageData->GetHandle(), name);
-    imageData->SetDebugName(name);
+    SetObjectDebugName(image_data->GetHandle(), name);
+    image_data->SetDebugName(name);
   }
 
   vk::CommandPool Core::GetCommandPool()
   {
-    return commandPool.get();
+    return command_pool.get();
   }
   vk::Device Core::GetLogicalDevice()
   {
-    return logicalDevice.get();
+    return logical_device.get();
   }
   vk::PhysicalDevice Core::GetPhysicalDevice()
   {
-    return physicalDevice;
+    return physical_device;
   }
   legit::RenderGraph *Core::GetRenderGraph()
   {
-    return renderGraph.get();
+    return render_graph.get();
   }
   std::vector<vk::UniqueCommandBuffer> Core::AllocateCommandBuffers(size_t count)
   {
-    auto commandBufferAllocateInfo = vk::CommandBufferAllocateInfo()
-      .setCommandPool(commandPool.get())
+    auto command_buffer_allocate_info = vk::CommandBufferAllocateInfo()
+      .setCommandPool(command_pool.get())
       .setLevel(vk::CommandBufferLevel::ePrimary)
       .setCommandBufferCount(uint32_t(count));
     
-    return logicalDevice->allocateCommandBuffersUnique(commandBufferAllocateInfo);
+    return logical_device->allocateCommandBuffersUnique(command_buffer_allocate_info);
   }
   vk::UniqueSemaphore Core::CreateVulkanSemaphore()
   {
-    auto semaphoreInfo = vk::SemaphoreCreateInfo();
-    return logicalDevice->createSemaphoreUnique(semaphoreInfo);
+    auto semaphore_info = vk::SemaphoreCreateInfo();
+    return logical_device->createSemaphoreUnique(semaphore_info);
   }
   vk::UniqueFence Core::CreateFence(bool state)
   {
-    auto fenceInfo = vk::FenceCreateInfo();
+    auto fence_info = vk::FenceCreateInfo();
     if(state)
-      fenceInfo.setFlags(vk::FenceCreateFlagBits::eSignaled);
-    return logicalDevice->createFenceUnique(fenceInfo);
+      fence_info.setFlags(vk::FenceCreateFlagBits::eSignaled);
+    return logical_device->createFenceUnique(fence_info);
   }
   void Core::WaitForFence(vk::Fence fence)
   {
-    auto res = logicalDevice->waitForFences({ fence }, true, std::numeric_limits<uint64_t>::max());
+    auto res = logical_device->waitForFences({ fence }, true, std::numeric_limits<uint64_t>::max());
   }
   void Core::ResetFence(vk::Fence fence)
   {
-    logicalDevice->resetFences({ fence });
+    logical_device->resetFences({ fence });
   }
   void Core::WaitIdle()
   {
-    logicalDevice->waitIdle();
+    logical_device->waitIdle();
   }
   vk::Queue Core::GetGraphicsQueue()
   {
-    return graphicsQueue;
+    return graphics_queue;
   }
   vk::Queue Core::GetPresentQueue()
   {
-    return presentQueue;
+    return present_queue;
   }
   uint32_t Core::GetDynamicMemoryAlignment()
   {
-    return uint32_t(physicalDevice.getProperties().limits.minUniformBufferOffsetAlignment);
+    return uint32_t(physical_device.getProperties().limits.minUniformBufferOffsetAlignment);
   }
   legit::DescriptorSetCache *Core::GetDescriptorSetCache()
   {
-    return descriptorSetCache.get();
+    return descriptor_set_cache.get();
   }
   legit::PipelineCache *Core::GetPipelineCache()
   {
-    return pipelineCache.get();
+    return pipeline_cache.get();
   }
   
   vk::detail::DispatchLoaderDynamic Core::GetLoader()
@@ -281,63 +281,63 @@ namespace legit
 
   QueueFamilyIndices Core::GetQueueFamilyIndices()
   {
-    return queueFamilyIndices;
+    return queue_family_indices;
   }
 
-  vk::UniqueInstance Core::CreateInstance(Span<const char*> instanceExtensions, Span<const char*> validationLayers)
+  vk::UniqueInstance Core::CreateInstance(Span<const char*> instance_extensions, Span<const char*> validation_layers)
   {
-    auto appInfo = vk::ApplicationInfo()
+    auto app_info = vk::ApplicationInfo()
       .setPApplicationName("Legit app")
       .setApplicationVersion(VK_MAKE_VERSION(-1, 0, 0))
       .setPEngineName("Legit engine")
       .setEngineVersion(VK_MAKE_VERSION(-1, 0, 0))
       .setApiVersion(VK_API_VERSION_1_2);
 
-    auto instanceCreateInfo = vk::InstanceCreateInfo()
-      .setPApplicationInfo(&appInfo)
-      .setPEnabledExtensionNames(instanceExtensions)
-      .setPEnabledLayerNames(validationLayers);
+    auto instance_create_info = vk::InstanceCreateInfo()
+      .setPApplicationInfo(&app_info)
+      .setPEnabledExtensionNames(instance_extensions)
+      .setPEnabledLayerNames(validation_layers);
 
-    return vk::createInstanceUnique(instanceCreateInfo);
+    return vk::createInstanceUnique(instance_create_info);
   }
 
-  vk::UniqueHandle<vk::DebugUtilsMessengerEXT, vk::detail::DispatchLoaderDynamic> Core::CreateDebugUtilsMessenger(vk::Instance instance, vk::PFN_DebugUtilsMessengerCallbackEXT debugCallback, vk::detail::DispatchLoaderDynamic &loader)
+  vk::UniqueHandle<vk::DebugUtilsMessengerEXT, vk::detail::DispatchLoaderDynamic> Core::CreateDebugUtilsMessenger(vk::Instance instance, vk::PFN_DebugUtilsMessengerCallbackEXT debug_callback, vk::detail::DispatchLoaderDynamic &loader)
   {
-    auto messengerCreateInfo = vk::DebugUtilsMessengerCreateInfoEXT()
+    auto messenger_create_info = vk::DebugUtilsMessengerCreateInfoEXT()
       .setMessageSeverity(vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning | vk::DebugUtilsMessageSeverityFlagBitsEXT::eError/* | vk::DebugUtilsMessageSeverityFlagBitsEXT::eInfo*/)
       .setMessageType(vk::DebugUtilsMessageTypeFlagBitsEXT::eGeneral | vk::DebugUtilsMessageTypeFlagBitsEXT::ePerformance | vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation)
-      .setPfnUserCallback(debugCallback)
+      .setPfnUserCallback(debug_callback)
       .setPUserData(nullptr); // Optional
 
-    return instance.createDebugUtilsMessengerEXTUnique(messengerCreateInfo, nullptr, loader);
+    return instance.createDebugUtilsMessengerEXTUnique(messenger_create_info, nullptr, loader);
   }
 
   
   vk::Bool32 Core::DebugMessageCallback(
-    vk::DebugUtilsMessageSeverityFlagBitsEXT       messageSeverity,
-    vk::DebugUtilsMessageTypeFlagsEXT              messageTypes,
-    const vk::DebugUtilsMessengerCallbackDataEXT * pCallbackData,
-    void *pUserData )
+    vk::DebugUtilsMessageSeverityFlagBitsEXT       message_severity,
+    vk::DebugUtilsMessageTypeFlagsEXT              message_types,
+    const vk::DebugUtilsMessengerCallbackDataEXT * p_callback_data,
+    void *p_user_data )
   {
-    std::cerr << "validation layer: " << pCallbackData->pMessage << std::endl;
+    std::cerr << "validation layer: " << p_callback_data->pMessage << std::endl;
 
     return VK_FALSE;
   }
 
   vk::PhysicalDevice Core::FindPhysicalDevice(vk::Instance instance)
   {
-    std::vector<vk::PhysicalDevice> physicalDevices = instance.enumeratePhysicalDevices();
-    std::cout << "Found " << physicalDevices.size() << " physical device(s)\n";
-    vk::PhysicalDevice physicalDevice = nullptr;
-    for (const auto& device : physicalDevices) 
+    std::vector<vk::PhysicalDevice> physical_devices = instance.enumeratePhysicalDevices();
+    std::cout << "Found " << physical_devices.size() << " physical device(s)\n";
+    vk::PhysicalDevice physical_device = nullptr;
+    for (const auto& device : physical_devices) 
     {
-      vk::PhysicalDeviceProperties deviceProperties = device.getProperties();
-      std::cout << "  Physical device found: " << deviceProperties.deviceName;
-      vk::PhysicalDeviceFeatures deviceFeatures = device.getFeatures();
+      vk::PhysicalDeviceProperties device_properties = device.getProperties();
+      std::cout << "  Physical device found: " << device_properties.deviceName;
+      vk::PhysicalDeviceFeatures device_features = device.getFeatures();
 
-      if(deviceProperties.deviceType == vk::PhysicalDeviceType::eDiscreteGpu)
+      if(device_properties.deviceType == vk::PhysicalDeviceType::eDiscreteGpu)
       {
-        physicalDevice = device;
+        physical_device = device;
         std::cout << " <-- Using this device";
       }
       
@@ -348,71 +348,71 @@ namespace legit
       
       std::cout << "\n";
     }
-    if(!physicalDevice)
+    if(!physical_device)
       throw std::runtime_error("Failed to find physical device");
-    return physicalDevice;
+    return physical_device;
   }
 
-  QueueFamilyIndices Core::FindQueueFamilyIndices(vk::PhysicalDevice physicalDevice, vk::SurfaceKHR surface)
+  QueueFamilyIndices Core::FindQueueFamilyIndices(vk::PhysicalDevice physical_device, vk::SurfaceKHR surface)
   {
-    std::vector<vk::QueueFamilyProperties> queueFamilies = physicalDevice.getQueueFamilyProperties();
+    std::vector<vk::QueueFamilyProperties> queue_families = physical_device.getQueueFamilyProperties();
 
-    QueueFamilyIndices queueFamilyIndices;
-    queueFamilyIndices.graphicsFamilyIndex = uint32_t(-1);
-    queueFamilyIndices.presentFamilyIndex = uint32_t(-1);
-    for (uint32_t familyIndex = 0; familyIndex < queueFamilies.size(); familyIndex++)
+    QueueFamilyIndices queue_family_indices;
+    queue_family_indices.graphics_family_index = uint32_t(-1);
+    queue_family_indices.present_family_index = uint32_t(-1);
+    for (uint32_t family_index = 0; family_index < queue_families.size(); family_index++)
     {
-      if (queueFamilies[familyIndex].queueFlags & vk::QueueFlagBits::eGraphics && queueFamilies[familyIndex].queueCount > 0 && queueFamilyIndices.graphicsFamilyIndex == uint32_t(-1))
-        queueFamilyIndices.graphicsFamilyIndex = familyIndex;
+      if (queue_families[family_index].queueFlags & vk::QueueFlagBits::eGraphics && queue_families[family_index].queueCount > 0 && queue_family_indices.graphics_family_index == uint32_t(-1))
+        queue_family_indices.graphics_family_index = family_index;
 
-      if(physicalDevice.getSurfaceSupportKHR(familyIndex, surface) && queueFamilies[familyIndex].queueCount > 0 && queueFamilyIndices.presentFamilyIndex == uint32_t(-1))
-        queueFamilyIndices.presentFamilyIndex = familyIndex;
+      if(physical_device.getSurfaceSupportKHR(family_index, surface) && queue_families[family_index].queueCount > 0 && queue_family_indices.present_family_index == uint32_t(-1))
+        queue_family_indices.present_family_index = family_index;
     }
-    if(queueFamilyIndices.graphicsFamilyIndex == uint32_t(-1))
+    if(queue_family_indices.graphics_family_index == uint32_t(-1))
       throw std::runtime_error("Failed to find appropriate queue families");
-    return queueFamilyIndices;
+    return queue_family_indices;
   }
 
   vk::UniqueDevice Core::CreateLogicalDevice(
-    vk::PhysicalDevice physicalDevice,
-    QueueFamilyIndices familyIndices,
-    Span<const char*> deviceExtensions,
-    vk::PhysicalDeviceFeatures physicalDeviceFeatures,
-    void *physicalDeviceChainFeatures
+    vk::PhysicalDevice physical_device,
+    QueueFamilyIndices family_indices,
+    Span<const char*> device_extensions,
+    vk::PhysicalDeviceFeatures physical_device_features,
+    void *physical_device_chain_features
   )
   {
-    std::set<uint32_t> uniqueQueueFamilyIndices = { familyIndices.graphicsFamilyIndex, familyIndices.presentFamilyIndex };
+    std::set<uint32_t> unique_queue_family_indices = { family_indices.graphics_family_index, family_indices.present_family_index };
 
-    std::vector<vk::DeviceQueueCreateInfo> queueCreateInfos;
-    float queuePriority = 1.0f;
-    for (uint32_t queueFamily : uniqueQueueFamilyIndices) {
-      auto queueCreateInfo = vk::DeviceQueueCreateInfo()
-        .setQueueFamilyIndex(queueFamily)
+    std::vector<vk::DeviceQueueCreateInfo> queue_create_infos;
+    float queue_priority = 1.0f;
+    for (uint32_t queue_family : unique_queue_family_indices) {
+      auto queue_create_info = vk::DeviceQueueCreateInfo()
+        .setQueueFamilyIndex(queue_family)
         .setQueueCount(1)
-        .setPQueuePriorities(&queuePriority);
+        .setPQueuePriorities(&queue_priority);
 
-      queueCreateInfos.push_back(queueCreateInfo);
+      queue_create_infos.push_back(queue_create_info);
     }
 
-    auto deviceCreateInfo = vk::DeviceCreateInfo()
-      .setQueueCreateInfoCount(uint32_t(queueCreateInfos.size()))
-      .setPQueueCreateInfos(queueCreateInfos.data())
-      .setPEnabledFeatures(&physicalDeviceFeatures)
-      .setPEnabledExtensionNames(deviceExtensions)
-      .setPNext(physicalDeviceChainFeatures);
+    auto device_create_info = vk::DeviceCreateInfo()
+      .setQueueCreateInfoCount(uint32_t(queue_create_infos.size()))
+      .setPQueueCreateInfos(queue_create_infos.data())
+      .setPEnabledFeatures(&physical_device_features)
+      .setPEnabledExtensionNames(device_extensions)
+      .setPNext(physical_device_chain_features);
 
-    return physicalDevice.createDeviceUnique(deviceCreateInfo);
+    return physical_device.createDeviceUnique(device_create_info);
   }
-  vk::Queue Core::GetDeviceQueue(vk::Device logicalDevice, uint32_t queueFamilyIndex)
+  vk::Queue Core::GetDeviceQueue(vk::Device logical_device, uint32_t queue_family_index)
   {
-    return logicalDevice.getQueue(queueFamilyIndex, 0);
+    return logical_device.getQueue(queue_family_index, 0);
   }
-  vk::UniqueCommandPool Core::CreateCommandPool(vk::Device logicalDevice, uint32_t familyIndex)
+  vk::UniqueCommandPool Core::CreateCommandPool(vk::Device logical_device, uint32_t family_index)
   {
-    auto commandPoolInfo = vk::CommandPoolCreateInfo()
+    auto command_pool_info = vk::CommandPoolCreateInfo()
       //.setFlags(vk::CommandPoolCreateFlagBits::eTransient)
       .setFlags(vk::CommandPoolCreateFlagBits::eResetCommandBuffer)
-      .setQueueFamilyIndex(familyIndex);
-    return logicalDevice.createCommandPoolUnique(commandPoolInfo);
+      .setQueueFamilyIndex(family_index);
+    return logical_device.createCommandPoolUnique(command_pool_info);
   }
 }
