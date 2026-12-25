@@ -2,57 +2,57 @@ namespace legit
 {
   struct Texture
   {
-    Texture(legit::Core *core, vk::ImageCreateInfo image_create_info, std::string debug_name) :
-      image_create_info(image_create_info),
-      debug_name(debug_name)
+    Texture(legit::Core *core, vk::ImageCreateInfo imageCreateInfo, std::string debugName) :
+      imageCreateInfo(imageCreateInfo),
+      debugName(debugName)
     {
-      image.reset(new legit::Image(core->GetPhysicalDevice(), core->GetLogicalDevice(), image_create_info, vk::MemoryPropertyFlagBits::eDeviceLocal));
-      CreateImageViews(core, image_create_info, debug_name);
-      core->SetObjectDebugName(image->GetImageData()->GetHandle(), debug_name + "[image]");
+      image.reset(new legit::Image(core->GetPhysicalDevice(), core->GetLogicalDevice(), imageCreateInfo, vk::MemoryPropertyFlagBits::eDeviceLocal));
+      CreateImageViews(core, imageCreateInfo, debugName);
+      core->SetObjectDebugName(image->GetImageData()->GetHandle(), debugName + "[image]");
     }
-    Texture(legit::Core *core, vk::ImageCreateInfo image_create_info, vk::CommandBuffer command_buffer, legit::ImageUsageTypes base_usage_type, std::string debug_name) :
-      image_create_info(image_create_info),
-      debug_name(debug_name)
+    Texture(legit::Core *core, vk::ImageCreateInfo imageCreateInfo, vk::CommandBuffer commandBuffer, legit::ImageUsageTypes baseUsageType, std::string debugName) :
+      imageCreateInfo(imageCreateInfo),
+      debugName(debugName)
     {
-      image.reset(new legit::Image(core->GetPhysicalDevice(), core->GetLogicalDevice(), image_create_info, command_buffer, base_usage_type, vk::MemoryPropertyFlagBits::eDeviceLocal));
-      CreateImageViews(core, image_create_info, debug_name);
-      core->SetObjectDebugName(image->GetImageData()->GetHandle(), debug_name + "[image]");
+      image.reset(new legit::Image(core->GetPhysicalDevice(), core->GetLogicalDevice(), imageCreateInfo, commandBuffer, baseUsageType, vk::MemoryPropertyFlagBits::eDeviceLocal));
+      CreateImageViews(core, imageCreateInfo, debugName);
+      core->SetObjectDebugName(image->GetImageData()->GetHandle(), debugName + "[image]");
     }
-    glm::uvec3 GetBaseSize() {return glm::uvec3(image_create_info.extent.width, image_create_info.extent.height, image_create_info.extent.depth);}
+    glm::uvec3 GetBaseSize() {return glm::uvec3(imageCreateInfo.extent.width, imageCreateInfo.extent.height, imageCreateInfo.extent.depth);}
     legit::Image *GetImage() {return image.get();}
-    const legit::ImageView *GetImageView() const {return image_view.get();}
-    const legit::ImageView *GetMipImageView(uint32_t mip_level) const{return mip_image_views[mip_level].get();};
-    size_t GetMipsCount() const{return mip_image_views.size();}
+    const legit::ImageView *GetImageView() const {return imageView.get();}
+    const legit::ImageView *GetMipImageView(uint32_t mipLevel) const{return mipImageViews[mipLevel].get();};
+    size_t GetMipsCount() const{return mipImageViews.size();}
   private:
-    void CreateImageViews(legit::Core *core, vk::ImageCreateInfo image_create_info, std::string debug_name)
+    void CreateImageViews(legit::Core *core, vk::ImageCreateInfo imageCreateInfo, std::string debugName)
     {
-      mip_image_views.resize(image_create_info.mipLevels);
-      if(image_create_info.flags & vk::ImageCreateFlagBits::eCubeCompatible)
+      mipImageViews.resize(imageCreateInfo.mipLevels);
+      if(imageCreateInfo.flags & vk::ImageCreateFlagBits::eCubeCompatible)
       {
-        assert(image_create_info.imageType == vk::ImageType::e2D);
-        assert(image_create_info.arrayLayers == 6);
-        image_view.reset(new legit::ImageView(core->GetLogicalDevice(), image->GetImageData(), 0, image_create_info.mipLevels));
-        core->SetObjectDebugName(image_view->GetHandle(), debug_name + "[cube view complete]");
-        for(uint32_t mip_level = 0; mip_level < image_create_info.mipLevels; mip_level++)
+        assert(imageCreateInfo.imageType == vk::ImageType::e2D);
+        assert(imageCreateInfo.arrayLayers == 6);
+        imageView.reset(new legit::ImageView(core->GetLogicalDevice(), image->GetImageData(), 0, imageCreateInfo.mipLevels));
+        core->SetObjectDebugName(imageView->GetHandle(), debugName + "[cube view complete]");
+        for(uint32_t mipLevel = 0; mipLevel < imageCreateInfo.mipLevels; mipLevel++)
         {
-          mip_image_views[mip_level].reset(new legit::ImageView(core->GetLogicalDevice(), image->GetImageData(), mip_level, 1u));
-          core->SetObjectDebugName(mip_image_views[mip_level]->GetHandle(), debug_name + "[cube view mip " + std::to_string(mip_level) + "]");
+          mipImageViews[mipLevel].reset(new legit::ImageView(core->GetLogicalDevice(), image->GetImageData(), mipLevel, 1u));
+          core->SetObjectDebugName(mipImageViews[mipLevel]->GetHandle(), debugName + "[cube view mip " + std::to_string(mipLevel) + "]");
         }
       }else
       {
-        image_view.reset(new legit::ImageView(core->GetLogicalDevice(), image->GetImageData(), 0, image_create_info.mipLevels, 0u, image_create_info.arrayLayers));
-        core->SetObjectDebugName(image_view->GetHandle(), debug_name + "[image view complete]");
-        for(uint32_t mip_level = 0; mip_level < image_create_info.mipLevels; mip_level++)
+        imageView.reset(new legit::ImageView(core->GetLogicalDevice(), image->GetImageData(), 0, imageCreateInfo.mipLevels, 0u, imageCreateInfo.arrayLayers));
+        core->SetObjectDebugName(imageView->GetHandle(), debugName + "[image view complete]");
+        for(uint32_t mipLevel = 0; mipLevel < imageCreateInfo.mipLevels; mipLevel++)
         {
-          mip_image_views[mip_level].reset(new legit::ImageView(core->GetLogicalDevice(), image->GetImageData(), mip_level, 1u, 0u, image_create_info.arrayLayers));
-          core->SetObjectDebugName(mip_image_views[mip_level]->GetHandle(), debug_name + "[image view mip " + std::to_string(mip_level) + "]");
+          mipImageViews[mipLevel].reset(new legit::ImageView(core->GetLogicalDevice(), image->GetImageData(), mipLevel, 1u, 0u, imageCreateInfo.arrayLayers));
+          core->SetObjectDebugName(mipImageViews[mipLevel]->GetHandle(), debugName + "[image view mip " + std::to_string(mipLevel) + "]");
         }
       }
     }
-    std::string debug_name;
-    vk::ImageCreateInfo image_create_info;
+    std::string debugName;
+    vk::ImageCreateInfo imageCreateInfo;
     std::unique_ptr<legit::Image> image;
-    std::unique_ptr<legit::ImageView> image_view;
-    std::vector<std::unique_ptr<legit::ImageView> > mip_image_views;
+    std::unique_ptr<legit::ImageView> imageView;
+    std::vector<std::unique_ptr<legit::ImageView> > mipImageViews;
   };
 }

@@ -10,16 +10,16 @@ namespace legit
     void MapBuffer(legit::Buffer *_buffer)
     {
       this->buffer = _buffer;
-      dst_memory = buffer->Map();
-      curr_offset = 0;
-      curr_size = 0;
-      curr_set_info = nullptr;
+      dstMemory = buffer->Map();
+      currOffset = 0;
+      currSize = 0;
+      currSetInfo = nullptr;
     }
     void UnmapBuffer()
     {
       buffer->Unmap();
       buffer = nullptr;
-      dst_memory = nullptr;
+      dstMemory = nullptr;
     }
     legit::Buffer *GetBuffer()
     {
@@ -27,90 +27,90 @@ namespace legit
     }
     struct SetDynamicUniformBindings
     {
-      std::vector<UniformBufferBinding> uniform_buffer_bindings;
-      uint32_t dynamic_offset;
+      std::vector<UniformBufferBinding> uniformBufferBindings;
+      uint32_t dynamicOffset;
     };
-    SetDynamicUniformBindings BeginSet(const legit::DescriptorSetLayoutKey *set_info)
+    SetDynamicUniformBindings BeginSet(const legit::DescriptorSetLayoutKey *setInfo)
     {
-      this->curr_set_info = set_info;
-      curr_size += curr_set_info->GetTotalConstantBufferSize();
-      curr_size = AlignSize(curr_size, alignment);
+      this->currSetInfo = setInfo;
+      currSize += currSetInfo->GetTotalConstantBufferSize();
+      currSize = AlignSize(currSize, alignment);
 
-      SetDynamicUniformBindings dynamic_bindings;
-      dynamic_bindings.dynamic_offset = curr_offset;
+      SetDynamicUniformBindings dynamicBindings;
+      dynamicBindings.dynamicOffset = currOffset;
 
-      std::vector<legit::DescriptorSetLayoutKey::UniformBufferId> uniform_buffer_ids;
-      uniform_buffer_ids.resize(set_info->GetUniformBuffersCount());
-      set_info->GetUniformBufferIds(uniform_buffer_ids.data());
+      std::vector<legit::DescriptorSetLayoutKey::UniformBufferId> uniformBufferIds;
+      uniformBufferIds.resize(setInfo->GetUniformBuffersCount());
+      setInfo->GetUniformBufferIds(uniformBufferIds.data());
 
-      uint32_t set_uniform_total_size = 0;
-      for (auto uniform_buffer_id : uniform_buffer_ids)
+      uint32_t setUniformTotalSize = 0;
+      for (auto uniformBufferId : uniformBufferIds)
       {
-        auto uniform_buffer_info = set_info->GetUniformBufferInfo(uniform_buffer_id);
-        set_uniform_total_size += uniform_buffer_info.size;
-        dynamic_bindings.uniform_buffer_bindings.push_back(legit::UniformBufferBinding(this->GetBuffer(), uniform_buffer_info.shader_binding_index, uniform_buffer_info.offset_in_set, uniform_buffer_info.size));
+        auto uniformBufferInfo = setInfo->GetUniformBufferInfo(uniformBufferId);
+        setUniformTotalSize += uniformBufferInfo.size;
+        dynamicBindings.uniformBufferBindings.push_back(legit::UniformBufferBinding(this->GetBuffer(), uniformBufferInfo.shaderBindingIndex, uniformBufferInfo.offsetInSet, uniformBufferInfo.size));
       }
-      assert(curr_set_info->GetTotalConstantBufferSize() == set_uniform_total_size);
+      assert(currSetInfo->GetTotalConstantBufferSize() == setUniformTotalSize);
 
-      return dynamic_bindings;
+      return dynamicBindings;
     }
     void EndSet()
     {
-      curr_offset = curr_size;
-      curr_set_info = nullptr;
+      currOffset = currSize;
+      currSetInfo = nullptr;
     }
 
-    void *GetUniformBufferData(legit::DescriptorSetLayoutKey::UniformBufferId uniform_buffer_id, size_t size)
+    void *GetUniformBufferData(legit::DescriptorSetLayoutKey::UniformBufferId uniformBufferId, size_t size)
     {
-      auto buffer_info = curr_set_info->GetUniformBufferInfo(uniform_buffer_id);
-      assert(buffer_info.size == size);
-      size_t total_offset = curr_offset + buffer_info.offset_in_set;
-      assert(total_offset + size <= curr_size);
-      return ((char*)dst_memory + total_offset);
+      auto bufferInfo = currSetInfo->GetUniformBufferInfo(uniformBufferId);
+      assert(bufferInfo.size == size);
+      size_t totalOffset = currOffset + bufferInfo.offsetInSet;
+      assert(totalOffset + size <= currSize);
+      return ((char*)dstMemory + totalOffset);
     }
 
-    void *GetUniformBufferData(std::string buffer_name, size_t size)
+    void *GetUniformBufferData(std::string bufferName, size_t size)
     {
-      auto buffer_id = curr_set_info->GetUniformBufferId(buffer_name);
-      assert(!(buffer_id == legit::DescriptorSetLayoutKey::UniformBufferId()));
-      return GetUniformBufferData(buffer_id, size);
+      auto bufferId = currSetInfo->GetUniformBufferId(bufferName);
+      assert(!(bufferId == legit::DescriptorSetLayoutKey::UniformBufferId()));
+      return GetUniformBufferData(bufferId, size);
     }
 
     template<typename BufferType>
-    BufferType *GetUniformBufferData(legit::DescriptorSetLayoutKey::UniformBufferId uniform_buffer_id)
+    BufferType *GetUniformBufferData(legit::DescriptorSetLayoutKey::UniformBufferId uniformBufferId)
     {
-      auto buffer_info = curr_set_info->GetUniformBufferInfo(uniform_buffer_id);
+      auto bufferInfo = currSetInfo->GetUniformBufferInfo(uniformBufferId);
       size_t tmp = sizeof(BufferType);
-      assert(buffer_info.size == sizeof(BufferType));
-      size_t total_offset = curr_offset + buffer_info.offset_in_set;
-      assert(total_offset + sizeof(BufferType) <= curr_size);
-      return (BufferType*)((char*)dst_memory + total_offset);
+      assert(bufferInfo.size == sizeof(BufferType));
+      size_t totalOffset = currOffset + bufferInfo.offsetInSet;
+      assert(totalOffset + sizeof(BufferType) <= currSize);
+      return (BufferType*)((char*)dstMemory + totalOffset);
     }
 
     template<typename BufferType>
-    BufferType *GetUniformBufferData(std::string buffer_name)
+    BufferType *GetUniformBufferData(std::string bufferName)
     {
-      auto buffer_id = curr_set_info->GetUniformBufferId(buffer_name);
-      assert(!(buffer_id == legit::DescriptorSetLayoutKey::UniformBufferId()));
-      return GetUniformBufferData<BufferType>(buffer_id);
+      auto bufferId = currSetInfo->GetUniformBufferId(bufferName);
+      assert(!(bufferId == legit::DescriptorSetLayoutKey::UniformBufferId()));
+      return GetUniformBufferData<BufferType>(bufferId);
     }
 
     template<typename UniformType>
-    UniformType *GetUniformData(std::string uniform_name)
+    UniformType *GetUniformData(std::string uniformName)
     {
-      auto uniform_id = curr_set_info->GetUniformId(uniform_name);
-      return GetUniformData<UniformType>(uniform_id);
+      auto uniformId = currSetInfo->GetUniformId(uniformName);
+      return GetUniformData<UniformType>(uniformId);
     }
 
     template<typename UniformType>
-    UniformType *GetUniformData(legit::DescriptorSetLayoutKey::UniformId uniform_id)
+    UniformType *GetUniformData(legit::DescriptorSetLayoutKey::UniformId uniformId)
     {
-      auto uniform_info = curr_set_info->GetUniformInfo(uniform_id);
-      auto buffer_info = curr_set_info->GetUniformBufferInfo(uniform_info.uniform_buffer_id);
+      auto uniformInfo = currSetInfo->GetUniformInfo(uniformId);
+      auto bufferInfo = currSetInfo->GetUniformBufferInfo(uniformInfo.uniformBufferId);
 
-      size_t total_offset = curr_offset + buffer_info.offset_in_set + uniform_info.offset_in_binding;
-      assert(total_offset + sizeof(UniformType) < curr_size);
-      return (UniformType*)((char*)dst_memory + total_offset);
+      size_t totalOffset = currOffset + bufferInfo.offsetInSet + uniformInfo.offsetInBinding;
+      assert(totalOffset + sizeof(UniformType) < currSize);
+      return (UniformType*)((char*)dstMemory + totalOffset);
     }
   private:
     static uint32_t AlignSize(uint32_t size, uint32_t alignment)
@@ -122,9 +122,9 @@ namespace legit
     }
     uint32_t alignment;
     legit::Buffer *buffer;
-    const legit::DescriptorSetLayoutKey *curr_set_info;
-    void *dst_memory;
-    uint32_t curr_offset;
-    uint32_t curr_size;
+    const legit::DescriptorSetLayoutKey *currSetInfo;
+    void *dstMemory;
+    uint32_t currOffset;
+    uint32_t currSize;
   };
 }

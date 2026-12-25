@@ -15,51 +15,51 @@ namespace legit
   public:
     vk::RenderPass GetHandle()
     {
-      return render_pass.get();
+      return renderPass.get();
     }
     size_t GetColorAttachmentsCount()
     {
-      return color_attachment_descs.size();
+      return colorAttachmentDescs.size();
     }
     struct AttachmentDesc
     {
       vk::Format format;
-      vk::AttachmentLoadOp load_op;
-      vk::ClearValue clear_value;
+      vk::AttachmentLoadOp loadOp;
+      vk::ClearValue clearValue;
       bool operator <(const AttachmentDesc &other) const
       {
         return 
-          std::tie(      format,       load_op,       clear_value) <
-          std::tie(other.format, other.load_op, other.clear_value);
+          std::tie(      format,       loadOp,       clearValue) <
+          std::tie(other.format, other.loadOp, other.clearValue);
       }
     };
-    RenderPass(vk::Device logical_device, std::vector<AttachmentDesc> _colorAttachments, AttachmentDesc _depthAttachment)
+    RenderPass(vk::Device logicalDevice, std::vector<AttachmentDesc> _colorAttachments, AttachmentDesc _depthAttachment)
     {
-      this->color_attachment_descs = _colorAttachments;
-      this->depth_attachment_desc = _depthAttachment;
+      this->colorAttachmentDescs = _colorAttachments;
+      this->depthAttachmentDesc = _depthAttachment;
 
       /*auto subpassDependency = vk::SubpassDependency()
         .setSrcSubpass(VK_SUBPASS_EXTERNAL)
         .setDstSubpass(0);*/
 
-      std::vector <vk::AttachmentReference> color_attachment_refs;
+      std::vector <vk::AttachmentReference> colorAttachmentRefs;
 
-      uint32_t curr_attachment_index = 0;
+      uint32_t currAttachmentIndex = 0;
 
-      std::vector<vk::AttachmentDescription> attachment_descs;
-      for (auto color_attachment_desc : color_attachment_descs)
+      std::vector<vk::AttachmentDescription> attachmentDescs;
+      for (auto colorAttachmentDesc : colorAttachmentDescs)
       {
         /*auto srcAccessPattern = GetImageAccessPattern(colorAttachmentDesc.srcUsageType, true);
         auto dstAccessPattern = GetImageAccessPattern(colorAttachmentDesc.dstUsageType, false);*/
 
-        color_attachment_refs.push_back(vk::AttachmentReference()
-          .setAttachment(curr_attachment_index++)
+        colorAttachmentRefs.push_back(vk::AttachmentReference()
+          .setAttachment(currAttachmentIndex++)
           .setLayout(vk::ImageLayout::eColorAttachmentOptimal));
 
-        auto attachment_desc = vk::AttachmentDescription()
-          .setFormat(color_attachment_desc.format)
+        auto attachmentDesc = vk::AttachmentDescription()
+          .setFormat(colorAttachmentDesc.format)
           .setSamples(vk::SampleCountFlagBits::e1)
-          .setLoadOp(color_attachment_desc.load_op)
+          .setLoadOp(colorAttachmentDesc.loadOp)
           .setStoreOp(vk::AttachmentStoreOp::eStore)
           .setStencilLoadOp(vk::AttachmentLoadOp::eDontCare)
           .setStencilStoreOp(vk::AttachmentStoreOp::eDontCare)
@@ -67,7 +67,7 @@ namespace legit
           .setFinalLayout(dstAccessPattern.layout)*/
           .setInitialLayout(vk::ImageLayout::eColorAttachmentOptimal)
           .setFinalLayout(vk::ImageLayout::eColorAttachmentOptimal);
-        attachment_descs.push_back(attachment_desc);
+        attachmentDescs.push_back(attachmentDesc);
 
         /*subpassDependency.srcStageMask |= srcAccessPattern.stage;
         subpassDependency.srcAccessMask |= srcAccessPattern.accessMask;
@@ -94,24 +94,24 @@ namespace legit
       
       auto subpass = vk::SubpassDescription()
         .setPipelineBindPoint(vk::PipelineBindPoint::eGraphics)
-        .setColorAttachmentCount(uint32_t(color_attachment_refs.size()))
-        .setPColorAttachments(color_attachment_refs.data());
+        .setColorAttachmentCount(uint32_t(colorAttachmentRefs.size()))
+        .setPColorAttachments(colorAttachmentRefs.data());
 
-      vk::AttachmentDescription depth_desc;
-      vk::AttachmentReference depth_ref;
-      if (depth_attachment_desc.format != vk::Format::eUndefined)
+      vk::AttachmentDescription depthDesc;
+      vk::AttachmentReference depthRef;
+      if (depthAttachmentDesc.format != vk::Format::eUndefined)
       {
         /*auto srcAccessPattern = GetImageAccessPattern(depthAttachmentDesc.srcUsageType, true);
         auto dstAccessPattern = GetImageAccessPattern(depthAttachmentDesc.dstUsageType, false);*/
 
-        depth_ref
-          .setAttachment(curr_attachment_index++)
+        depthRef
+          .setAttachment(currAttachmentIndex++)
           .setLayout(vk::ImageLayout::eDepthStencilAttachmentOptimal);
 
-        auto attachment_desc = vk::AttachmentDescription()
-          .setFormat(depth_attachment_desc.format)
+        auto attachmentDesc = vk::AttachmentDescription()
+          .setFormat(depthAttachmentDesc.format)
           .setSamples(vk::SampleCountFlagBits::e1)
-          .setLoadOp(depth_attachment_desc.load_op)
+          .setLoadOp(depthAttachmentDesc.loadOp)
           .setStoreOp(vk::AttachmentStoreOp::eStore)
           .setStencilLoadOp(vk::AttachmentLoadOp::eDontCare)
           .setStencilStoreOp(vk::AttachmentStoreOp::eDontCare)
@@ -119,10 +119,10 @@ namespace legit
           .setFinalLayout(dstAccessPattern.layout)*/
           .setInitialLayout(vk::ImageLayout::eDepthStencilAttachmentOptimal)
           .setFinalLayout(vk::ImageLayout::eDepthStencilAttachmentOptimal);
-        attachment_descs.push_back(attachment_desc);
+        attachmentDescs.push_back(attachmentDesc);
 
         subpass
-          .setPDepthStencilAttachment(&depth_ref);
+          .setPDepthStencilAttachment(&depthRef);
 
         /*subpassDependency.srcStageMask |= srcAccessPattern.stage;
         subpassDependency.srcAccessMask |= srcAccessPattern.accessMask;
@@ -130,9 +130,9 @@ namespace legit
         subpassDependency.dstAccessMask |= dstAccessPattern.accessMask;*/
       }
 
-      auto render_pass_info = vk::RenderPassCreateInfo()
-        .setAttachmentCount(uint32_t(attachment_descs.size()))
-        .setPAttachments(attachment_descs.data())
+      auto renderPassInfo = vk::RenderPassCreateInfo()
+        .setAttachmentCount(uint32_t(attachmentDescs.size()))
+        .setPAttachments(attachmentDescs.data())
         .setSubpassCount(1)
         .setPSubpasses(&subpass)
         .setDependencyCount(0)
@@ -140,11 +140,11 @@ namespace legit
         //.setDependencyCount(1)
         //.setPDependencies(&subpassDependency);
 
-      this->render_pass = logical_device.createRenderPassUnique(render_pass_info);
+      this->renderPass = logicalDevice.createRenderPassUnique(renderPassInfo);
     }
   private:
-    vk::UniqueRenderPass render_pass;
-    std::vector<AttachmentDesc> color_attachment_descs;
-    AttachmentDesc depth_attachment_desc;
+    vk::UniqueRenderPass renderPass;
+    std::vector<AttachmentDesc> colorAttachmentDescs;
+    AttachmentDesc depthAttachmentDesc;
   };
 }

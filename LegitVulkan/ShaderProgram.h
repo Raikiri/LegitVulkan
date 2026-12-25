@@ -37,64 +37,64 @@ namespace legit
 
   struct ImageSamplerBinding
   {
-    ImageSamplerBinding() : image_view(nullptr), sampler(nullptr) {}
-    ImageSamplerBinding(const legit::ImageView *_imageView, const legit::Sampler *_sampler, uint32_t _shaderBindingId) : image_view(_imageView), sampler(_sampler), shader_binding_id(_shaderBindingId)
+    ImageSamplerBinding() : imageView(nullptr), sampler(nullptr) {}
+    ImageSamplerBinding(const legit::ImageView *_imageView, const legit::Sampler *_sampler, uint32_t _shaderBindingId) : imageView(_imageView), sampler(_sampler), shaderBindingId(_shaderBindingId)
     {
       assert(_imageView);
       assert(_sampler);
     }
     bool operator < (const ImageSamplerBinding &other) const
     {
-      return std::tie(image_view, sampler, shader_binding_id) < std::tie(other.image_view, other.sampler, other.shader_binding_id);
+      return std::tie(imageView, sampler, shaderBindingId) < std::tie(other.imageView, other.sampler, other.shaderBindingId);
     }
-    const legit::ImageView *image_view;
+    const legit::ImageView *imageView;
     const legit::Sampler *sampler;
-    uint32_t shader_binding_id;
+    uint32_t shaderBindingId;
   };
 
   struct TextureBinding
   {
-    TextureBinding() : image_view(nullptr) {}
-    TextureBinding(const legit::ImageView *_imageView, uint32_t _shaderBindingId) : image_view(_imageView), shader_binding_id(_shaderBindingId)
+    TextureBinding() : imageView(nullptr) {}
+    TextureBinding(const legit::ImageView *_imageView, uint32_t _shaderBindingId) : imageView(_imageView), shaderBindingId(_shaderBindingId)
     {
       assert(_imageView);
     }
     bool operator < (const TextureBinding &other) const
     {
-      return std::tie(image_view, shader_binding_id) < std::tie(other.image_view, other.shader_binding_id);
+      return std::tie(imageView, shaderBindingId) < std::tie(other.imageView, other.shaderBindingId);
     }
-    const legit::ImageView *image_view;
-    uint32_t shader_binding_id;
+    const legit::ImageView *imageView;
+    uint32_t shaderBindingId;
   };
 
   struct SamplerBinding
   {
     SamplerBinding() : sampler(nullptr) {}
-    SamplerBinding(const legit::Sampler *_sampler, uint32_t _shaderBindingId) : sampler(_sampler), shader_binding_id(_shaderBindingId)
+    SamplerBinding(const legit::Sampler *_sampler, uint32_t _shaderBindingId) : sampler(_sampler), shaderBindingId(_shaderBindingId)
     {
       assert(_sampler);
     }
     bool operator < (const SamplerBinding &other) const
     {
-      return std::tie(sampler, shader_binding_id) < std::tie(other.sampler, other.shader_binding_id);
+      return std::tie(sampler, shaderBindingId) < std::tie(other.sampler, other.shaderBindingId);
     }
     const legit::Sampler *sampler;
-    uint32_t shader_binding_id;
+    uint32_t shaderBindingId;
   };
 
   struct UniformBufferBinding
   {
     UniformBufferBinding() : buffer(nullptr), offset(-1), size(-1) {}
-    UniformBufferBinding(const legit::Buffer *_buffer, uint32_t _shaderBindingId, vk::DeviceSize _offset, vk::DeviceSize _size) : buffer(_buffer), shader_binding_id(_shaderBindingId), offset(_offset), size(_size)
+    UniformBufferBinding(const legit::Buffer *_buffer, uint32_t _shaderBindingId, vk::DeviceSize _offset, vk::DeviceSize _size) : buffer(_buffer), shaderBindingId(_shaderBindingId), offset(_offset), size(_size)
     {
       assert(_buffer);
     }
     bool operator < (const UniformBufferBinding &other) const
     {
-      return std::tie(buffer, shader_binding_id, offset, size) < std::tie(other.buffer, other.shader_binding_id, other.offset, other.size);
+      return std::tie(buffer, shaderBindingId, offset, size) < std::tie(other.buffer, other.shaderBindingId, other.offset, other.size);
     }
     const legit::Buffer *buffer;
-    uint32_t shader_binding_id;
+    uint32_t shaderBindingId;
     vk::DeviceSize offset;
     vk::DeviceSize size;
   };
@@ -113,7 +113,7 @@ namespace legit
     };
     
     StorageBufferBinding() {}
-    StorageBufferBinding(const legit::Buffer *_buffer, uint32_t _shaderBindingId, vk::DeviceSize _offset, vk::DeviceSize _size) : shader_binding_id(_shaderBindingId)
+    StorageBufferBinding(const legit::Buffer *_buffer, uint32_t _shaderBindingId, vk::DeviceSize _offset, vk::DeviceSize _size) : shaderBindingId(_shaderBindingId)
     {
       assert(_buffer);
       Descriptor desc;
@@ -123,52 +123,52 @@ namespace legit
       descriptors.push_back(desc);
     }
     
-    StorageBufferBinding(uint32_t _shaderBindingId, std::vector<Descriptor> _descriptors) : shader_binding_id(_shaderBindingId), descriptors(_descriptors)
+    StorageBufferBinding(uint32_t _shaderBindingId, std::vector<Descriptor> _descriptors) : shaderBindingId(_shaderBindingId), descriptors(_descriptors)
     {
     }
 
     bool operator < (const StorageBufferBinding &other) const
     {
-      return std::tie(descriptors, shader_binding_id) < std::tie(other.descriptors, other.shader_binding_id);
+      return std::tie(descriptors, shaderBindingId) < std::tie(other.descriptors, other.shaderBindingId);
     }
 
     std::vector<Descriptor> descriptors;
-    uint32_t shader_binding_id;
+    uint32_t shaderBindingId;
   };
 
   struct StorageImageBinding
   {
     StorageImageBinding() {}
-    StorageImageBinding(uint32_t _shaderBindingId, const legit::ImageView *_imageView) : shader_binding_id(_shaderBindingId)
+    StorageImageBinding(uint32_t _shaderBindingId, const legit::ImageView *_imageView) : shaderBindingId(_shaderBindingId)
     {
       assert(_imageView);
-      image_views.push_back(_imageView);
+      imageViews.push_back(_imageView);
     }
-    StorageImageBinding(uint32_t _shaderBindingId, const std::vector<const legit::ImageView *> &image_views) : shader_binding_id(_shaderBindingId)
+    StorageImageBinding(uint32_t _shaderBindingId, const std::vector<const legit::ImageView *> &imageViews) : shaderBindingId(_shaderBindingId)
     {
-      this->image_views = image_views;
+      this->imageViews = imageViews;
     }
     bool operator < (const StorageImageBinding &other) const
     {
-      return std::tie(image_views, shader_binding_id) < std::tie(other.image_views, other.shader_binding_id);
+      return std::tie(imageViews, shaderBindingId) < std::tie(other.imageViews, other.shaderBindingId);
     }
-    std::vector<const legit::ImageView *> image_views;
-    uint32_t shader_binding_id = uint32_t(-1);
+    std::vector<const legit::ImageView *> imageViews;
+    uint32_t shaderBindingId = uint32_t(-1);
   };
 
   struct AccelerationStructureBinding
   {
-    AccelerationStructureBinding() : acceleration_structure(nullptr) {}
-    AccelerationStructureBinding(const legit::AccelerationStructure *_accelerationStructure, uint32_t _shaderBindingId) : acceleration_structure(_accelerationStructure), shader_binding_id(_shaderBindingId)
+    AccelerationStructureBinding() : accelerationStructure(nullptr) {}
+    AccelerationStructureBinding(const legit::AccelerationStructure *_accelerationStructure, uint32_t _shaderBindingId) : accelerationStructure(_accelerationStructure), shaderBindingId(_shaderBindingId)
     {
       assert(_accelerationStructure);
     }
     bool operator < (const AccelerationStructureBinding &other) const
     {
-      return std::tie(acceleration_structure, shader_binding_id) < std::tie(other.acceleration_structure, other.shader_binding_id);
+      return std::tie(accelerationStructure, shaderBindingId) < std::tie(other.accelerationStructure, other.shaderBindingId);
     }
-    const legit::AccelerationStructure *acceleration_structure;
-    uint32_t shader_binding_id;
+    const legit::AccelerationStructure *accelerationStructure;
+    uint32_t shaderBindingId;
   };
 
   
@@ -197,186 +197,186 @@ namespace legit
     {
       bool operator<(const UniformData &other) const
       {
-        return std::tie(name, offset_in_binding, size) < std::tie(other.name, other.offset_in_binding, other.size);
+        return std::tie(name, offsetInBinding, size) < std::tie(other.name, other.offsetInBinding, other.size);
       }
       std::string name;
-      uint32_t offset_in_binding;
+      uint32_t offsetInBinding;
       uint32_t size;
-      UniformBufferId uniform_buffer_id;
+      UniformBufferId uniformBufferId;
     };
     struct UniformBufferData
     {
       bool operator<(const UniformBufferData &other) const
       {
-        return std::tie(name, shader_binding_index, size, stage_flags) < std::tie(other.name, other.shader_binding_index, other.size, other.stage_flags);
+        return std::tie(name, shaderBindingIndex, size, stageFlags) < std::tie(other.name, other.shaderBindingIndex, other.size, other.stageFlags);
       }
 
       std::string name;
-      uint32_t shader_binding_index;
-      vk::ShaderStageFlags stage_flags;
+      uint32_t shaderBindingIndex;
+      vk::ShaderStageFlags stageFlags;
 
       uint32_t size;
-      uint32_t offset_in_set;
-      std::vector<UniformId> uniform_ids;
+      uint32_t offsetInSet;
+      std::vector<UniformId> uniformIds;
     };
     struct ImageSamplerData
     {
       bool operator<(const ImageSamplerData &other) const
       {
-        return std::tie(name, shader_binding_index) < std::tie(other.name, other.shader_binding_index);
+        return std::tie(name, shaderBindingIndex) < std::tie(other.name, other.shaderBindingIndex);
       }
 
       std::string name;
-      uint32_t shader_binding_index;
-      vk::ShaderStageFlags stage_flags;
+      uint32_t shaderBindingIndex;
+      vk::ShaderStageFlags stageFlags;
     };
     struct TextureData
     {
       bool operator<(const TextureData &other) const
       {
-        return std::tie(name, shader_binding_index) < std::tie(other.name, other.shader_binding_index);
+        return std::tie(name, shaderBindingIndex) < std::tie(other.name, other.shaderBindingIndex);
       }
 
       std::string name;
-      uint32_t shader_binding_index;
-      vk::ShaderStageFlags stage_flags;
+      uint32_t shaderBindingIndex;
+      vk::ShaderStageFlags stageFlags;
     };
     struct SamplerData
     {
       bool operator<(const SamplerData &other) const
       {
-        return std::tie(name, shader_binding_index) < std::tie(other.name, other.shader_binding_index);
+        return std::tie(name, shaderBindingIndex) < std::tie(other.name, other.shaderBindingIndex);
       }
 
       std::string name;
-      uint32_t shader_binding_index;
-      vk::ShaderStageFlags stage_flags;
+      uint32_t shaderBindingIndex;
+      vk::ShaderStageFlags stageFlags;
     };
     struct StorageBufferData
     {
       bool operator<(const StorageBufferData &other) const
       {
-        return std::tie(name, count, shader_binding_index, pod_part_size, array_member_size) < std::tie(other.name, other.count, other.shader_binding_index, other.pod_part_size, other.array_member_size);
+        return std::tie(name, count, shaderBindingIndex, podPartSize, arrayMemberSize) < std::tie(other.name, other.count, other.shaderBindingIndex, other.podPartSize, other.arrayMemberSize);
       }
 
       std::string name;
       uint32_t count;
-      uint32_t shader_binding_index;
-      vk::ShaderStageFlags stage_flags;
+      uint32_t shaderBindingIndex;
+      vk::ShaderStageFlags stageFlags;
 
-      uint32_t pod_part_size;
-      uint32_t array_member_size;
-      uint32_t offset_in_set;
+      uint32_t podPartSize;
+      uint32_t arrayMemberSize;
+      uint32_t offsetInSet;
     };
     struct StorageImageData
     {
       bool operator<(const StorageImageData &other) const
       {
-        return std::tie(name, count, shader_binding_index) < std::tie(other.name, other.count, other.shader_binding_index);
+        return std::tie(name, count, shaderBindingIndex) < std::tie(other.name, other.count, other.shaderBindingIndex);
       }
 
       std::string name;
       uint32_t count;
-      uint32_t shader_binding_index;
-      vk::ShaderStageFlags stage_flags;
+      uint32_t shaderBindingIndex;
+      vk::ShaderStageFlags stageFlags;
     };
     struct AccelerationStructureData
     {
       bool operator<(const AccelerationStructureData &other) const
       {
-        return std::tie(name, shader_binding_index) < std::tie(other.name, other.shader_binding_index);
+        return std::tie(name, shaderBindingIndex) < std::tie(other.name, other.shaderBindingIndex);
       }
 
       std::string name;
-      uint32_t shader_binding_index;
-      vk::ShaderStageFlags stage_flags;
+      uint32_t shaderBindingIndex;
+      vk::ShaderStageFlags stageFlags;
     };
 
     size_t GetUniformBuffersCount() const
     {
-      return uniform_buffer_datum.size();
+      return uniformBufferDatum.size();
     }
-    void GetUniformBufferIds(UniformBufferId *dst_uniform_buffer_ids, size_t count = -1, size_t offset = 0) const
+    void GetUniformBufferIds(UniformBufferId *dstUniformBufferIds, size_t count = -1, size_t offset = 0) const
     {
       if (count == -1)
-        count = uniform_buffer_datum.size();
-      assert(count + offset <= uniform_buffer_datum.size());
+        count = uniformBufferDatum.size();
+      assert(count + offset <= uniformBufferDatum.size());
       for (size_t index = offset; index < offset + count; index++)
-        dst_uniform_buffer_ids[index] = UniformBufferId(index);
+        dstUniformBufferIds[index] = UniformBufferId(index);
     }
-    UniformBufferId GetUniformBufferId(std::string buffer_name) const
+    UniformBufferId GetUniformBufferId(std::string bufferName) const
     {
-      auto it = uniform_buffer_name_to_ids.find(buffer_name);
-      if (it == uniform_buffer_name_to_ids.end())
+      auto it = uniformBufferNameToIds.find(bufferName);
+      if (it == uniformBufferNameToIds.end())
         return UniformBufferId();
       return it->second;
     }
-    UniformBufferId GetUniformBufferId(uint32_t buffer_binding_id) const
+    UniformBufferId GetUniformBufferId(uint32_t bufferBindingId) const
     {
-      auto it = uniform_buffer_binding_to_ids.find(buffer_binding_id);
-      if (it == uniform_buffer_binding_to_ids.end())
+      auto it = uniformBufferBindingToIds.find(bufferBindingId);
+      if (it == uniformBufferBindingToIds.end())
         return UniformBufferId();
       return it->second;
     }    
-    UniformBufferData GetUniformBufferInfo(UniformBufferId uniform_buffer_id) const
+    UniformBufferData GetUniformBufferInfo(UniformBufferId uniformBufferId) const
     {
-      return uniform_buffer_datum[uniform_buffer_id.id];
+      return uniformBufferDatum[uniformBufferId.id];
     }
-    UniformBufferBinding MakeUniformBufferBinding(std::string buffer_name, const legit::Buffer *_buffer, vk::DeviceSize _offset = 0, vk::DeviceSize _size = VK_WHOLE_SIZE) const
+    UniformBufferBinding MakeUniformBufferBinding(std::string bufferName, const legit::Buffer *_buffer, vk::DeviceSize _offset = 0, vk::DeviceSize _size = VK_WHOLE_SIZE) const
     {
-      auto uniform_buffer_id = GetUniformBufferId(buffer_name);
-      assert(uniform_buffer_id.IsValid());
-      auto uniform_buffer_info = GetUniformBufferInfo(uniform_buffer_id);
-      return UniformBufferBinding(_buffer, uniform_buffer_info.shader_binding_index, _offset, _size);
+      auto uniformBufferId = GetUniformBufferId(bufferName);
+      assert(uniformBufferId.IsValid());
+      auto uniformBufferInfo = GetUniformBufferInfo(uniformBufferId);
+      return UniformBufferBinding(_buffer, uniformBufferInfo.shaderBindingIndex, _offset, _size);
     }
 
 
     size_t GetStorageBuffersCount() const
     {
-      return storage_buffer_datum.size();
+      return storageBufferDatum.size();
     }
-    void GetStorageBufferIds(StorageBufferId *dst_storage_buffer_ids, size_t count = -1, size_t offset = 0) const
+    void GetStorageBufferIds(StorageBufferId *dstStorageBufferIds, size_t count = -1, size_t offset = 0) const
     {
       if (count == -1)
-        count = storage_buffer_datum.size();
-      assert(count + offset <= storage_buffer_datum.size());
+        count = storageBufferDatum.size();
+      assert(count + offset <= storageBufferDatum.size());
       for (size_t index = offset; index < offset + count; index++)
-        dst_storage_buffer_ids[index] = StorageBufferId(index);
+        dstStorageBufferIds[index] = StorageBufferId(index);
     }
-    StorageBufferId GetStorageBufferId(std::string storage_buffer_name) const
+    StorageBufferId GetStorageBufferId(std::string storageBufferName) const
     {
-      auto it = storage_buffer_name_to_ids.find(storage_buffer_name);
-      if (it == storage_buffer_name_to_ids.end())
+      auto it = storageBufferNameToIds.find(storageBufferName);
+      if (it == storageBufferNameToIds.end())
         return StorageBufferId();
       return it->second;
     }
-    StorageBufferId GetStorageBufferId(uint32_t buffer_binding_id) const
+    StorageBufferId GetStorageBufferId(uint32_t bufferBindingId) const
     {
-      auto it = storage_buffer_binding_to_ids.find(buffer_binding_id);
-      if (it == storage_buffer_binding_to_ids.end())
+      auto it = storageBufferBindingToIds.find(bufferBindingId);
+      if (it == storageBufferBindingToIds.end())
         return StorageBufferId();
       return it->second;
     }
-    StorageBufferData GetStorageBufferInfo(StorageBufferId storage_buffer_id) const
+    StorageBufferData GetStorageBufferInfo(StorageBufferId storageBufferId) const
     {
-      return storage_buffer_datum[storage_buffer_id.id];
+      return storageBufferDatum[storageBufferId.id];
     }
 
-    StorageBufferBinding MakeStorageBufferBinding(std::string buffer_name, const legit::Buffer *_buffer, vk::DeviceSize _offset = 0, vk::DeviceSize _size = VK_WHOLE_SIZE) const
+    StorageBufferBinding MakeStorageBufferBinding(std::string bufferName, const legit::Buffer *_buffer, vk::DeviceSize _offset = 0, vk::DeviceSize _size = VK_WHOLE_SIZE) const
     {
-      auto storage_buffer_id = GetStorageBufferId(buffer_name);
-      assert(storage_buffer_id.IsValid());
-      auto storage_buffer_info = GetStorageBufferInfo(storage_buffer_id);
-      return StorageBufferBinding(_buffer, storage_buffer_info.shader_binding_index, _offset, _size);
+      auto storageBufferId = GetStorageBufferId(bufferName);
+      assert(storageBufferId.IsValid());
+      auto storageBufferInfo = GetStorageBufferInfo(storageBufferId);
+      return StorageBufferBinding(_buffer, storageBufferInfo.shaderBindingIndex, _offset, _size);
     }
 
-    StorageBufferBinding MakeStorageBufferBinding(std::string buffer_name, std::vector<const legit::Buffer*> _buffers) const
+    StorageBufferBinding MakeStorageBufferBinding(std::string bufferName, std::vector<const legit::Buffer*> _buffers) const
     {
-      auto storage_buffer_id = GetStorageBufferId(buffer_name);
-      assert(storage_buffer_id.IsValid());
-      auto storage_buffer_info = GetStorageBufferInfo(storage_buffer_id);
+      auto storageBufferId = GetStorageBufferId(bufferName);
+      assert(storageBufferId.IsValid());
+      auto storageBufferInfo = GetStorageBufferInfo(storageBufferId);
       
-      assert(storage_buffer_info.count == 0 || storage_buffer_info.count == _buffers.size());
+      assert(storageBufferInfo.count == 0 || storageBufferInfo.count == _buffers.size());
       std::vector<StorageBufferBinding::Descriptor> descs;
       for(auto buffer : _buffers)
       {
@@ -386,243 +386,243 @@ namespace legit
         desc.size = VK_WHOLE_SIZE;
         descs.push_back(desc);
       }
-      return StorageBufferBinding(storage_buffer_info.shader_binding_index, descs);
+      return StorageBufferBinding(storageBufferInfo.shaderBindingIndex, descs);
     }
     
     template<typename MemberType>
-    StorageBufferBinding MakeCheckedStorageBufferBinding(std::string buffer_name, const legit::Buffer* _buffer, vk::DeviceSize _offset = 0, vk::DeviceSize _size = VK_WHOLE_SIZE) const
+    StorageBufferBinding MakeCheckedStorageBufferBinding(std::string bufferName, const legit::Buffer* _buffer, vk::DeviceSize _offset = 0, vk::DeviceSize _size = VK_WHOLE_SIZE) const
     {
-      auto storage_buffer_id = GetStorageBufferId(buffer_name);
-      assert(storage_buffer_id.IsValid());
-      auto storage_buffer_info = GetStorageBufferInfo(storage_buffer_id);
-      assert(storage_buffer_info.array_member_size == sizeof(MemberType));
-      return StorageBufferBinding(_buffer, storage_buffer_info.shader_binding_index, _offset, _size);
+      auto storageBufferId = GetStorageBufferId(bufferName);
+      assert(storageBufferId.IsValid());
+      auto storageBufferInfo = GetStorageBufferInfo(storageBufferId);
+      assert(storageBufferInfo.arrayMemberSize == sizeof(MemberType));
+      return StorageBufferBinding(_buffer, storageBufferInfo.shaderBindingIndex, _offset, _size);
     }
 
 
     size_t GetUniformsCount() const
     {
-      return uniform_datum.size();
+      return uniformDatum.size();
     }
-    void GetUniformIds(UniformId *dst_uniform_ids, size_t count = -1, size_t offset = 0) const
+    void GetUniformIds(UniformId *dstUniformIds, size_t count = -1, size_t offset = 0) const
     {
       if (count == -1)
-        count = uniform_datum.size();
-      assert(count + offset <= uniform_datum.size());
+        count = uniformDatum.size();
+      assert(count + offset <= uniformDatum.size());
       for (size_t index = offset; index < offset + count; index++)
-        dst_uniform_ids[index] = UniformId(index);
+        dstUniformIds[index] = UniformId(index);
     }
-    UniformData GetUniformInfo(UniformId uniform_id) const
+    UniformData GetUniformInfo(UniformId uniformId) const
     {
-      return uniform_datum[uniform_id.id];
+      return uniformDatum[uniformId.id];
     }
     UniformId GetUniformId(std::string name) const
     {
-      auto it = uniform_name_to_ids.find(name);
-      if (it == uniform_name_to_ids.end())
+      auto it = uniformNameToIds.find(name);
+      if (it == uniformNameToIds.end())
         return UniformId();
       return it->second;
     }
 
     size_t GetImageSamplersCount() const
     {
-      return image_sampler_datum.size();
+      return imageSamplerDatum.size();
     }
-    void GetImageSamplerIds(ImageSamplerId *dst_image_sampler_ids, size_t count = -1, size_t offset = 0) const
+    void GetImageSamplerIds(ImageSamplerId *dstImageSamplerIds, size_t count = -1, size_t offset = 0) const
     {
       if (count == -1)
-        count = image_sampler_datum.size();
-      assert(count + offset <= image_sampler_datum.size());
+        count = imageSamplerDatum.size();
+      assert(count + offset <= imageSamplerDatum.size());
       for (size_t index = offset; index < offset + count; index++)
-        dst_image_sampler_ids[index] = ImageSamplerId(index);
+        dstImageSamplerIds[index] = ImageSamplerId(index);
     }
-    ImageSamplerData GetImageSamplerInfo(ImageSamplerId image_sampler_id) const
+    ImageSamplerData GetImageSamplerInfo(ImageSamplerId imageSamplerId) const
     {
-      return image_sampler_datum[image_sampler_id.id];
+      return imageSamplerDatum[imageSamplerId.id];
     }
-    ImageSamplerId GetImageSamplerId(std::string image_sampler_name) const
+    ImageSamplerId GetImageSamplerId(std::string imageSamplerName) const
     {
-      auto it = image_sampler_name_to_ids.find(image_sampler_name);
-      if (it == image_sampler_name_to_ids.end())
+      auto it = imageSamplerNameToIds.find(imageSamplerName);
+      if (it == imageSamplerNameToIds.end())
         return ImageSamplerId();
       return it->second;
     }
-    ImageSamplerId GetImageSamplerId(uint32_t shader_binding_index) const
+    ImageSamplerId GetImageSamplerId(uint32_t shaderBindingIndex) const
     {
-      auto it = image_sampler_binding_to_ids.find(shader_binding_index);
-      if (it == image_sampler_binding_to_ids.end())
+      auto it = imageSamplerBindingToIds.find(shaderBindingIndex);
+      if (it == imageSamplerBindingToIds.end())
         return ImageSamplerId();
       return it->second;
     }
     
     size_t GetTexturesCount() const
     {
-      return texture_datum.size();
+      return textureDatum.size();
     }
-    void GetTextureIds(TextureId *dst_texture_ids, size_t count = -1, size_t offset = 0) const
+    void GetTextureIds(TextureId *dstTextureIds, size_t count = -1, size_t offset = 0) const
     {
       if (count == -1)
-        count = texture_datum.size();
-      assert(count + offset <= texture_datum.size());
+        count = textureDatum.size();
+      assert(count + offset <= textureDatum.size());
       for (size_t index = offset; index < offset + count; index++)
-        dst_texture_ids[index] = TextureId(index);
+        dstTextureIds[index] = TextureId(index);
     }
-    TextureData GetTextureInfo(TextureId texture_id) const
+    TextureData GetTextureInfo(TextureId textureId) const
     {
-      return texture_datum[texture_id.id];
+      return textureDatum[textureId.id];
     }
-    TextureId GetTextureId(std::string texture_name) const
+    TextureId GetTextureId(std::string textureName) const
     {
-      auto it = texture_name_to_ids.find(texture_name);
-      if (it == texture_name_to_ids.end())
+      auto it = textureNameToIds.find(textureName);
+      if (it == textureNameToIds.end())
         return TextureId();
       return it->second;
     }
-    TextureId GetTextureId(uint32_t shader_binding_index) const
+    TextureId GetTextureId(uint32_t shaderBindingIndex) const
     {
-      auto it = texture_binding_to_ids.find(shader_binding_index);
-      if (it == texture_binding_to_ids.end())
+      auto it = textureBindingToIds.find(shaderBindingIndex);
+      if (it == textureBindingToIds.end())
         return TextureId();
       return it->second;
     }
     
     size_t GetSamplersCount() const
     {
-      return sampler_datum.size();
+      return samplerDatum.size();
     }
-    void GetSamplerIds(SamplerId *dst_sampler_ids, size_t count = -1, size_t offset = 0) const
+    void GetSamplerIds(SamplerId *dstSamplerIds, size_t count = -1, size_t offset = 0) const
     {
       if (count == -1)
-        count = sampler_datum.size();
-      assert(count + offset <= sampler_datum.size());
+        count = samplerDatum.size();
+      assert(count + offset <= samplerDatum.size());
       for (size_t index = offset; index < offset + count; index++)
-        dst_sampler_ids[index] = SamplerId(index);
+        dstSamplerIds[index] = SamplerId(index);
     }
-    SamplerData GetSamplerInfo(SamplerId sampler_id) const
+    SamplerData GetSamplerInfo(SamplerId samplerId) const
     {
-      return sampler_datum[sampler_id.id];
+      return samplerDatum[samplerId.id];
     }
-    SamplerId GetSamplerId(std::string sampler_name) const
+    SamplerId GetSamplerId(std::string samplerName) const
     {
-      auto it = sampler_name_to_ids.find(sampler_name);
-      if (it == sampler_name_to_ids.end())
+      auto it = samplerNameToIds.find(samplerName);
+      if (it == samplerNameToIds.end())
         return SamplerId();
       return it->second;
     }
-    SamplerId GetSamplerId(uint32_t shader_binding_index) const
+    SamplerId GetSamplerId(uint32_t shaderBindingIndex) const
     {
-      auto it = sampler_binding_to_ids.find(shader_binding_index);
-      if (it == sampler_binding_to_ids.end())
+      auto it = samplerBindingToIds.find(shaderBindingIndex);
+      if (it == samplerBindingToIds.end())
         return SamplerId();
       return it->second;
     }
     
-    ImageSamplerBinding MakeImageSamplerBinding(std::string image_sampler_name, const legit::ImageView *_imageView, const legit::Sampler *_sampler) const
+    ImageSamplerBinding MakeImageSamplerBinding(std::string imageSamplerName, const legit::ImageView *_imageView, const legit::Sampler *_sampler) const
     {
-      auto image_sampler_id = GetImageSamplerId(image_sampler_name);
-      assert(image_sampler_id.IsValid());
-      auto image_sampler_info = GetImageSamplerInfo(image_sampler_id);
-      return ImageSamplerBinding(_imageView, _sampler, image_sampler_info.shader_binding_index);
+      auto imageSamplerId = GetImageSamplerId(imageSamplerName);
+      assert(imageSamplerId.IsValid());
+      auto imageSamplerInfo = GetImageSamplerInfo(imageSamplerId);
+      return ImageSamplerBinding(_imageView, _sampler, imageSamplerInfo.shaderBindingIndex);
     }
-    TextureBinding MakeTextureBinding(std::string texture_name, const legit::ImageView *_imageView) const
+    TextureBinding MakeTextureBinding(std::string textureName, const legit::ImageView *_imageView) const
     {
-      auto texture_id = GetTextureId(texture_name);
-      assert(texture_id.IsValid());
-      auto texture_info = GetTextureInfo(texture_id);
-      return TextureBinding(_imageView, texture_info.shader_binding_index);
+      auto textureId = GetTextureId(textureName);
+      assert(textureId.IsValid());
+      auto textureInfo = GetTextureInfo(textureId);
+      return TextureBinding(_imageView, textureInfo.shaderBindingIndex);
     }
-    SamplerBinding MakeSamplerBinding(std::string sampler_name, const legit::Sampler *_sampler) const
+    SamplerBinding MakeSamplerBinding(std::string samplerName, const legit::Sampler *_sampler) const
     {
-      auto sampler_id = GetSamplerId(sampler_name);
-      assert(sampler_id.IsValid());
-      auto sampler_info = GetSamplerInfo(sampler_id);
-      return SamplerBinding(_sampler, sampler_info.shader_binding_index);
+      auto samplerId = GetSamplerId(samplerName);
+      assert(samplerId.IsValid());
+      auto samplerInfo = GetSamplerInfo(samplerId);
+      return SamplerBinding(_sampler, samplerInfo.shaderBindingIndex);
     }
 
     size_t GetStorageImagesCount() const
     {
-      return storage_image_datum.size();
+      return storageImageDatum.size();
     }
-    void GetStorageImageIds(StorageImageId *dst_storage_image_ids, size_t count = -1, size_t offset = 0) const
+    void GetStorageImageIds(StorageImageId *dstStorageImageIds, size_t count = -1, size_t offset = 0) const
     {
       if (count == -1)
-        count = storage_image_datum.size();
-      assert(count + offset <= storage_image_datum.size());
+        count = storageImageDatum.size();
+      assert(count + offset <= storageImageDatum.size());
       for (size_t index = offset; index < offset + count; index++)
-        dst_storage_image_ids[index] = StorageImageId(index);
+        dstStorageImageIds[index] = StorageImageId(index);
     }
-    StorageImageId GetStorageImageId(std::string storage_image_name) const
+    StorageImageId GetStorageImageId(std::string storageImageName) const
     {
-      auto it = storage_image_name_to_ids.find(storage_image_name);
-      if (it == storage_image_name_to_ids.end())
+      auto it = storageImageNameToIds.find(storageImageName);
+      if (it == storageImageNameToIds.end())
         return StorageImageId();
       return it->second;
     }
-    StorageImageId GetStorageImageId(uint32_t buffer_binding_id) const
+    StorageImageId GetStorageImageId(uint32_t bufferBindingId) const
     {
-      auto it = storage_image_binding_to_ids.find(buffer_binding_id);
-      if (it == storage_image_binding_to_ids.end())
+      auto it = storageImageBindingToIds.find(bufferBindingId);
+      if (it == storageImageBindingToIds.end())
         return StorageImageId();
       return it->second;
     }
-    StorageImageData GetStorageImageInfo(StorageImageId storage_image_id) const
+    StorageImageData GetStorageImageInfo(StorageImageId storageImageId) const
     {
-      return storage_image_datum[storage_image_id.id];
+      return storageImageDatum[storageImageId.id];
     }
-    StorageImageBinding MakeStorageImageBinding(std::string image_name, const legit::ImageView *_imageView) const
+    StorageImageBinding MakeStorageImageBinding(std::string imageName, const legit::ImageView *_imageView) const
     {
-      auto image_id = GetStorageImageId(image_name);
-      assert(image_id.IsValid());
-      auto storage_image_info = GetStorageImageInfo(image_id);
-      return StorageImageBinding(storage_image_info.shader_binding_index, _imageView);
+      auto imageId = GetStorageImageId(imageName);
+      assert(imageId.IsValid());
+      auto storageImageInfo = GetStorageImageInfo(imageId);
+      return StorageImageBinding(storageImageInfo.shaderBindingIndex, _imageView);
     }
     
-    StorageImageBinding MakeStorageImageBinding(std::string image_name, std::vector<const legit::ImageView*> _imageViews) const
+    StorageImageBinding MakeStorageImageBinding(std::string imageName, std::vector<const legit::ImageView*> _imageViews) const
     {
-      auto image_id = GetStorageImageId(image_name);
-      assert(image_id.IsValid());
-      auto storage_image_info = GetStorageImageInfo(image_id);
+      auto imageId = GetStorageImageId(imageName);
+      assert(imageId.IsValid());
+      auto storageImageInfo = GetStorageImageInfo(imageId);
       
-      assert(storage_image_info.count == 0 || storage_image_info.count == _imageViews.size());
-      return StorageImageBinding(storage_image_info.shader_binding_index, _imageViews);
+      assert(storageImageInfo.count == 0 || storageImageInfo.count == _imageViews.size());
+      return StorageImageBinding(storageImageInfo.shaderBindingIndex, _imageViews);
     }
     
     size_t GetAccelerationStructuresCount() const
     {
-      return acceleration_structure_datum.size();
+      return accelerationStructureDatum.size();
     }
-    void GetAccelerationStructureIds(AccelerationStructureId *dst_acceleration_structure_ids, size_t count = -1, size_t offset = 0) const
+    void GetAccelerationStructureIds(AccelerationStructureId *dstAccelerationStructureIds, size_t count = -1, size_t offset = 0) const
     {
       if (count == -1)
-        count = acceleration_structure_datum.size();
-      assert(count + offset <= acceleration_structure_datum.size());
+        count = accelerationStructureDatum.size();
+      assert(count + offset <= accelerationStructureDatum.size());
       for (size_t index = offset; index < offset + count; index++)
-        dst_acceleration_structure_ids[index] = AccelerationStructureId(index);
+        dstAccelerationStructureIds[index] = AccelerationStructureId(index);
     }
-    AccelerationStructureId GetAccelerationStructureId(std::string acceleration_structure_name) const
+    AccelerationStructureId GetAccelerationStructureId(std::string accelerationStructureName) const
     {
-      auto it = acceleration_structure_name_to_ids.find(acceleration_structure_name);
-      if (it == acceleration_structure_name_to_ids.end())
+      auto it = accelerationStructureNameToIds.find(accelerationStructureName);
+      if (it == accelerationStructureNameToIds.end())
         return AccelerationStructureId();
       return it->second;
     }
-    AccelerationStructureId GetAccelerationStructureId(uint32_t buffer_binding_id) const
+    AccelerationStructureId GetAccelerationStructureId(uint32_t bufferBindingId) const
     {
-      auto it = acceleration_structure_binding_to_ids.find(buffer_binding_id);
-      if (it == acceleration_structure_binding_to_ids.end())
+      auto it = accelerationStructureBindingToIds.find(bufferBindingId);
+      if (it == accelerationStructureBindingToIds.end())
         return AccelerationStructureId();
       return it->second;
     }
-    AccelerationStructureData GetAccelerationStructureInfo(AccelerationStructureId acceleration_structure_id) const
+    AccelerationStructureData GetAccelerationStructureInfo(AccelerationStructureId accelerationStructureId) const
     {
-      return acceleration_structure_datum[acceleration_structure_id.id];
+      return accelerationStructureDatum[accelerationStructureId.id];
     }
-    AccelerationStructureBinding MakeAccelerationStructureBinding(std::string acceleration_structure_name, const legit::AccelerationStructure *_accelerationStructure) const
+    AccelerationStructureBinding MakeAccelerationStructureBinding(std::string accelerationStructureName, const legit::AccelerationStructure *_accelerationStructure) const
     {
-      auto acceleration_structure_id = GetAccelerationStructureId(acceleration_structure_name);
-      assert(acceleration_structure_id.IsValid());
-      auto acceleration_structure_info = GetAccelerationStructureInfo(acceleration_structure_id);
-      return AccelerationStructureBinding(_accelerationStructure, acceleration_structure_info.shader_binding_index);
+      auto accelerationStructureId = GetAccelerationStructureId(accelerationStructureName);
+      assert(accelerationStructureId.IsValid());
+      auto accelerationStructureInfo = GetAccelerationStructureInfo(accelerationStructureId);
+      return AccelerationStructureBinding(_accelerationStructure, accelerationStructureInfo.shaderBindingIndex);
     }
 
     uint32_t GetTotalConstantBufferSize() const
@@ -638,300 +638,300 @@ namespace legit
     bool operator<(const DescriptorSetLayoutKey &other) const
     {
       return 
-        std::tie(uniform_datum, uniform_buffer_datum, image_sampler_datum, texture_datum, sampler_datum, storage_buffer_datum, storage_image_datum, acceleration_structure_datum) < 
-        std::tie(other.uniform_datum, other.uniform_buffer_datum, other.image_sampler_datum, other.texture_datum, other.sampler_datum, other.storage_buffer_datum, other.storage_image_datum, other.acceleration_structure_datum);
+        std::tie(uniformDatum, uniformBufferDatum, imageSamplerDatum, textureDatum, samplerDatum, storageBufferDatum, storageImageDatum, accelerationStructureDatum) < 
+        std::tie(other.uniformDatum, other.uniformBufferDatum, other.imageSamplerDatum, other.textureDatum, other.samplerDatum, other.storageBufferDatum, other.storageImageDatum, other.accelerationStructureDatum);
     }
 
-    static DescriptorSetLayoutKey Merge(DescriptorSetLayoutKey *set_layouts, size_t sets_count)
+    static DescriptorSetLayoutKey Merge(DescriptorSetLayoutKey *setLayouts, size_t setsCount)
     {
       DescriptorSetLayoutKey res;
-      if (sets_count <= 0) return res;
+      if (setsCount <= 0) return res;
 
-      res.set_shader_id = set_layouts[0].set_shader_id;
-      for (size_t layout_index = 0; layout_index < sets_count; layout_index++)
-        assert(set_layouts[layout_index].set_shader_id == res.set_shader_id);
+      res.setShaderId = setLayouts[0].setShaderId;
+      for (size_t layoutIndex = 0; layoutIndex < setsCount; layoutIndex++)
+        assert(setLayouts[layoutIndex].setShaderId == res.setShaderId);
 
-      std::set<uint32_t> uniform_buffer_bindings;
-      std::set<uint32_t> image_sampler_bindings;
-      std::set<uint32_t> texture_bindings;
-      std::set<uint32_t> sampler_bindings;
-      std::set<uint32_t> storage_buffer_bindings;
-      std::set<uint32_t> storage_image_bindings;
-      std::set<uint32_t> acceleration_structure_bindings;
+      std::set<uint32_t> uniformBufferBindings;
+      std::set<uint32_t> imageSamplerBindings;
+      std::set<uint32_t> textureBindings;
+      std::set<uint32_t> samplerBindings;
+      std::set<uint32_t> storageBufferBindings;
+      std::set<uint32_t> storageImageBindings;
+      std::set<uint32_t> accelerationStructureBindings;
 
-      for (size_t set_index = 0; set_index < sets_count; set_index++)
+      for (size_t setIndex = 0; setIndex < setsCount; setIndex++)
       {
-        auto &set_layout = set_layouts[set_index];
-        for (auto &uniform_buffer_data : set_layout.uniform_buffer_datum)
+        auto &setLayout = setLayouts[setIndex];
+        for (auto &uniformBufferData : setLayout.uniformBufferDatum)
         {
-          uniform_buffer_bindings.insert(uniform_buffer_data.shader_binding_index);
+          uniformBufferBindings.insert(uniformBufferData.shaderBindingIndex);
         }
-        for (auto &image_sampler_data : set_layout.image_sampler_datum)
+        for (auto &imageSamplerData : setLayout.imageSamplerDatum)
         {
-          image_sampler_bindings.insert(image_sampler_data.shader_binding_index);
+          imageSamplerBindings.insert(imageSamplerData.shaderBindingIndex);
         }
-        for (auto &texture_data : set_layout.texture_datum)
+        for (auto &textureData : setLayout.textureDatum)
         {
-          texture_bindings.insert(texture_data.shader_binding_index);
+          textureBindings.insert(textureData.shaderBindingIndex);
         }
-        for (auto &sampler_data : set_layout.sampler_datum)
+        for (auto &samplerData : setLayout.samplerDatum)
         {
-          sampler_bindings.insert(sampler_data.shader_binding_index);
+          samplerBindings.insert(samplerData.shaderBindingIndex);
         }
-        for (auto &storage_buffer_data : set_layout.storage_buffer_datum)
+        for (auto &storageBufferData : setLayout.storageBufferDatum)
         {
-          storage_buffer_bindings.insert(storage_buffer_data.shader_binding_index);
+          storageBufferBindings.insert(storageBufferData.shaderBindingIndex);
         }
-        for (auto &storage_image_data : set_layout.storage_image_datum)
+        for (auto &storageImageData : setLayout.storageImageDatum)
         {
-          storage_image_bindings.insert(storage_image_data.shader_binding_index);
+          storageImageBindings.insert(storageImageData.shaderBindingIndex);
         }
-        for (auto &acceleration_structure_data : set_layout.acceleration_structure_datum)
+        for (auto &accelerationStructureData : setLayout.accelerationStructureDatum)
         {
-          acceleration_structure_bindings.insert(acceleration_structure_data.shader_binding_index);
+          accelerationStructureBindings.insert(accelerationStructureData.shaderBindingIndex);
         }
       }
 
-      for (auto &uniform_buffer_binding : uniform_buffer_bindings)
+      for (auto &uniformBufferBinding : uniformBufferBindings)
       {
-        UniformBufferId dst_uniform_buffer_id;
-        for (size_t set_index = 0; set_index < sets_count; set_index++)
+        UniformBufferId dstUniformBufferId;
+        for (size_t setIndex = 0; setIndex < setsCount; setIndex++)
         {
-          auto &src_layout = set_layouts[set_index];
-          auto src_uniform_buffer_id = src_layout.GetUniformBufferId(uniform_buffer_binding);
-          if (!src_uniform_buffer_id.IsValid()) continue;
-          const auto &src_uniform_buffer = src_layout.uniform_buffer_datum[src_uniform_buffer_id.id];
-          assert(src_uniform_buffer.shader_binding_index == uniform_buffer_binding);
+          auto &srcLayout = setLayouts[setIndex];
+          auto srcUniformBufferId = srcLayout.GetUniformBufferId(uniformBufferBinding);
+          if (!srcUniformBufferId.IsValid()) continue;
+          const auto &srcUniformBuffer = srcLayout.uniformBufferDatum[srcUniformBufferId.id];
+          assert(srcUniformBuffer.shaderBindingIndex == uniformBufferBinding);
 
-          if (!dst_uniform_buffer_id.IsValid())
+          if (!dstUniformBufferId.IsValid())
           {
-            dst_uniform_buffer_id = UniformBufferId(res.uniform_buffer_datum.size());
-            res.uniform_buffer_datum.push_back(UniformBufferData());
-            auto &dst_uniform_buffer = res.uniform_buffer_datum.back();
+            dstUniformBufferId = UniformBufferId(res.uniformBufferDatum.size());
+            res.uniformBufferDatum.push_back(UniformBufferData());
+            auto &dstUniformBuffer = res.uniformBufferDatum.back();
 
-            dst_uniform_buffer.shader_binding_index = src_uniform_buffer.shader_binding_index;
-            dst_uniform_buffer.name = src_uniform_buffer.name;
-            dst_uniform_buffer.size = src_uniform_buffer.size;
-            dst_uniform_buffer.stage_flags = src_uniform_buffer.stage_flags;
+            dstUniformBuffer.shaderBindingIndex = srcUniformBuffer.shaderBindingIndex;
+            dstUniformBuffer.name = srcUniformBuffer.name;
+            dstUniformBuffer.size = srcUniformBuffer.size;
+            dstUniformBuffer.stageFlags = srcUniformBuffer.stageFlags;
 
-            for (auto src_uniform_id : src_uniform_buffer.uniform_ids)
+            for (auto srcUniformId : srcUniformBuffer.uniformIds)
             {
-              auto src_uniform_data = src_layout.GetUniformInfo(src_uniform_id);
+              auto srcUniformData = srcLayout.GetUniformInfo(srcUniformId);
 
-              DescriptorSetLayoutKey::UniformId dst_uniform_id = DescriptorSetLayoutKey::UniformId(res.uniform_datum.size());
-              res.uniform_datum.push_back(DescriptorSetLayoutKey::UniformData());
-              DescriptorSetLayoutKey::UniformData &dst_uniform_data = res.uniform_datum.back();
+              DescriptorSetLayoutKey::UniformId dstUniformId = DescriptorSetLayoutKey::UniformId(res.uniformDatum.size());
+              res.uniformDatum.push_back(DescriptorSetLayoutKey::UniformData());
+              DescriptorSetLayoutKey::UniformData &dstUniformData = res.uniformDatum.back();
 
-              dst_uniform_data.uniform_buffer_id = dst_uniform_buffer_id;
-              dst_uniform_data.offset_in_binding = src_uniform_data.offset_in_binding;
-              dst_uniform_data.size = src_uniform_data.size;
-              dst_uniform_data.name = src_uniform_data.name;
+              dstUniformData.uniformBufferId = dstUniformBufferId;
+              dstUniformData.offsetInBinding = srcUniformData.offsetInBinding;
+              dstUniformData.size = srcUniformData.size;
+              dstUniformData.name = srcUniformData.name;
 
               //memberData.
-              dst_uniform_buffer.uniform_ids.push_back(dst_uniform_id);
+              dstUniformBuffer.uniformIds.push_back(dstUniformId);
             }
           }
           else
           {
-            auto &dst_uniform_buffer = res.uniform_buffer_datum[dst_uniform_buffer_id.id];
-            dst_uniform_buffer.stage_flags |= src_uniform_buffer.stage_flags;
-            assert(src_uniform_buffer.shader_binding_index == dst_uniform_buffer.shader_binding_index);
-            assert(src_uniform_buffer.name == dst_uniform_buffer.name);
-            assert(src_uniform_buffer.size == dst_uniform_buffer.size);
+            auto &dstUniformBuffer = res.uniformBufferDatum[dstUniformBufferId.id];
+            dstUniformBuffer.stageFlags |= srcUniformBuffer.stageFlags;
+            assert(srcUniformBuffer.shaderBindingIndex == dstUniformBuffer.shaderBindingIndex);
+            assert(srcUniformBuffer.name == dstUniformBuffer.name);
+            assert(srcUniformBuffer.size == dstUniformBuffer.size);
           }
         }
       }
 
-      for (auto &image_sampler_binding : image_sampler_bindings)
+      for (auto &imageSamplerBinding : imageSamplerBindings)
       {
-        ImageSamplerId dst_image_sampler_id;
-        for (size_t set_index = 0; set_index < sets_count; set_index++)
+        ImageSamplerId dstImageSamplerId;
+        for (size_t setIndex = 0; setIndex < setsCount; setIndex++)
         {
-          auto &src_layout = set_layouts[set_index];
-          auto src_image_sampler_id = src_layout.GetImageSamplerId(image_sampler_binding);
-          if (!src_image_sampler_id.IsValid()) continue;
-          const auto &src_image_sampler = src_layout.image_sampler_datum[src_image_sampler_id.id];
-          assert(src_image_sampler.shader_binding_index == image_sampler_binding);
+          auto &srcLayout = setLayouts[setIndex];
+          auto srcImageSamplerId = srcLayout.GetImageSamplerId(imageSamplerBinding);
+          if (!srcImageSamplerId.IsValid()) continue;
+          const auto &srcImageSampler = srcLayout.imageSamplerDatum[srcImageSamplerId.id];
+          assert(srcImageSampler.shaderBindingIndex == imageSamplerBinding);
 
-          if (!dst_image_sampler_id.IsValid())
+          if (!dstImageSamplerId.IsValid())
           {
-            dst_image_sampler_id = ImageSamplerId(res.image_sampler_datum.size());
-            res.image_sampler_datum.push_back(ImageSamplerData());
-            auto &dst_image_sampler = res.image_sampler_datum.back();
+            dstImageSamplerId = ImageSamplerId(res.imageSamplerDatum.size());
+            res.imageSamplerDatum.push_back(ImageSamplerData());
+            auto &dstImageSampler = res.imageSamplerDatum.back();
 
-            dst_image_sampler.shader_binding_index = src_image_sampler.shader_binding_index;
-            dst_image_sampler.name = src_image_sampler.name;
-            dst_image_sampler.stage_flags = src_image_sampler.stage_flags;
+            dstImageSampler.shaderBindingIndex = srcImageSampler.shaderBindingIndex;
+            dstImageSampler.name = srcImageSampler.name;
+            dstImageSampler.stageFlags = srcImageSampler.stageFlags;
           }
           else
           {
-            auto &dst_image_sampler = res.image_sampler_datum[dst_image_sampler_id.id];
-            dst_image_sampler.stage_flags |= src_image_sampler.stage_flags;
-            assert(src_image_sampler.shader_binding_index == dst_image_sampler.shader_binding_index);
-            assert(src_image_sampler.name == dst_image_sampler.name);
+            auto &dstImageSampler = res.imageSamplerDatum[dstImageSamplerId.id];
+            dstImageSampler.stageFlags |= srcImageSampler.stageFlags;
+            assert(srcImageSampler.shaderBindingIndex == dstImageSampler.shaderBindingIndex);
+            assert(srcImageSampler.name == dstImageSampler.name);
           }
         }
       }
 
-      for (auto &texture_binding : texture_bindings)
+      for (auto &textureBinding : textureBindings)
       {
-        TextureId dst_texture_id;
-        for (size_t set_index = 0; set_index < sets_count; set_index++)
+        TextureId dstTextureId;
+        for (size_t setIndex = 0; setIndex < setsCount; setIndex++)
         {
-          auto &src_layout = set_layouts[set_index];
-          auto src_texture_id = src_layout.GetTextureId(texture_binding);
-          if (!src_texture_id.IsValid()) continue;
-          const auto &src_texture = src_layout.texture_datum[src_texture_id.id];
-          assert(src_texture.shader_binding_index == texture_binding);
+          auto &srcLayout = setLayouts[setIndex];
+          auto srcTextureId = srcLayout.GetTextureId(textureBinding);
+          if (!srcTextureId.IsValid()) continue;
+          const auto &srcTexture = srcLayout.textureDatum[srcTextureId.id];
+          assert(srcTexture.shaderBindingIndex == textureBinding);
 
-          if (!dst_texture_id.IsValid())
+          if (!dstTextureId.IsValid())
           {
-            dst_texture_id = TextureId(res.texture_datum.size());
-            res.texture_datum.push_back(TextureData());
-            auto &dst_texture = res.texture_datum.back();
+            dstTextureId = TextureId(res.textureDatum.size());
+            res.textureDatum.push_back(TextureData());
+            auto &dstTexture = res.textureDatum.back();
 
-            dst_texture.shader_binding_index = src_texture.shader_binding_index;
-            dst_texture.name = src_texture.name;
-            dst_texture.stage_flags = src_texture.stage_flags;
+            dstTexture.shaderBindingIndex = srcTexture.shaderBindingIndex;
+            dstTexture.name = srcTexture.name;
+            dstTexture.stageFlags = srcTexture.stageFlags;
           }
           else
           {
-            auto &dst_texture = res.texture_datum[dst_texture_id.id];
-            dst_texture.stage_flags |= src_texture.stage_flags;
-            assert(src_texture.shader_binding_index == dst_texture.shader_binding_index);
-            assert(src_texture.name == dst_texture.name);
-          }
-        }
-      }
-      
-      for (auto &sampler_binding : sampler_bindings)
-      {
-        SamplerId dst_sampler_id;
-        for (size_t set_index = 0; set_index < sets_count; set_index++)
-        {
-          auto &src_layout = set_layouts[set_index];
-          auto src_sampler_id = src_layout.GetSamplerId(sampler_binding);
-          if (!src_sampler_id.IsValid()) continue;
-          const auto &src_sampler = src_layout.sampler_datum[src_sampler_id.id];
-          assert(src_sampler.shader_binding_index == sampler_binding);
-
-          if (!dst_sampler_id.IsValid())
-          {
-            dst_sampler_id = SamplerId(res.sampler_datum.size());
-            res.sampler_datum.push_back(SamplerData());
-            auto &dst_sampler = res.sampler_datum.back();
-
-            dst_sampler.shader_binding_index = src_sampler.shader_binding_index;
-            dst_sampler.name = src_sampler.name;
-            dst_sampler.stage_flags = src_sampler.stage_flags;
-          }
-          else
-          {
-            auto &dst_sampler = res.sampler_datum[dst_sampler_id.id];
-            dst_sampler.stage_flags |= src_sampler.stage_flags;
-            assert(src_sampler.shader_binding_index == dst_sampler.shader_binding_index);
-            assert(src_sampler.name == dst_sampler.name);
-          }
-        }
-      }
-
-      for (auto &storage_buffer_binding : storage_buffer_bindings)
-      {
-        StorageBufferId dst_storage_buffer_id;
-        for (size_t set_index = 0; set_index < sets_count; set_index++)
-        {
-          auto &src_layout = set_layouts[set_index];
-          auto src_storage_buffer_id = src_layout.GetStorageBufferId(storage_buffer_binding);
-          if (!src_storage_buffer_id.IsValid()) continue;
-          const auto &src_storage_buffer = src_layout.storage_buffer_datum[src_storage_buffer_id.id];
-          assert(src_storage_buffer.shader_binding_index == storage_buffer_binding);
-
-          if (!dst_storage_buffer_id.IsValid())
-          {
-            dst_storage_buffer_id = StorageBufferId(res.storage_buffer_datum.size());
-            res.storage_buffer_datum.push_back(StorageBufferData());
-            auto &dst_storage_buffer = res.storage_buffer_datum.back();
-
-            dst_storage_buffer.shader_binding_index = src_storage_buffer.shader_binding_index;
-            dst_storage_buffer.name = src_storage_buffer.name;
-            dst_storage_buffer.count = src_storage_buffer.count;
-            dst_storage_buffer.array_member_size = src_storage_buffer.array_member_size;
-            dst_storage_buffer.pod_part_size = src_storage_buffer.pod_part_size;
-            dst_storage_buffer.stage_flags = src_storage_buffer.stage_flags;
-          }
-          else
-          {
-            auto &dst_storage_buffer = res.storage_buffer_datum[dst_storage_buffer_id.id];
-            dst_storage_buffer.stage_flags |= src_storage_buffer.stage_flags;
-            assert(src_storage_buffer.shader_binding_index == dst_storage_buffer.shader_binding_index);
-            assert(src_storage_buffer.name == dst_storage_buffer.name);
-            assert(src_storage_buffer.count == dst_storage_buffer.count);
-            assert(src_storage_buffer.pod_part_size == dst_storage_buffer.pod_part_size);
-            assert(src_storage_buffer.array_member_size == dst_storage_buffer.array_member_size);
+            auto &dstTexture = res.textureDatum[dstTextureId.id];
+            dstTexture.stageFlags |= srcTexture.stageFlags;
+            assert(srcTexture.shaderBindingIndex == dstTexture.shaderBindingIndex);
+            assert(srcTexture.name == dstTexture.name);
           }
         }
       }
       
-      for (auto &storage_image_binding : storage_image_bindings)
+      for (auto &samplerBinding : samplerBindings)
       {
-        StorageImageId dst_storage_image_id;
-        for (size_t set_index = 0; set_index < sets_count; set_index++)
+        SamplerId dstSamplerId;
+        for (size_t setIndex = 0; setIndex < setsCount; setIndex++)
         {
-          auto &src_layout = set_layouts[set_index];
-          auto src_storage_image_id = src_layout.GetStorageImageId(storage_image_binding);
-          if (!src_storage_image_id.IsValid()) continue;
-          const auto &src_storage_image = src_layout.storage_image_datum[src_storage_image_id.id];
-          assert(src_storage_image.shader_binding_index == storage_image_binding);
+          auto &srcLayout = setLayouts[setIndex];
+          auto srcSamplerId = srcLayout.GetSamplerId(samplerBinding);
+          if (!srcSamplerId.IsValid()) continue;
+          const auto &srcSampler = srcLayout.samplerDatum[srcSamplerId.id];
+          assert(srcSampler.shaderBindingIndex == samplerBinding);
 
-          if (!dst_storage_image_id.IsValid())
+          if (!dstSamplerId.IsValid())
           {
-            dst_storage_image_id = StorageImageId(res.storage_image_datum.size());
-            res.storage_image_datum.push_back(StorageImageData());
-            auto &dst_storage_image = res.storage_image_datum.back();
+            dstSamplerId = SamplerId(res.samplerDatum.size());
+            res.samplerDatum.push_back(SamplerData());
+            auto &dstSampler = res.samplerDatum.back();
 
-            dst_storage_image.shader_binding_index = src_storage_image.shader_binding_index;
-            dst_storage_image.name = src_storage_image.name;
-            dst_storage_image.count = src_storage_image.count;
-            dst_storage_image.stage_flags = src_storage_image.stage_flags;
+            dstSampler.shaderBindingIndex = srcSampler.shaderBindingIndex;
+            dstSampler.name = srcSampler.name;
+            dstSampler.stageFlags = srcSampler.stageFlags;
           }
           else
           {
-            auto &dst_storage_image = res.storage_image_datum[dst_storage_image_id.id];
-            dst_storage_image.stage_flags |= src_storage_image.stage_flags;
-            assert(src_storage_image.shader_binding_index == dst_storage_image.shader_binding_index);
-            assert(src_storage_image.name == dst_storage_image.name);
-            assert(src_storage_image.count == dst_storage_image.count);
+            auto &dstSampler = res.samplerDatum[dstSamplerId.id];
+            dstSampler.stageFlags |= srcSampler.stageFlags;
+            assert(srcSampler.shaderBindingIndex == dstSampler.shaderBindingIndex);
+            assert(srcSampler.name == dstSampler.name);
+          }
+        }
+      }
+
+      for (auto &storageBufferBinding : storageBufferBindings)
+      {
+        StorageBufferId dstStorageBufferId;
+        for (size_t setIndex = 0; setIndex < setsCount; setIndex++)
+        {
+          auto &srcLayout = setLayouts[setIndex];
+          auto srcStorageBufferId = srcLayout.GetStorageBufferId(storageBufferBinding);
+          if (!srcStorageBufferId.IsValid()) continue;
+          const auto &srcStorageBuffer = srcLayout.storageBufferDatum[srcStorageBufferId.id];
+          assert(srcStorageBuffer.shaderBindingIndex == storageBufferBinding);
+
+          if (!dstStorageBufferId.IsValid())
+          {
+            dstStorageBufferId = StorageBufferId(res.storageBufferDatum.size());
+            res.storageBufferDatum.push_back(StorageBufferData());
+            auto &dstStorageBuffer = res.storageBufferDatum.back();
+
+            dstStorageBuffer.shaderBindingIndex = srcStorageBuffer.shaderBindingIndex;
+            dstStorageBuffer.name = srcStorageBuffer.name;
+            dstStorageBuffer.count = srcStorageBuffer.count;
+            dstStorageBuffer.arrayMemberSize = srcStorageBuffer.arrayMemberSize;
+            dstStorageBuffer.podPartSize = srcStorageBuffer.podPartSize;
+            dstStorageBuffer.stageFlags = srcStorageBuffer.stageFlags;
+          }
+          else
+          {
+            auto &dstStorageBuffer = res.storageBufferDatum[dstStorageBufferId.id];
+            dstStorageBuffer.stageFlags |= srcStorageBuffer.stageFlags;
+            assert(srcStorageBuffer.shaderBindingIndex == dstStorageBuffer.shaderBindingIndex);
+            assert(srcStorageBuffer.name == dstStorageBuffer.name);
+            assert(srcStorageBuffer.count == dstStorageBuffer.count);
+            assert(srcStorageBuffer.podPartSize == dstStorageBuffer.podPartSize);
+            assert(srcStorageBuffer.arrayMemberSize == dstStorageBuffer.arrayMemberSize);
           }
         }
       }
       
-      for (auto &acceleration_structure_binding : acceleration_structure_bindings)
+      for (auto &storageImageBinding : storageImageBindings)
       {
-        AccelerationStructureId dst_acceleration_structure_id;
-        for (size_t set_index = 0; set_index < sets_count; set_index++)
+        StorageImageId dstStorageImageId;
+        for (size_t setIndex = 0; setIndex < setsCount; setIndex++)
         {
-          auto &src_layout = set_layouts[set_index];
-          auto src_acceleration_structure_id = src_layout.GetAccelerationStructureId(acceleration_structure_binding);
-          if (!src_acceleration_structure_id.IsValid()) continue;
-          const auto &src_acceleration_structure = src_layout.acceleration_structure_datum[src_acceleration_structure_id.id];
-          assert(src_acceleration_structure.shader_binding_index == acceleration_structure_binding);
+          auto &srcLayout = setLayouts[setIndex];
+          auto srcStorageImageId = srcLayout.GetStorageImageId(storageImageBinding);
+          if (!srcStorageImageId.IsValid()) continue;
+          const auto &srcStorageImage = srcLayout.storageImageDatum[srcStorageImageId.id];
+          assert(srcStorageImage.shaderBindingIndex == storageImageBinding);
 
-          if (!dst_acceleration_structure_id.IsValid())
+          if (!dstStorageImageId.IsValid())
           {
-            dst_acceleration_structure_id = AccelerationStructureId(res.acceleration_structure_datum.size());
-            res.acceleration_structure_datum.push_back(AccelerationStructureData());
-            auto &dst_acceleration_structure = res.acceleration_structure_datum.back();
+            dstStorageImageId = StorageImageId(res.storageImageDatum.size());
+            res.storageImageDatum.push_back(StorageImageData());
+            auto &dstStorageImage = res.storageImageDatum.back();
 
-            dst_acceleration_structure.shader_binding_index = src_acceleration_structure.shader_binding_index;
-            dst_acceleration_structure.name = src_acceleration_structure.name;
-            dst_acceleration_structure.stage_flags = src_acceleration_structure.stage_flags;
+            dstStorageImage.shaderBindingIndex = srcStorageImage.shaderBindingIndex;
+            dstStorageImage.name = srcStorageImage.name;
+            dstStorageImage.count = srcStorageImage.count;
+            dstStorageImage.stageFlags = srcStorageImage.stageFlags;
           }
           else
           {
-            auto &dst_acceleration_structure = res.acceleration_structure_datum[dst_acceleration_structure_id.id];
-            dst_acceleration_structure.stage_flags |= src_acceleration_structure.stage_flags;
-            assert(src_acceleration_structure.shader_binding_index == dst_acceleration_structure.shader_binding_index);
-            assert(src_acceleration_structure.name == dst_acceleration_structure.name);
+            auto &dstStorageImage = res.storageImageDatum[dstStorageImageId.id];
+            dstStorageImage.stageFlags |= srcStorageImage.stageFlags;
+            assert(srcStorageImage.shaderBindingIndex == dstStorageImage.shaderBindingIndex);
+            assert(srcStorageImage.name == dstStorageImage.name);
+            assert(srcStorageImage.count == dstStorageImage.count);
+          }
+        }
+      }
+      
+      for (auto &accelerationStructureBinding : accelerationStructureBindings)
+      {
+        AccelerationStructureId dstAccelerationStructureId;
+        for (size_t setIndex = 0; setIndex < setsCount; setIndex++)
+        {
+          auto &srcLayout = setLayouts[setIndex];
+          auto srcAccelerationStructureId = srcLayout.GetAccelerationStructureId(accelerationStructureBinding);
+          if (!srcAccelerationStructureId.IsValid()) continue;
+          const auto &srcAccelerationStructure = srcLayout.accelerationStructureDatum[srcAccelerationStructureId.id];
+          assert(srcAccelerationStructure.shaderBindingIndex == accelerationStructureBinding);
+
+          if (!dstAccelerationStructureId.IsValid())
+          {
+            dstAccelerationStructureId = AccelerationStructureId(res.accelerationStructureDatum.size());
+            res.accelerationStructureDatum.push_back(AccelerationStructureData());
+            auto &dstAccelerationStructure = res.accelerationStructureDatum.back();
+
+            dstAccelerationStructure.shaderBindingIndex = srcAccelerationStructure.shaderBindingIndex;
+            dstAccelerationStructure.name = srcAccelerationStructure.name;
+            dstAccelerationStructure.stageFlags = srcAccelerationStructure.stageFlags;
+          }
+          else
+          {
+            auto &dstAccelerationStructure = res.accelerationStructureDatum[dstAccelerationStructureId.id];
+            dstAccelerationStructure.stageFlags |= srcAccelerationStructure.stageFlags;
+            assert(srcAccelerationStructure.shaderBindingIndex == dstAccelerationStructure.shaderBindingIndex);
+            assert(srcAccelerationStructure.name == dstAccelerationStructure.name);
           }
         }
       }
@@ -943,128 +943,128 @@ namespace legit
   private:
     void RebuildIndex()
     {
-      uniform_name_to_ids.clear();
-      for(size_t uniform_index = 0; uniform_index < uniform_datum.size(); uniform_index++)
+      uniformNameToIds.clear();
+      for(size_t uniformIndex = 0; uniformIndex < uniformDatum.size(); uniformIndex++)
       {
-        UniformId uniform_id = UniformId(uniform_index);
-        auto &uniform_data = uniform_datum[uniform_index];
-        uniform_name_to_ids[uniform_data.name] = uniform_id;
+        UniformId uniformId = UniformId(uniformIndex);
+        auto &uniformData = uniformDatum[uniformIndex];
+        uniformNameToIds[uniformData.name] = uniformId;
       }
 
-      uniform_buffer_name_to_ids.clear();
-      uniform_buffer_binding_to_ids.clear();
+      uniformBufferNameToIds.clear();
+      uniformBufferBindingToIds.clear();
       this->size = 0;
-      for (size_t uniform_buffer_index = 0; uniform_buffer_index < uniform_buffer_datum.size(); uniform_buffer_index++)
+      for (size_t uniformBufferIndex = 0; uniformBufferIndex < uniformBufferDatum.size(); uniformBufferIndex++)
       {
-        UniformBufferId uniform_buffer_id = UniformBufferId(uniform_buffer_index);
-        auto &uniform_buffer_data = uniform_buffer_datum[uniform_buffer_index];
-        uniform_buffer_name_to_ids[uniform_buffer_data.name] = uniform_buffer_id;
-        uniform_buffer_binding_to_ids[uniform_buffer_data.shader_binding_index] = uniform_buffer_id;
-        this->size += uniform_buffer_data.size;
+        UniformBufferId uniformBufferId = UniformBufferId(uniformBufferIndex);
+        auto &uniformBufferData = uniformBufferDatum[uniformBufferIndex];
+        uniformBufferNameToIds[uniformBufferData.name] = uniformBufferId;
+        uniformBufferBindingToIds[uniformBufferData.shaderBindingIndex] = uniformBufferId;
+        this->size += uniformBufferData.size;
       }
 
-      image_sampler_name_to_ids.clear();
-      image_sampler_binding_to_ids.clear();
-      for (size_t image_sampler_index = 0; image_sampler_index < image_sampler_datum.size(); image_sampler_index++)
+      imageSamplerNameToIds.clear();
+      imageSamplerBindingToIds.clear();
+      for (size_t imageSamplerIndex = 0; imageSamplerIndex < imageSamplerDatum.size(); imageSamplerIndex++)
       {
-        ImageSamplerId image_sampler_id = ImageSamplerId(image_sampler_index);
-        auto &image_sampler_data = image_sampler_datum[image_sampler_index];
-        image_sampler_name_to_ids[image_sampler_data.name] = image_sampler_id;
-        image_sampler_binding_to_ids[image_sampler_data.shader_binding_index] = image_sampler_id;
+        ImageSamplerId imageSamplerId = ImageSamplerId(imageSamplerIndex);
+        auto &imageSamplerData = imageSamplerDatum[imageSamplerIndex];
+        imageSamplerNameToIds[imageSamplerData.name] = imageSamplerId;
+        imageSamplerBindingToIds[imageSamplerData.shaderBindingIndex] = imageSamplerId;
       }
       
-      texture_name_to_ids.clear();
-      texture_binding_to_ids.clear();
-      for (size_t texture_index = 0; texture_index < texture_datum.size(); texture_index++)
+      textureNameToIds.clear();
+      textureBindingToIds.clear();
+      for (size_t textureIndex = 0; textureIndex < textureDatum.size(); textureIndex++)
       {
-        TextureId texture_id = TextureId(texture_index);
-        auto &texture_data = texture_datum[texture_index];
-        texture_name_to_ids[texture_data.name] = texture_id;
-        texture_binding_to_ids[texture_data.shader_binding_index] = texture_id;
+        TextureId textureId = TextureId(textureIndex);
+        auto &textureData = textureDatum[textureIndex];
+        textureNameToIds[textureData.name] = textureId;
+        textureBindingToIds[textureData.shaderBindingIndex] = textureId;
       }
 
-      sampler_name_to_ids.clear();
-      sampler_binding_to_ids.clear();
-      for (size_t sampler_index = 0; sampler_index < sampler_datum.size(); sampler_index++)
+      samplerNameToIds.clear();
+      samplerBindingToIds.clear();
+      for (size_t samplerIndex = 0; samplerIndex < samplerDatum.size(); samplerIndex++)
       {
-        SamplerId sampler_id = SamplerId(sampler_index);
-        auto &sampler_data = sampler_datum[sampler_index];
-        sampler_name_to_ids[sampler_data.name] = sampler_id;
-        sampler_binding_to_ids[sampler_data.shader_binding_index] = sampler_id;
+        SamplerId samplerId = SamplerId(samplerIndex);
+        auto &samplerData = samplerDatum[samplerIndex];
+        samplerNameToIds[samplerData.name] = samplerId;
+        samplerBindingToIds[samplerData.shaderBindingIndex] = samplerId;
       }
 
-      storage_buffer_name_to_ids.clear();
-      storage_buffer_binding_to_ids.clear();
-      for (size_t storage_buffer_index = 0; storage_buffer_index < storage_buffer_datum.size(); storage_buffer_index++)
+      storageBufferNameToIds.clear();
+      storageBufferBindingToIds.clear();
+      for (size_t storageBufferIndex = 0; storageBufferIndex < storageBufferDatum.size(); storageBufferIndex++)
       {
-        StorageBufferId storage_buffer_id = StorageBufferId(storage_buffer_index);
-        auto &storage_buffer_data = storage_buffer_datum[storage_buffer_index];
-        storage_buffer_name_to_ids[storage_buffer_data.name] = storage_buffer_id;
-        storage_buffer_binding_to_ids[storage_buffer_data.shader_binding_index] = storage_buffer_id;
+        StorageBufferId storageBufferId = StorageBufferId(storageBufferIndex);
+        auto &storageBufferData = storageBufferDatum[storageBufferIndex];
+        storageBufferNameToIds[storageBufferData.name] = storageBufferId;
+        storageBufferBindingToIds[storageBufferData.shaderBindingIndex] = storageBufferId;
       }
 
-      storage_image_name_to_ids.clear();
-      storage_image_binding_to_ids.clear();
-      for (size_t storage_image_index = 0; storage_image_index < storage_image_datum.size(); storage_image_index++)
+      storageImageNameToIds.clear();
+      storageImageBindingToIds.clear();
+      for (size_t storageImageIndex = 0; storageImageIndex < storageImageDatum.size(); storageImageIndex++)
       {
-        StorageImageId storage_image_id = StorageImageId(storage_image_index);
-        auto &storage_image_data = storage_image_datum[storage_image_index];
-        storage_image_name_to_ids[storage_image_data.name] = storage_image_id;
-        storage_image_binding_to_ids[storage_image_data.shader_binding_index] = storage_image_id;
+        StorageImageId storageImageId = StorageImageId(storageImageIndex);
+        auto &storageImageData = storageImageDatum[storageImageIndex];
+        storageImageNameToIds[storageImageData.name] = storageImageId;
+        storageImageBindingToIds[storageImageData.shaderBindingIndex] = storageImageId;
       }
       
-      acceleration_structure_name_to_ids.clear();
-      acceleration_structure_binding_to_ids.clear();
-      for (size_t acceleration_structure_index = 0; acceleration_structure_index < acceleration_structure_datum.size(); acceleration_structure_index++)
+      accelerationStructureNameToIds.clear();
+      accelerationStructureBindingToIds.clear();
+      for (size_t accelerationStructureIndex = 0; accelerationStructureIndex < accelerationStructureDatum.size(); accelerationStructureIndex++)
       {
-        AccelerationStructureId acceleration_structure_id = AccelerationStructureId(acceleration_structure_index);
-        auto &acceleration_structure_data = acceleration_structure_datum[acceleration_structure_index];
-        acceleration_structure_name_to_ids[acceleration_structure_data.name] = acceleration_structure_id;
-        acceleration_structure_binding_to_ids[acceleration_structure_data.shader_binding_index] = acceleration_structure_id;
+        AccelerationStructureId accelerationStructureId = AccelerationStructureId(accelerationStructureIndex);
+        auto &accelerationStructureData = accelerationStructureDatum[accelerationStructureIndex];
+        accelerationStructureNameToIds[accelerationStructureData.name] = accelerationStructureId;
+        accelerationStructureBindingToIds[accelerationStructureData.shaderBindingIndex] = accelerationStructureId;
       }
     }
 
 
     friend class Shader;
-    uint32_t set_shader_id;
+    uint32_t setShaderId;
     uint32_t size;
 
-    std::vector<UniformData> uniform_datum;
-    std::vector<UniformBufferData> uniform_buffer_datum;
-    std::vector<ImageSamplerData> image_sampler_datum;
-    std::vector<TextureData> texture_datum;
-    std::vector<SamplerData> sampler_datum;
-    std::vector<StorageBufferData> storage_buffer_datum;
-    std::vector<StorageImageData> storage_image_datum;
-    std::vector<AccelerationStructureData> acceleration_structure_datum;
+    std::vector<UniformData> uniformDatum;
+    std::vector<UniformBufferData> uniformBufferDatum;
+    std::vector<ImageSamplerData> imageSamplerDatum;
+    std::vector<TextureData> textureDatum;
+    std::vector<SamplerData> samplerDatum;
+    std::vector<StorageBufferData> storageBufferDatum;
+    std::vector<StorageImageData> storageImageDatum;
+    std::vector<AccelerationStructureData> accelerationStructureDatum;
 
-    std::map<std::string, UniformId> uniform_name_to_ids;
-    std::map<std::string, UniformBufferId> uniform_buffer_name_to_ids;
-    std::map<uint32_t, UniformBufferId> uniform_buffer_binding_to_ids;
-    std::map<std::string, ImageSamplerId> image_sampler_name_to_ids;
-    std::map<uint32_t, ImageSamplerId> image_sampler_binding_to_ids;
-    std::map<std::string, TextureId> texture_name_to_ids;
-    std::map<uint32_t, TextureId> texture_binding_to_ids;
-    std::map<std::string, SamplerId> sampler_name_to_ids;
-    std::map<uint32_t, SamplerId> sampler_binding_to_ids;
-    std::map<std::string, StorageBufferId> storage_buffer_name_to_ids;
-    std::map<uint32_t, StorageBufferId> storage_buffer_binding_to_ids;
-    std::map<std::string, StorageImageId> storage_image_name_to_ids;
-    std::map<uint32_t, StorageImageId> storage_image_binding_to_ids;
-    std::map<std::string, AccelerationStructureId> acceleration_structure_name_to_ids;
-    std::map<uint32_t, AccelerationStructureId> acceleration_structure_binding_to_ids;
+    std::map<std::string, UniformId> uniformNameToIds;
+    std::map<std::string, UniformBufferId> uniformBufferNameToIds;
+    std::map<uint32_t, UniformBufferId> uniformBufferBindingToIds;
+    std::map<std::string, ImageSamplerId> imageSamplerNameToIds;
+    std::map<uint32_t, ImageSamplerId> imageSamplerBindingToIds;
+    std::map<std::string, TextureId> textureNameToIds;
+    std::map<uint32_t, TextureId> textureBindingToIds;
+    std::map<std::string, SamplerId> samplerNameToIds;
+    std::map<uint32_t, SamplerId> samplerBindingToIds;
+    std::map<std::string, StorageBufferId> storageBufferNameToIds;
+    std::map<uint32_t, StorageBufferId> storageBufferBindingToIds;
+    std::map<std::string, StorageImageId> storageImageNameToIds;
+    std::map<uint32_t, StorageImageId> storageImageBindingToIds;
+    std::map<std::string, AccelerationStructureId> accelerationStructureNameToIds;
+    std::map<uint32_t, AccelerationStructureId> accelerationStructureBindingToIds;
   };
   class Shader
   {
   public:
-    Shader(vk::Device logical_device, std::string shader_file)
+    Shader(vk::Device logicalDevice, std::string shaderFile)
     {
-      auto bytecode = GetBytecode(shader_file);
-      Init(logical_device, bytecode);
+      auto bytecode = GetBytecode(shaderFile);
+      Init(logicalDevice, bytecode);
     }
-    Shader(vk::Device logical_device, const std::vector<uint32_t> &bytecode)
+    Shader(vk::Device logicalDevice, const std::vector<uint32_t> &bytecode)
     {
-      Init(logical_device, bytecode);
+      Init(logicalDevice, bytecode);
     }
     static const std::vector<uint32_t> GetBytecode(std::string filename)
     {
@@ -1073,8 +1073,8 @@ namespace legit
       if (!file.is_open())
         throw std::runtime_error("failed to open file + " + filename);
 
-      size_t file_size = (size_t)file.tellg();
-      std::vector<uint32_t> bytecode(file_size / sizeof(uint32_t));
+      size_t fileSize = (size_t)file.tellg();
+      std::vector<uint32_t> bytecode(fileSize / sizeof(uint32_t));
 
       file.seekg(0);
       file.read((char*)bytecode.data(), bytecode.size() * sizeof(uint32_t));
@@ -1084,48 +1084,48 @@ namespace legit
 
     legit::ShaderModule *GetModule()
     {
-      return shader_module.get();
+      return shaderModule.get();
     }
 
 
     size_t GetSetsCount()
     {
-      return descriptor_set_layout_keys.size();
+      return descriptorSetLayoutKeys.size();
     }
-    const DescriptorSetLayoutKey *GetSetInfo(size_t set_index)
+    const DescriptorSetLayoutKey *GetSetInfo(size_t setIndex)
     {
-      return &descriptor_set_layout_keys[set_index];
+      return &descriptorSetLayoutKeys[setIndex];
     }
     glm::uvec3 GetLocalSize()
     {
-      return local_size;
+      return localSize;
     }
   private:
-    void Init(vk::Device logical_device, const std::vector<uint32_t> &bytecode)
+    void Init(vk::Device logicalDevice, const std::vector<uint32_t> &bytecode)
     {
-      shader_module.reset(new ShaderModule(logical_device, bytecode));
-      local_size = glm::uvec3(0);
+      shaderModule.reset(new ShaderModule(logicalDevice, bytecode));
+      localSize = glm::uvec3(0);
       spirv_cross::Compiler compiler(bytecode.data(), bytecode.size());
 
-      std::vector<spirv_cross::EntryPoint> entry_points(compiler.get_entry_points_and_stages());
-      assert(entry_points.size() == 1);
-      vk::ShaderStageFlags stage_flags;
-      switch (entry_points[0].execution_model)
+      std::vector<spirv_cross::EntryPoint> entryPoints(compiler.get_entry_points_and_stages());
+      assert(entryPoints.size() == 1);
+      vk::ShaderStageFlags stageFlags;
+      switch (entryPoints[0].execution_model)
       {
         case spv::ExecutionModel::ExecutionModelVertex:
         {
-          stage_flags |= vk::ShaderStageFlagBits::eVertex;
+          stageFlags |= vk::ShaderStageFlagBits::eVertex;
         }break;
         case spv::ExecutionModel::ExecutionModelFragment:
         {
-          stage_flags |= vk::ShaderStageFlagBits::eFragment;
+          stageFlags |= vk::ShaderStageFlagBits::eFragment;
         }break;
         case spv::ExecutionModel::ExecutionModelGLCompute:
         {
-          stage_flags |= vk::ShaderStageFlagBits::eCompute;
-          local_size.x = compiler.get_execution_mode_argument(spv::ExecutionMode::ExecutionModeLocalSize, 0);
-          local_size.y = compiler.get_execution_mode_argument(spv::ExecutionMode::ExecutionModeLocalSize, 1);
-          local_size.z = compiler.get_execution_mode_argument(spv::ExecutionMode::ExecutionModeLocalSize, 2);
+          stageFlags |= vk::ShaderStageFlagBits::eCompute;
+          localSize.x = compiler.get_execution_mode_argument(spv::ExecutionMode::ExecutionModeLocalSize, 0);
+          localSize.y = compiler.get_execution_mode_argument(spv::ExecutionMode::ExecutionModeLocalSize, 1);
+          localSize.z = compiler.get_execution_mode_argument(spv::ExecutionMode::ExecutionModeLocalSize, 2);
         }break;
         default:{}
       }
@@ -1135,285 +1135,285 @@ namespace legit
 
       struct SetResources
       {
-        std::vector<spirv_cross::Resource> uniform_buffers;
-        std::vector<spirv_cross::Resource> image_samplers;
+        std::vector<spirv_cross::Resource> uniformBuffers;
+        std::vector<spirv_cross::Resource> imageSamplers;
         std::vector<spirv_cross::Resource> textures;
         std::vector<spirv_cross::Resource> samplers;
-        std::vector<spirv_cross::Resource> storage_buffers;
-        std::vector<spirv_cross::Resource> storage_images;
-        std::vector<spirv_cross::Resource> acceleration_structures;
+        std::vector<spirv_cross::Resource> storageBuffers;
+        std::vector<spirv_cross::Resource> storageImages;
+        std::vector<spirv_cross::Resource> accelerationStructures;
       };
-      std::vector<SetResources> set_resources;
+      std::vector<SetResources> setResources;
       for (const auto &buffer : resources.uniform_buffers)
       {
-        uint32_t set_shader_id = compiler.get_decoration(buffer.id, spv::DecorationDescriptorSet);
-        if (set_shader_id >= set_resources.size())
-          set_resources.resize(set_shader_id + 1);
-        set_resources[set_shader_id].uniform_buffers.push_back(buffer);
+        uint32_t setShaderId = compiler.get_decoration(buffer.id, spv::DecorationDescriptorSet);
+        if (setShaderId >= setResources.size())
+          setResources.resize(setShaderId + 1);
+        setResources[setShaderId].uniformBuffers.push_back(buffer);
       }
 
-      for (const auto &image_sampler : resources.sampled_images)
+      for (const auto &imageSampler : resources.sampled_images)
       {
-        uint32_t set_shader_id = compiler.get_decoration(image_sampler.id, spv::DecorationDescriptorSet);
-        if (set_shader_id >= set_resources.size())
-          set_resources.resize(set_shader_id + 1);
-        set_resources[set_shader_id].image_samplers.push_back(image_sampler);
+        uint32_t setShaderId = compiler.get_decoration(imageSampler.id, spv::DecorationDescriptorSet);
+        if (setShaderId >= setResources.size())
+          setResources.resize(setShaderId + 1);
+        setResources[setShaderId].imageSamplers.push_back(imageSampler);
       }
       
       for (const auto &texture : resources.separate_images)
       {
-        uint32_t set_shader_id = compiler.get_decoration(texture.id, spv::DecorationDescriptorSet);
-        if (set_shader_id >= set_resources.size())
-          set_resources.resize(set_shader_id + 1);
-        set_resources[set_shader_id].textures.push_back(texture);
+        uint32_t setShaderId = compiler.get_decoration(texture.id, spv::DecorationDescriptorSet);
+        if (setShaderId >= setResources.size())
+          setResources.resize(setShaderId + 1);
+        setResources[setShaderId].textures.push_back(texture);
       }
 
       for (const auto &sampler : resources.separate_samplers)
       {
-        uint32_t set_shader_id = compiler.get_decoration(sampler.id, spv::DecorationDescriptorSet);
-        if (set_shader_id >= set_resources.size())
-          set_resources.resize(set_shader_id + 1);
-        set_resources[set_shader_id].samplers.push_back(sampler);
+        uint32_t setShaderId = compiler.get_decoration(sampler.id, spv::DecorationDescriptorSet);
+        if (setShaderId >= setResources.size())
+          setResources.resize(setShaderId + 1);
+        setResources[setShaderId].samplers.push_back(sampler);
       }
       
       for (const auto &buffer : resources.storage_buffers)
       {
-        uint32_t set_shader_id = compiler.get_decoration(buffer.id, spv::DecorationDescriptorSet);
-        if (set_shader_id >= set_resources.size())
-          set_resources.resize(set_shader_id + 1);
-        set_resources[set_shader_id].storage_buffers.push_back(buffer);
+        uint32_t setShaderId = compiler.get_decoration(buffer.id, spv::DecorationDescriptorSet);
+        if (setShaderId >= setResources.size())
+          setResources.resize(setShaderId + 1);
+        setResources[setShaderId].storageBuffers.push_back(buffer);
       }
 
       for (const auto &image : resources.storage_images)
       {
-        uint32_t set_shader_id = compiler.get_decoration(image.id, spv::DecorationDescriptorSet);
-        if (set_shader_id >= set_resources.size())
-          set_resources.resize(set_shader_id + 1);
-        set_resources[set_shader_id].storage_images.push_back(image);
+        uint32_t setShaderId = compiler.get_decoration(image.id, spv::DecorationDescriptorSet);
+        if (setShaderId >= setResources.size())
+          setResources.resize(setShaderId + 1);
+        setResources[setShaderId].storageImages.push_back(image);
       }
 
-      for (const auto &acceleration_structure : resources.acceleration_structures)
+      for (const auto &accelerationStructure : resources.acceleration_structures)
       {
-        uint32_t set_shader_id = compiler.get_decoration(acceleration_structure.id, spv::DecorationDescriptorSet);
-        if (set_shader_id >= set_resources.size())
-          set_resources.resize(set_shader_id + 1);
-        set_resources[set_shader_id].acceleration_structures.push_back(acceleration_structure);
+        uint32_t setShaderId = compiler.get_decoration(accelerationStructure.id, spv::DecorationDescriptorSet);
+        if (setShaderId >= setResources.size())
+          setResources.resize(setShaderId + 1);
+        setResources[setShaderId].accelerationStructures.push_back(accelerationStructure);
       }
 
-      this->descriptor_set_layout_keys.resize(set_resources.size());
-      for (size_t set_index = 0; set_index < set_resources.size(); set_index++)
+      this->descriptorSetLayoutKeys.resize(setResources.size());
+      for (size_t setIndex = 0; setIndex < setResources.size(); setIndex++)
       {
-        auto &descriptor_set_layout_key = descriptor_set_layout_keys[set_index];
-        descriptor_set_layout_key = DescriptorSetLayoutKey();
-        descriptor_set_layout_key.set_shader_id = uint32_t(set_index);
+        auto &descriptorSetLayoutKey = descriptorSetLayoutKeys[setIndex];
+        descriptorSetLayoutKey = DescriptorSetLayoutKey();
+        descriptorSetLayoutKey.setShaderId = uint32_t(setIndex);
 
-        for (auto buffer : set_resources[set_index].uniform_buffers)
+        for (auto buffer : setResources[setIndex].uniformBuffers)
         {
-          uint32_t shader_binding_index = compiler.get_decoration(buffer.id, spv::DecorationBinding);
+          uint32_t shaderBindingIndex = compiler.get_decoration(buffer.id, spv::DecorationBinding);
 
-          auto buffer_type = compiler.get_type(buffer.type_id);
+          auto bufferType = compiler.get_type(buffer.type_id);
 
-          if (buffer_type.basetype == spirv_cross::SPIRType::BaseType::Struct)
+          if (bufferType.basetype == spirv_cross::SPIRType::BaseType::Struct)
           {
-            auto uniform_buffer_id = DescriptorSetLayoutKey::UniformBufferId(descriptor_set_layout_key.uniform_buffer_datum.size());
-            descriptor_set_layout_key.uniform_buffer_datum.emplace_back(DescriptorSetLayoutKey::UniformBufferData());
-            auto &buffer_data = descriptor_set_layout_key.uniform_buffer_datum.back();
+            auto uniformBufferId = DescriptorSetLayoutKey::UniformBufferId(descriptorSetLayoutKey.uniformBufferDatum.size());
+            descriptorSetLayoutKey.uniformBufferDatum.emplace_back(DescriptorSetLayoutKey::UniformBufferData());
+            auto &bufferData = descriptorSetLayoutKey.uniformBufferDatum.back();
 
-            buffer_data.shader_binding_index = shader_binding_index;
+            bufferData.shaderBindingIndex = shaderBindingIndex;
             //https://github.com/KhronosGroup/SPIRV-Cross/issues/753            
             if(buffer.name.find("ConstantBuffer.") != std::string::npos)
             {
-              buffer_data.name = compiler.get_name(buffer.id);
+              bufferData.name = compiler.get_name(buffer.id);
             }else
             {
-              buffer_data.name = buffer.name;
+              bufferData.name = buffer.name;
             }
-            buffer_data.stage_flags = stage_flags;
+            bufferData.stageFlags = stageFlags;
 
-            uint32_t declared_size = uint32_t(compiler.get_declared_struct_size(buffer_type));
+            uint32_t declaredSize = uint32_t(compiler.get_declared_struct_size(bufferType));
 
-            uint32_t curr_offset = 0;
-            for (uint32_t member_index = 0; member_index < buffer_type.member_types.size(); member_index++)
+            uint32_t currOffset = 0;
+            for (uint32_t memberIndex = 0; memberIndex < bufferType.member_types.size(); memberIndex++)
             {
-              uint32_t member_size = uint32_t(compiler.get_declared_struct_member_size(buffer_type, member_index));
+              uint32_t memberSize = uint32_t(compiler.get_declared_struct_member_size(bufferType, memberIndex));
               //auto memberType = compiler.get_type(bufferType.member_types[memberIndex]);
-              auto member_name = compiler.get_member_name(buffer.base_type_id, member_index);
+              auto memberName = compiler.get_member_name(buffer.base_type_id, memberIndex);
 
               //memberData.size = compiler.get_declared_struct_size(memeberType);
-              DescriptorSetLayoutKey::UniformId uniform_id = DescriptorSetLayoutKey::UniformId(descriptor_set_layout_key.uniform_datum.size());
-              descriptor_set_layout_key.uniform_datum.push_back(DescriptorSetLayoutKey::UniformData());
-              DescriptorSetLayoutKey::UniformData &uniform_data = descriptor_set_layout_key.uniform_datum.back();
+              DescriptorSetLayoutKey::UniformId uniformId = DescriptorSetLayoutKey::UniformId(descriptorSetLayoutKey.uniformDatum.size());
+              descriptorSetLayoutKey.uniformDatum.push_back(DescriptorSetLayoutKey::UniformData());
+              DescriptorSetLayoutKey::UniformData &uniformData = descriptorSetLayoutKey.uniformDatum.back();
 
-              uniform_data.uniform_buffer_id = uniform_buffer_id;
-              uniform_data.offset_in_binding = uint32_t(curr_offset);
-              uniform_data.size = uint32_t(member_size);
-              uniform_data.name = member_name;
+              uniformData.uniformBufferId = uniformBufferId;
+              uniformData.offsetInBinding = uint32_t(currOffset);
+              uniformData.size = uint32_t(memberSize);
+              uniformData.name = memberName;
 
               //memberData.
-              buffer_data.uniform_ids.push_back(uniform_id);
+              bufferData.uniformIds.push_back(uniformId);
 
-              curr_offset += member_size;
+              currOffset += memberSize;
             }
-            assert(curr_offset == declared_size); //alignment is wrong. avoid using smaller types before larger ones. completely avoid vec2/vec3
-            buffer_data.size = declared_size;
-            buffer_data.offset_in_set = descriptor_set_layout_key.size;
+            assert(currOffset == declaredSize); //alignment is wrong. avoid using smaller types before larger ones. completely avoid vec2/vec3
+            bufferData.size = declaredSize;
+            bufferData.offsetInSet = descriptorSetLayoutKey.size;
 
-            descriptor_set_layout_key.size += buffer_data.size;
+            descriptorSetLayoutKey.size += bufferData.size;
           }
         }
 
-        for (auto image_sampler : set_resources[set_index].image_samplers)
+        for (auto imageSampler : setResources[setIndex].imageSamplers)
         {
-          auto image_sampler_id = DescriptorSetLayoutKey::ImageSamplerId(descriptor_set_layout_key.image_sampler_datum.size());
+          auto imageSamplerId = DescriptorSetLayoutKey::ImageSamplerId(descriptorSetLayoutKey.imageSamplerDatum.size());
 
-          uint32_t shader_binding_index = compiler.get_decoration(image_sampler.id, spv::DecorationBinding);
-          descriptor_set_layout_key.image_sampler_datum.push_back(DescriptorSetLayoutKey::ImageSamplerData());
-          auto &image_sampler_data = descriptor_set_layout_key.image_sampler_datum.back();
-          image_sampler_data.shader_binding_index = shader_binding_index;
-          image_sampler_data.stage_flags = stage_flags;
-          image_sampler_data.name = image_sampler.name;
+          uint32_t shaderBindingIndex = compiler.get_decoration(imageSampler.id, spv::DecorationBinding);
+          descriptorSetLayoutKey.imageSamplerDatum.push_back(DescriptorSetLayoutKey::ImageSamplerData());
+          auto &imageSamplerData = descriptorSetLayoutKey.imageSamplerDatum.back();
+          imageSamplerData.shaderBindingIndex = shaderBindingIndex;
+          imageSamplerData.stageFlags = stageFlags;
+          imageSamplerData.name = imageSampler.name;
         }
         
-        for (auto texture : set_resources[set_index].textures)
+        for (auto texture : setResources[setIndex].textures)
         {
-          auto texture_id = DescriptorSetLayoutKey::TextureId(descriptor_set_layout_key.texture_datum.size());
+          auto textureId = DescriptorSetLayoutKey::TextureId(descriptorSetLayoutKey.textureDatum.size());
 
-          uint32_t shader_binding_index = compiler.get_decoration(texture.id, spv::DecorationBinding);
-          descriptor_set_layout_key.texture_datum.push_back(DescriptorSetLayoutKey::TextureData());
-          auto &texture_data = descriptor_set_layout_key.texture_datum.back();
-          texture_data.shader_binding_index = shader_binding_index;
-          texture_data.stage_flags = stage_flags;
-          texture_data.name = texture.name;
+          uint32_t shaderBindingIndex = compiler.get_decoration(texture.id, spv::DecorationBinding);
+          descriptorSetLayoutKey.textureDatum.push_back(DescriptorSetLayoutKey::TextureData());
+          auto &textureData = descriptorSetLayoutKey.textureDatum.back();
+          textureData.shaderBindingIndex = shaderBindingIndex;
+          textureData.stageFlags = stageFlags;
+          textureData.name = texture.name;
         }
         
-        for (auto sampler : set_resources[set_index].samplers)
+        for (auto sampler : setResources[setIndex].samplers)
         {
-          auto sampler_id = DescriptorSetLayoutKey::SamplerId(descriptor_set_layout_key.sampler_datum.size());
+          auto samplerId = DescriptorSetLayoutKey::SamplerId(descriptorSetLayoutKey.samplerDatum.size());
 
-          uint32_t shader_binding_index = compiler.get_decoration(sampler.id, spv::DecorationBinding);
-          descriptor_set_layout_key.sampler_datum.push_back(DescriptorSetLayoutKey::SamplerData());
-          auto &sampler_data = descriptor_set_layout_key.sampler_datum.back();
-          sampler_data.shader_binding_index = shader_binding_index;
-          sampler_data.stage_flags = stage_flags;
-          sampler_data.name = sampler.name;
+          uint32_t shaderBindingIndex = compiler.get_decoration(sampler.id, spv::DecorationBinding);
+          descriptorSetLayoutKey.samplerDatum.push_back(DescriptorSetLayoutKey::SamplerData());
+          auto &samplerData = descriptorSetLayoutKey.samplerDatum.back();
+          samplerData.shaderBindingIndex = shaderBindingIndex;
+          samplerData.stageFlags = stageFlags;
+          samplerData.name = sampler.name;
         }
 
-        for (auto buffer : set_resources[set_index].storage_buffers)
+        for (auto buffer : setResources[setIndex].storageBuffers)
         {
-          uint32_t shader_binding_index = compiler.get_decoration(buffer.id, spv::DecorationBinding);
+          uint32_t shaderBindingIndex = compiler.get_decoration(buffer.id, spv::DecorationBinding);
 
-          auto buffer_type = compiler.get_type(buffer.type_id);
+          auto bufferType = compiler.get_type(buffer.type_id);
 
-          if (buffer_type.basetype == spirv_cross::SPIRType::BaseType::Struct)
+          if (bufferType.basetype == spirv_cross::SPIRType::BaseType::Struct)
           {
-            auto storage_buffer_id = DescriptorSetLayoutKey::StorageBufferId(descriptor_set_layout_key.storage_buffer_datum.size());
+            auto storageBufferId = DescriptorSetLayoutKey::StorageBufferId(descriptorSetLayoutKey.storageBufferDatum.size());
             if(buffer.name.find("counter.var.") != std::string::npos) continue;
-            descriptor_set_layout_key.storage_buffer_datum.emplace_back(DescriptorSetLayoutKey::StorageBufferData());
-            auto &buffer_data = descriptor_set_layout_key.storage_buffer_datum.back();
-            buffer_data.shader_binding_index = shader_binding_index;
-            buffer_data.stage_flags = stage_flags;
-            buffer_data.name = buffer.name;
-            assert(buffer_type.array.size() == 1 || buffer_type.array.size() == 0);
-            buffer_data.count = buffer_type.array.size() == 1 ? buffer_type.array[0] : 1u;
-            buffer_data.pod_part_size = 0;
-            buffer_data.array_member_size = 0;
-            buffer_data.offset_in_set = 0; //should not be used
-            size_t declared_size = compiler.get_declared_struct_size(buffer_type);
+            descriptorSetLayoutKey.storageBufferDatum.emplace_back(DescriptorSetLayoutKey::StorageBufferData());
+            auto &bufferData = descriptorSetLayoutKey.storageBufferDatum.back();
+            bufferData.shaderBindingIndex = shaderBindingIndex;
+            bufferData.stageFlags = stageFlags;
+            bufferData.name = buffer.name;
+            assert(bufferType.array.size() == 1 || bufferType.array.size() == 0);
+            bufferData.count = bufferType.array.size() == 1 ? bufferType.array[0] : 1u;
+            bufferData.podPartSize = 0;
+            bufferData.arrayMemberSize = 0;
+            bufferData.offsetInSet = 0; //should not be used
+            size_t declaredSize = compiler.get_declared_struct_size(bufferType);
 
-            uint32_t curr_offset = 0;
-            buffer_data.pod_part_size = uint32_t(compiler.get_declared_struct_size(buffer_type));
+            uint32_t currOffset = 0;
+            bufferData.podPartSize = uint32_t(compiler.get_declared_struct_size(bufferType));
 
             //taken from get_declared_struct_size_runtime_array implementation
-            auto& last_type = compiler.get_type(buffer_type.member_types.back());
-            if (!last_type.array.empty() && last_type.array_size_literal[0] && last_type.array[0] == 0) // Runtime array
-              buffer_data.array_member_size = compiler.type_struct_member_array_stride(buffer_type, uint32_t(buffer_type.member_types.size() - 1));
+            auto& lastType = compiler.get_type(bufferType.member_types.back());
+            if (!lastType.array.empty() && lastType.array_size_literal[0] && lastType.array[0] == 0) // Runtime array
+              bufferData.arrayMemberSize = compiler.type_struct_member_array_stride(bufferType, uint32_t(bufferType.member_types.size() - 1));
             else
-              buffer_data.array_member_size = 0;
+              bufferData.arrayMemberSize = 0;
           }
         }
 
-        for (auto image : set_resources[set_index].storage_images)
+        for (auto image : setResources[setIndex].storageImages)
         {
-          auto image_type = compiler.get_type(image.type_id);
-          auto image_sampler_id = DescriptorSetLayoutKey::ImageSamplerId(descriptor_set_layout_key.image_sampler_datum.size());
+          auto imageType = compiler.get_type(image.type_id);
+          auto imageSamplerId = DescriptorSetLayoutKey::ImageSamplerId(descriptorSetLayoutKey.imageSamplerDatum.size());
 
-          uint32_t shader_binding_index = compiler.get_decoration(image.id, spv::DecorationBinding);
-          descriptor_set_layout_key.storage_image_datum.push_back(DescriptorSetLayoutKey::StorageImageData());
-          auto &storage_image_data = descriptor_set_layout_key.storage_image_datum.back();
-          storage_image_data.shader_binding_index = shader_binding_index;
-          storage_image_data.stage_flags = stage_flags;
-          storage_image_data.name = image.name;
-          storage_image_data.count = image_type.array.size() == 1 ? image_type.array[0] : 1u;
+          uint32_t shaderBindingIndex = compiler.get_decoration(image.id, spv::DecorationBinding);
+          descriptorSetLayoutKey.storageImageDatum.push_back(DescriptorSetLayoutKey::StorageImageData());
+          auto &storageImageData = descriptorSetLayoutKey.storageImageDatum.back();
+          storageImageData.shaderBindingIndex = shaderBindingIndex;
+          storageImageData.stageFlags = stageFlags;
+          storageImageData.name = image.name;
+          storageImageData.count = imageType.array.size() == 1 ? imageType.array[0] : 1u;
           //type?
         }
         
-        for (auto acceleration_structure : set_resources[set_index].acceleration_structures)
+        for (auto accelerationStructure : setResources[setIndex].accelerationStructures)
         {
-          auto acceleration_structure_id = DescriptorSetLayoutKey::AccelerationStructureId(descriptor_set_layout_key.acceleration_structure_datum.size());
+          auto accelerationStructureId = DescriptorSetLayoutKey::AccelerationStructureId(descriptorSetLayoutKey.accelerationStructureDatum.size());
 
-          uint32_t shader_binding_index = compiler.get_decoration(acceleration_structure.id, spv::DecorationBinding);
-          descriptor_set_layout_key.acceleration_structure_datum.push_back(DescriptorSetLayoutKey::AccelerationStructureData());
-          auto &acceleration_structure_data = descriptor_set_layout_key.acceleration_structure_datum.back();
-          acceleration_structure_data.shader_binding_index = shader_binding_index;
-          acceleration_structure_data.stage_flags = stage_flags;
-          acceleration_structure_data.name = acceleration_structure.name;
+          uint32_t shaderBindingIndex = compiler.get_decoration(accelerationStructure.id, spv::DecorationBinding);
+          descriptorSetLayoutKey.accelerationStructureDatum.push_back(DescriptorSetLayoutKey::AccelerationStructureData());
+          auto &accelerationStructureData = descriptorSetLayoutKey.accelerationStructureDatum.back();
+          accelerationStructureData.shaderBindingIndex = shaderBindingIndex;
+          accelerationStructureData.stageFlags = stageFlags;
+          accelerationStructureData.name = accelerationStructure.name;
         }
         
-        descriptor_set_layout_key.RebuildIndex();
+        descriptorSetLayoutKey.RebuildIndex();
       }
     }
 
 
-    std::vector<DescriptorSetLayoutKey> descriptor_set_layout_keys;
+    std::vector<DescriptorSetLayoutKey> descriptorSetLayoutKeys;
 
-    std::unique_ptr<legit::ShaderModule> shader_module;
-    glm::uvec3 local_size;
+    std::unique_ptr<legit::ShaderModule> shaderModule;
+    glm::uvec3 localSize;
   };
 
   class ShaderProgram
   {
   public:
     ShaderProgram(Shader *_vertexShader, Shader *_fragmentShader)
-      : vertex_shader(_vertexShader), fragment_shader(_fragmentShader)
+      : vertexShader(_vertexShader), fragmentShader(_fragmentShader)
     {
-      combined_descriptor_set_layout_keys.resize(std::max(vertex_shader->GetSetsCount(), fragment_shader->GetSetsCount()));
-      for (size_t set_index = 0; set_index < combined_descriptor_set_layout_keys.size(); set_index++)
+      combinedDescriptorSetLayoutKeys.resize(std::max(vertexShader->GetSetsCount(), fragmentShader->GetSetsCount()));
+      for (size_t setIndex = 0; setIndex < combinedDescriptorSetLayoutKeys.size(); setIndex++)
       {
 
-        vk::DescriptorSetLayout set_layout_handle = nullptr;
-        std::vector<legit::DescriptorSetLayoutKey> set_layout_stage_keys;
+        vk::DescriptorSetLayout setLayoutHandle = nullptr;
+        std::vector<legit::DescriptorSetLayoutKey> setLayoutStageKeys;
 
-        if (set_index < vertex_shader->GetSetsCount())
+        if (setIndex < vertexShader->GetSetsCount())
         {
-          auto vertex_set_info = vertex_shader->GetSetInfo(set_index);
-          if (!vertex_set_info->IsEmpty())
+          auto vertexSetInfo = vertexShader->GetSetInfo(setIndex);
+          if (!vertexSetInfo->IsEmpty())
           {
-            set_layout_stage_keys.push_back(*vertex_set_info);
+            setLayoutStageKeys.push_back(*vertexSetInfo);
           }
         }
-        if (set_index < fragment_shader->GetSetsCount())
+        if (setIndex < fragmentShader->GetSetsCount())
         {
-          auto fragment_set_info = fragment_shader->GetSetInfo(set_index);
-          if (!fragment_set_info->IsEmpty())
+          auto fragmentSetInfo = fragmentShader->GetSetInfo(setIndex);
+          if (!fragmentSetInfo->IsEmpty())
           {
-            set_layout_stage_keys.push_back(*fragment_set_info);
+            setLayoutStageKeys.push_back(*fragmentSetInfo);
           }
         }
-        this->combined_descriptor_set_layout_keys[set_index] = DescriptorSetLayoutKey::Merge(set_layout_stage_keys.data(), set_layout_stage_keys.size());
+        this->combinedDescriptorSetLayoutKeys[setIndex] = DescriptorSetLayoutKey::Merge(setLayoutStageKeys.data(), setLayoutStageKeys.size());
       }
     }
 
     size_t GetSetsCount()
     {
-      return combined_descriptor_set_layout_keys.size();
+      return combinedDescriptorSetLayoutKeys.size();
     }
-    const DescriptorSetLayoutKey *GetSetInfo(size_t set_index) const
+    const DescriptorSetLayoutKey *GetSetInfo(size_t setIndex) const
     {
-      return &combined_descriptor_set_layout_keys[set_index];
+      return &combinedDescriptorSetLayoutKeys[setIndex];
     }
 
-    std::vector<DescriptorSetLayoutKey> combined_descriptor_set_layout_keys;
-    Shader *vertex_shader;
-    Shader *fragment_shader;
+    std::vector<DescriptorSetLayoutKey> combinedDescriptorSetLayoutKeys;
+    Shader *vertexShader;
+    Shader *fragmentShader;
   };
 }

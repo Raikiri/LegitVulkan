@@ -5,100 +5,100 @@ namespace legit
   //submitToPresentSemaphore == submit_semaphore
   struct PresentQueue
   {
-    PresentQueue(legit::Core *core, legit::WindowDesc window_desc, glm::uvec2 default_size, uint32_t desired_images_count, vk::PresentModeKHR preferred_mode)
+    PresentQueue(legit::Core *core, legit::WindowDesc windowDesc, glm::uvec2 defaultSize, uint32_t desiredImagesCount, vk::PresentModeKHR preferredMode)
     {
       this->core = core;
-      this->swapchain = core->CreateSwapchain(window_desc, default_size, desired_images_count, preferred_mode);
+      this->swapchain = core->CreateSwapchain(windowDesc, defaultSize, desiredImagesCount, preferredMode);
 
-      for (size_t image_index = 0; image_index < swapchain->GetImagesCount(); image_index++)
+      for (size_t imageIndex = 0; imageIndex < swapchain->GetImagesCount(); imageIndex++)
       {
-        auto swapchain_image_view = swapchain->GetImageView(image_index);
+        auto swapchainImageView = swapchain->GetImageView(imageIndex);
         SwapchainImageResources res;
-        res.submit_to_present_semaphore = core->CreateVulkanSemaphore();
-        res.image_view_proxy = core->GetRenderGraph()->AddExternalImageView(swapchain_image_view);
-        swapchain_image_resources.emplace_back(std::move(res));
+        res.submitToPresentSemaphore = core->CreateVulkanSemaphore();
+        res.imageViewProxy = core->GetRenderGraph()->AddExternalImageView(swapchainImageView);
+        swapchainImageResources.emplace_back(std::move(res));
       }
-      this->swapchain_rect = vk::Rect2D(vk::Offset2D(), swapchain->GetSize());
+      this->swapchainRect = vk::Rect2D(vk::Offset2D(), swapchain->GetSize());
     }
     struct AcquiredSwapchainImage
     {
-      legit::RenderGraph::ImageViewProxyId image_view_proxy_id;
-      legit::ImageView *image_view;
-      vk::Semaphore submit_to_present_semaphore;
+      legit::RenderGraph::ImageViewProxyId imageViewProxyId;
+      legit::ImageView *imageView;
+      vk::Semaphore submitToPresentSemaphore;
     };
-    AcquiredSwapchainImage AcquireImage(vk::Semaphore acquire_to_submit_sempahores)
+    AcquiredSwapchainImage AcquireImage(vk::Semaphore acquireToSubmitSempahores)
     {
-      assert(acquired_image_index == uint32_t(-1));
-      this->acquired_image_index = swapchain->AcquireNextImage(acquire_to_submit_sempahores).value;
-      AcquiredSwapchainImage acquired_image;
-      acquired_image.image_view_proxy_id = swapchain_image_resources[acquired_image_index].image_view_proxy->Id();
-      acquired_image.image_view = swapchain->GetImageView(acquired_image_index);
-      acquired_image.submit_to_present_semaphore = swapchain_image_resources[acquired_image_index].submit_to_present_semaphore.get();
-      return acquired_image;
+      assert(acquiredImageIndex == uint32_t(-1));
+      this->acquiredImageIndex = swapchain->AcquireNextImage(acquireToSubmitSempahores).value;
+      AcquiredSwapchainImage acquiredImage;
+      acquiredImage.imageViewProxyId = swapchainImageResources[acquiredImageIndex].imageViewProxy->Id();
+      acquiredImage.imageView = swapchain->GetImageView(acquiredImageIndex);
+      acquiredImage.submitToPresentSemaphore = swapchainImageResources[acquiredImageIndex].submitToPresentSemaphore.get();
+      return acquiredImage;
     }
     void PresentAcquiredImage()
     {
-      assert(acquired_image_index != uint32_t(-1));
+      assert(acquiredImageIndex != uint32_t(-1));
       vk::SwapchainKHR swapchains[] = { swapchain->GetHandle() };
-      vk::Semaphore wait_semaphores[] = { swapchain_image_resources[acquired_image_index].submit_to_present_semaphore.get() };
-      auto present_info = vk::PresentInfoKHR()
+      vk::Semaphore waitSemaphores[] = { swapchainImageResources[acquiredImageIndex].submitToPresentSemaphore.get() };
+      auto presentInfo = vk::PresentInfoKHR()
         .setSwapchainCount(1)
         .setPSwapchains(swapchains)
-        .setPImageIndices(&acquired_image_index)
+        .setPImageIndices(&acquiredImageIndex)
         .setPResults(nullptr)
         .setWaitSemaphoreCount(1)
-        .setPWaitSemaphores(wait_semaphores);
-      auto res = core->GetPresentQueue().presentKHR(present_info);
-      acquired_image_index = uint32_t(-1);
+        .setPWaitSemaphores(waitSemaphores);
+      auto res = core->GetPresentQueue().presentKHR(presentInfo);
+      acquiredImageIndex = uint32_t(-1);
     }
     vk::Extent2D GetImageSize()
     {
       return swapchain->GetSize();
     }
   private:
-    uint32_t acquired_image_index = uint32_t (-1);
+    uint32_t acquiredImageIndex = uint32_t (-1);
     legit::Core *core;
-    vk::Rect2D swapchain_rect;
+    vk::Rect2D swapchainRect;
     
     std::unique_ptr<legit::Swapchain> swapchain;
 
     struct SwapchainImageResources
     {
-      vk::UniqueSemaphore submit_to_present_semaphore;
-      RenderGraph::ImageViewProxyUnique image_view_proxy;
+      vk::UniqueSemaphore submitToPresentSemaphore;
+      RenderGraph::ImageViewProxyUnique imageViewProxy;
     };
-    std::vector<SwapchainImageResources> swapchain_image_resources;
+    std::vector<SwapchainImageResources> swapchainImageResources;
   };
   
   struct InFlightQueue
   {
-    InFlightQueue(legit::Core *core, legit::WindowDesc window_desc, glm::uvec2 default_size, uint32_t in_flight_count, uint32_t desired_swapchain_image_count, vk::PresentModeKHR preferred_mode, bool wait_for_previous_frame = false)
+    InFlightQueue(legit::Core *core, legit::WindowDesc windowDesc, glm::uvec2 defaultSize, uint32_t inFlightCount, uint32_t desiredSwapchainImageCount, vk::PresentModeKHR preferredMode, bool waitForPreviousFrame = false)
     {
       this->core = core;
-      this->memory_pool = std::make_unique<legit::ShaderMemoryPool>(core->GetDynamicMemoryAlignment());
-      this->wait_for_previous_frame = wait_for_previous_frame;
-      present_queue.reset(new PresentQueue(core, window_desc, default_size, desired_swapchain_image_count, preferred_mode));
+      this->memoryPool = std::make_unique<legit::ShaderMemoryPool>(core->GetDynamicMemoryAlignment());
+      this->waitForPreviousFrame = waitForPreviousFrame;
+      presentQueue.reset(new PresentQueue(core, windowDesc, defaultSize, desiredSwapchainImageCount, preferredMode));
 
-      for (size_t frame_index = 0; frame_index < in_flight_count; frame_index++)
+      for (size_t frameIndex = 0; frameIndex < inFlightCount; frameIndex++)
       {
         FrameResources frame;
-        frame.submit_to_record_fence = core->CreateFence(true);
-        frame.acquire_to_submit_semaphore = core->CreateVulkanSemaphore();
-        if(wait_for_previous_frame)
-          frame.this_to_next_frame_semaphore = core->CreateVulkanSemaphore();
+        frame.submitToRecordFence = core->CreateFence(true);
+        frame.acquireToSubmitSemaphore = core->CreateVulkanSemaphore();
+        if(waitForPreviousFrame)
+          frame.thisToNextFrameSemaphore = core->CreateVulkanSemaphore();
 
-        frame.command_buffer = std::move(core->AllocateCommandBuffers(1)[0]);
-        core->SetObjectDebugName(frame.command_buffer.get(), std::string("Frame") + std::to_string(frame_index) + " command buffer");
-        frame.shader_memory_buffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(core->GetPhysicalDevice(), core->GetLogicalDevice(), 100000000, vk::BufferUsageFlagBits::eUniformBuffer, vk::MemoryPropertyFlagBits::eHostCoherent));
-        frame.gpu_profiler = std::unique_ptr<legit::GpuProfiler>(new legit::GpuProfiler(core->GetPhysicalDevice(), core->GetLogicalDevice(), 4096));
+        frame.commandBuffer = std::move(core->AllocateCommandBuffers(1)[0]);
+        core->SetObjectDebugName(frame.commandBuffer.get(), std::string("Frame") + std::to_string(frameIndex) + " command buffer");
+        frame.shaderMemoryBuffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(core->GetPhysicalDevice(), core->GetLogicalDevice(), 100000000, vk::BufferUsageFlagBits::eUniformBuffer, vk::MemoryPropertyFlagBits::eHostCoherent));
+        frame.gpuProfiler = std::unique_ptr<legit::GpuProfiler>(new legit::GpuProfiler(core->GetPhysicalDevice(), core->GetLogicalDevice(), 4096));
         frames.push_back(std::move(frame));
       }
 
-      frame_index = 0;
+      frameIndex = 0;
     }
     vk::Extent2D GetImageSize()
     {
-      return present_queue->GetImageSize();
+      return presentQueue->GetImageSize();
     }
     size_t GetInFlightFramesCount()
     {
@@ -106,145 +106,145 @@ namespace legit
     }
     struct FrameInfo
     {
-      legit::ShaderMemoryPool *memory_pool;
-      size_t frame_index;
-      legit::RenderGraph::ImageViewProxyId swapchain_image_view_proxy_id;
-      legit::ImageView *swapchain_image_view;
+      legit::ShaderMemoryPool *memoryPool;
+      size_t frameIndex;
+      legit::RenderGraph::ImageViewProxyId swapchainImageViewProxyId;
+      legit::ImageView *swapchainImageView;
     };
 
     FrameInfo BeginFrame()
     {
-      this->profiler_frame_id = cpu_profiler.StartFrame();
+      this->profilerFrameId = cpuProfiler.StartFrame();
 
-      auto &curr_frame = frames[frame_index];
+      auto &currFrame = frames[frameIndex];
       {
-        auto fence_task = cpu_profiler.StartScopedTask("WaitForFence", legit::Colors::pomegranate);
-        core->WaitForFence(curr_frame.submit_to_record_fence.get());
-        core->ResetFence(curr_frame.submit_to_record_fence.get());
+        auto fenceTask = cpuProfiler.StartScopedTask("WaitForFence", legit::Colors::pomegranate);
+        core->WaitForFence(currFrame.submitToRecordFence.get());
+        core->ResetFence(currFrame.submitToRecordFence.get());
       }
 
       {
-        auto image_acquire_task = cpu_profiler.StartScopedTask("ImageAcquire", legit::Colors::emerald);
-        this->acquired_swapchain_image = present_queue->AcquireImage(curr_frame.acquire_to_submit_semaphore.get());
+        auto imageAcquireTask = cpuProfiler.StartScopedTask("ImageAcquire", legit::Colors::emerald);
+        this->acquiredSwapchainImage = presentQueue->AcquireImage(currFrame.acquireToSubmitSemaphore.get());
       }
 
       {
-        auto gpu_gathering_task = cpu_profiler.StartScopedTask("GpuPrfGathering", legit::Colors::amethyst);
-        curr_frame.gpu_profiler->GatherTimestamps();
+        auto gpuGatheringTask = cpuProfiler.StartScopedTask("GpuPrfGathering", legit::Colors::amethyst);
+        currFrame.gpuProfiler->GatherTimestamps();
       }
 
-      curr_frame.transient_command_pool.reset();
-      auto command_pool_info = vk::CommandPoolCreateInfo()
+      currFrame.transientCommandPool.reset();
+      auto commandPoolInfo = vk::CommandPoolCreateInfo()
         .setFlags(vk::CommandPoolCreateFlagBits::eResetCommandBuffer | vk::CommandPoolCreateFlagBits::eTransient)
-        .setQueueFamilyIndex(core->GetQueueFamilyIndices().graphics_family_index);
-      curr_frame.transient_command_pool = core->GetLogicalDevice().createCommandPoolUnique(command_pool_info);
+        .setQueueFamilyIndex(core->GetQueueFamilyIndices().graphicsFamilyIndex);
+      currFrame.transientCommandPool = core->GetLogicalDevice().createCommandPoolUnique(commandPoolInfo);
       
       core->GetRenderGraph()->AddPass(legit::RenderGraph::FrameSyncBeginPassDesc());
 
-      memory_pool->MapBuffer(curr_frame.shader_memory_buffer.get());
+      memoryPool->MapBuffer(currFrame.shaderMemoryBuffer.get());
 
-      FrameInfo frame_info;
-      frame_info.memory_pool = memory_pool.get();
-      frame_info.frame_index = frame_index;
-      frame_info.swapchain_image_view_proxy_id = acquired_swapchain_image.image_view_proxy_id;
-      frame_info.swapchain_image_view = acquired_swapchain_image.image_view;
+      FrameInfo frameInfo;
+      frameInfo.memoryPool = memoryPool.get();
+      frameInfo.frameIndex = frameIndex;
+      frameInfo.swapchainImageViewProxyId = acquiredSwapchainImage.imageViewProxyId;
+      frameInfo.swapchainImageView = acquiredSwapchainImage.imageView;
 
-      return frame_info;
+      return frameInfo;
     }
     void EndFrame()
     {
-      const auto &curr_frame = frames[frame_index];
+      const auto &currFrame = frames[frameIndex];
 
-      core->GetRenderGraph()->AddImagePresent(acquired_swapchain_image.image_view_proxy_id);
+      core->GetRenderGraph()->AddImagePresent(acquiredSwapchainImage.imageViewProxyId);
       core->GetRenderGraph()->AddPass(legit::RenderGraph::FrameSyncEndPassDesc());
 
-      auto buffer_begin_info = vk::CommandBufferBeginInfo()
+      auto bufferBeginInfo = vk::CommandBufferBeginInfo()
         .setFlags(vk::CommandBufferUsageFlagBits::eSimultaneousUse);
-      curr_frame.command_buffer->begin(buffer_begin_info);
+      currFrame.commandBuffer->begin(bufferBeginInfo);
       {
-        auto gpu_frame = curr_frame.gpu_profiler->StartScopedFrame(curr_frame.command_buffer.get());
-        core->GetRenderGraph()->Execute(core->GetLogicalDevice(), curr_frame.transient_command_pool.get(), core->GetDescriptorSetCache(), memory_pool.get(), curr_frame.command_buffer.get(), &cpu_profiler, curr_frame.gpu_profiler.get());
+        auto gpuFrame = currFrame.gpuProfiler->StartScopedFrame(currFrame.commandBuffer.get());
+        core->GetRenderGraph()->Execute(core->GetLogicalDevice(), currFrame.transientCommandPool.get(), core->GetDescriptorSetCache(), memoryPool.get(), currFrame.commandBuffer.get(), &cpuProfiler, currFrame.gpuProfiler.get());
       }
-      curr_frame.command_buffer->end();
+      currFrame.commandBuffer->end();
 
-      memory_pool->UnmapBuffer();
+      memoryPool->UnmapBuffer();
 
       {
-        auto present_task = cpu_profiler.StartScopedTask("Submit", legit::Colors::amethyst);
-        std::vector<vk::Semaphore> wait_semaphores = { curr_frame.acquire_to_submit_semaphore.get() };
-        std::vector<vk::PipelineStageFlags> wait_stages = { vk::PipelineStageFlagBits::eColorAttachmentOutput };
-        std::vector<vk::Semaphore> signal_semaphores = { acquired_swapchain_image.submit_to_present_semaphore };
+        auto presentTask = cpuProfiler.StartScopedTask("Submit", legit::Colors::amethyst);
+        std::vector<vk::Semaphore> waitSemaphores = { currFrame.acquireToSubmitSemaphore.get() };
+        std::vector<vk::PipelineStageFlags> waitStages = { vk::PipelineStageFlagBits::eColorAttachmentOutput };
+        std::vector<vk::Semaphore> signalSemaphores = { acquiredSwapchainImage.submitToPresentSemaphore };
 
-        if (this->wait_for_previous_frame)
+        if (this->waitForPreviousFrame)
         {
-          if (previous_frame_index != size_t(-1))
+          if (previousFrameIndex != size_t(-1))
           {
-            const auto& prev_frame = frames[previous_frame_index];
-            wait_semaphores.push_back(prev_frame.this_to_next_frame_semaphore.get());
-            wait_stages.push_back(vk::PipelineStageFlagBits::eAllCommands);
+            const auto& prevFrame = frames[previousFrameIndex];
+            waitSemaphores.push_back(prevFrame.thisToNextFrameSemaphore.get());
+            waitStages.push_back(vk::PipelineStageFlagBits::eAllCommands);
           }
-          signal_semaphores.push_back(curr_frame.this_to_next_frame_semaphore.get());
+          signalSemaphores.push_back(currFrame.thisToNextFrameSemaphore.get());
         }
 
 
-        auto submit_info = vk::SubmitInfo()
-          .setWaitSemaphores(wait_semaphores)
-          .setWaitDstStageMask(wait_stages)
-          .setCommandBuffers({ curr_frame.command_buffer.get() })
-          .setSignalSemaphores(signal_semaphores);
+        auto submitInfo = vk::SubmitInfo()
+          .setWaitSemaphores(waitSemaphores)
+          .setWaitDstStageMask(waitStages)
+          .setCommandBuffers({ currFrame.commandBuffer.get() })
+          .setSignalSemaphores(signalSemaphores);
 
-        core->GetGraphicsQueue().submit({ submit_info }, curr_frame.submit_to_record_fence.get());
+        core->GetGraphicsQueue().submit({ submitInfo }, currFrame.submitToRecordFence.get());
       }
 
       {
-        auto present_task = cpu_profiler.StartScopedTask("Present", legit::Colors::alizarin);
-        present_queue->PresentAcquiredImage();
+        auto presentTask = cpuProfiler.StartScopedTask("Present", legit::Colors::alizarin);
+        presentQueue->PresentAcquiredImage();
       }
-      previous_frame_index = frame_index;
-      frame_index = (frame_index + 1) % frames.size();
+      previousFrameIndex = frameIndex;
+      frameIndex = (frameIndex + 1) % frames.size();
 
-      cpu_profiler.EndFrame(profiler_frame_id);
-      last_frame_cpu_profiler_tasks = cpu_profiler.GetProfilerTasks();
+      cpuProfiler.EndFrame(profilerFrameId);
+      lastFrameCpuProfilerTasks = cpuProfiler.GetProfilerTasks();
     }
     const std::vector<legit::ProfilerTask> &GetLastFrameCpuProfilerData()
     {
-      return last_frame_cpu_profiler_tasks;
+      return lastFrameCpuProfilerTasks;
     }
     const std::vector<legit::ProfilerTask> &GetLastFrameGpuProfilerData()
     {
-      return frames[frame_index].gpu_profiler->GetProfilerTasks();
+      return frames[frameIndex].gpuProfiler->GetProfilerTasks();
     }
     CpuProfiler &GetCpuProfiler()
     {
-      return cpu_profiler;
+      return cpuProfiler;
     }
   private:
-    std::unique_ptr<legit::ShaderMemoryPool> memory_pool;
-    std::unique_ptr<PresentQueue> present_queue;
-    bool wait_for_previous_frame = false;
+    std::unique_ptr<legit::ShaderMemoryPool> memoryPool;
+    std::unique_ptr<PresentQueue> presentQueue;
+    bool waitForPreviousFrame = false;
 
-    std::map<legit::ImageView *, legit::RenderGraph::ImageViewProxyUnique> swapchain_image_view_proxies;
+    std::map<legit::ImageView *, legit::RenderGraph::ImageViewProxyUnique> swapchainImageViewProxies;
 
     struct FrameResources
     {
-      vk::UniqueSemaphore this_to_next_frame_semaphore;
-      vk::UniqueSemaphore acquire_to_submit_semaphore;
-      vk::UniqueFence submit_to_record_fence;
+      vk::UniqueSemaphore thisToNextFrameSemaphore;
+      vk::UniqueSemaphore acquireToSubmitSemaphore;
+      vk::UniqueFence submitToRecordFence;
 
-      vk::UniqueCommandBuffer command_buffer;
-      vk::UniqueCommandPool transient_command_pool;
-      std::unique_ptr<legit::Buffer> shader_memory_buffer;
-      std::unique_ptr<legit::GpuProfiler> gpu_profiler;
+      vk::UniqueCommandBuffer commandBuffer;
+      vk::UniqueCommandPool transientCommandPool;
+      std::unique_ptr<legit::Buffer> shaderMemoryBuffer;
+      std::unique_ptr<legit::GpuProfiler> gpuProfiler;
     };
     std::vector<FrameResources> frames;
-    size_t frame_index = 0;
-    size_t previous_frame_index = size_t(-1);
+    size_t frameIndex = 0;
+    size_t previousFrameIndex = size_t(-1);
 
     legit::Core *core;
-    PresentQueue::AcquiredSwapchainImage acquired_swapchain_image;
-    legit::CpuProfiler cpu_profiler;
-    std::vector<legit::ProfilerTask> last_frame_cpu_profiler_tasks;
+    PresentQueue::AcquiredSwapchainImage acquiredSwapchainImage;
+    legit::CpuProfiler cpuProfiler;
+    std::vector<legit::ProfilerTask> lastFrameCpuProfilerTasks;
 
-    size_t profiler_frame_id;
+    size_t profilerFrameId;
   };
 }

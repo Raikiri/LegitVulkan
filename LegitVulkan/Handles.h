@@ -10,35 +10,35 @@ namespace legit
   {
     UniqueHandle()
     {
-      is_attached = false;
+      isAttached = false;
     }
     UniqueHandle<HandleInfo, Factory> &operator = (UniqueHandle<HandleInfo, Factory> &other) = delete;
     UniqueHandle<HandleInfo, Factory> &operator = (const UniqueHandle<HandleInfo, Factory> &other) = delete;
     UniqueHandle<HandleInfo, Factory> &operator = (UniqueHandle<HandleInfo, Factory> &&other)
     {
-      if (is_attached)
+      if (isAttached)
       {
         this->info.Reset();
       }
-      this->is_attached = other.is_attached;
-      other.is_attached = false;
+      this->isAttached = other.isAttached;
+      other.isAttached = false;
       this->info = other.info;
       return *this;
     }
     UniqueHandle(UniqueHandle<HandleInfo, Factory> &&other)
     {
-      is_attached = other.is_attached;
-      other.is_attached = false;
+      isAttached = other.isAttached;
+      other.isAttached = false;
       this->info = other.info;
     }
     ~UniqueHandle()
     {
-      if (is_attached)
+      if (isAttached)
         info.Reset();
     }
     void Detach()
     {
-      is_attached = false;
+      isAttached = false;
     }
     void Reset()
     {
@@ -47,7 +47,7 @@ namespace legit
     }
     bool IsAttached()
     {
-      return is_attached;
+      return isAttached;
     }
     const HandleInfo &Get() const
     {
@@ -58,13 +58,13 @@ namespace legit
       return &info;
     }
   private:
-    UniqueHandle(const HandleInfo &info, bool is_attached = true):
+    UniqueHandle(const HandleInfo &info, bool isAttached = true):
       info(info),
-      is_attached(is_attached)
+      isAttached(isAttached)
     {
     }
     friend Factory;
-    bool is_attached;
+    bool isAttached;
     HandleInfo info;
   };
 }

@@ -11,45 +11,45 @@ namespace legit
   public:
     CpuProfiler()
     {
-      frame_index = 0;
+      frameIndex = 0;
     }
-    size_t StartTask(std::string task_name, uint32_t task_color)
+    size_t StartTask(std::string taskName, uint32_t taskColor)
     {
       legit::ProfilerTask task;
-      task.color = task_color;
-      task.name = task_name;
-      task.start_time = GetCurrFrameTimeSeconds();
-      task.end_time = -1.0;
-      size_t task_id = profiler_tasks.size();
-      profiler_tasks.push_back(task);
-      return task_id;
+      task.color = taskColor;
+      task.name = taskName;
+      task.startTime = GetCurrFrameTimeSeconds();
+      task.endTime = -1.0;
+      size_t taskId = profilerTasks.size();
+      profilerTasks.push_back(task);
+      return taskId;
     }
-    ProfilerTask EndTask(size_t task_id)
+    ProfilerTask EndTask(size_t taskId)
     {
-      assert(profiler_tasks.size() == task_id + 1 && profiler_tasks.back().end_time < 0.0);
-      profiler_tasks.back().end_time = GetCurrFrameTimeSeconds();
-      return profiler_tasks.back();
+      assert(profilerTasks.size() == taskId + 1 && profilerTasks.back().endTime < 0.0);
+      profilerTasks.back().endTime = GetCurrFrameTimeSeconds();
+      return profilerTasks.back();
     }
 
     size_t StartFrame()
     {
-      profiler_tasks.clear();
-      frame_start_time = hrc::now();
-      return frame_index;
+      profilerTasks.clear();
+      frameStartTime = hrc::now();
+      return frameIndex;
     }
-    void EndFrame(size_t frame_id)
+    void EndFrame(size_t frameId)
     {
-      assert(frame_id == frame_index);
-      frame_index++;
+      assert(frameId == frameIndex);
+      frameIndex++;
     }
     const std::vector<ProfilerTask> &GetProfilerTasks()
     {
-      return profiler_tasks;
+      return profilerTasks;
     }
   private:
     double GetCurrFrameTimeSeconds()
     {
-      return double(std::chrono::duration_cast<std::chrono::microseconds>(hrc::now() - frame_start_time).count()) / 1e6;
+      return double(std::chrono::duration_cast<std::chrono::microseconds>(hrc::now() - frameStartTime).count()) / 1e6;
     }
 
     struct TaskHandleInfo
@@ -57,34 +57,34 @@ namespace legit
       TaskHandleInfo(CpuProfiler *_profiler, size_t _taskId)
       {
         this->profiler = _profiler;
-        this->task_id = _taskId;
+        this->taskId = _taskId;
       }
       void Reset()
       {
-        profiler->EndTask(task_id);
+        profiler->EndTask(taskId);
       }
       CpuProfiler *profiler;
-      size_t task_id;
+      size_t taskId;
     };
     struct FrameHandleInfo
     {
       FrameHandleInfo(CpuProfiler *_profiler, size_t _frameId)
       {
         this->profiler = _profiler;
-        this->frame_id = _frameId;
+        this->frameId = _frameId;
       }
       void Reset()
       {
-        profiler->EndFrame(frame_id);
+        profiler->EndFrame(frameId);
       }
       CpuProfiler *profiler;
-      size_t frame_id;
+      size_t frameId;
     };
   public:
     using ScopedTask = UniqueHandle<TaskHandleInfo, CpuProfiler>;
-    ScopedTask StartScopedTask(std::string task_name, uint32_t task_color)
+    ScopedTask StartScopedTask(std::string taskName, uint32_t taskColor)
     {
-      return ScopedTask(TaskHandleInfo(this, StartTask(task_name, task_color)), true);
+      return ScopedTask(TaskHandleInfo(this, StartTask(taskName, taskColor)), true);
     }
     using ScopedFrame = UniqueHandle<FrameHandleInfo, CpuProfiler>;
     ScopedFrame StartScopedFrame()
@@ -93,9 +93,9 @@ namespace legit
     }
   private:
     using hrc = std::chrono::high_resolution_clock;
-    size_t frame_index;
-    std::vector<legit::ProfilerTask> profiler_tasks;
-    hrc::time_point frame_start_time;
+    size_t frameIndex;
+    std::vector<legit::ProfilerTask> profilerTasks;
+    hrc::time_point frameStartTime;
     friend struct UniqueHandle<TaskHandleInfo, CpuProfiler>;
   };
 }

@@ -7,21 +7,21 @@ namespace legit
     {
       return framebuffer.get();
     }
-    Framebuffer(vk::Device logical_device, const std::vector<const ImageView*> &image_views, vk::Extent2D size, vk::RenderPass render_pass)
+    Framebuffer(vk::Device logicalDevice, const std::vector<const ImageView*> &imageViews, vk::Extent2D size, vk::RenderPass renderPass)
     {
-      std::vector<vk::ImageView> image_view_handles;
-      for (auto image_view : image_views)
-        image_view_handles.push_back(image_view->GetHandle());
+      std::vector<vk::ImageView> imageViewHandles;
+      for (auto imageView : imageViews)
+        imageViewHandles.push_back(imageView->GetHandle());
 
-      auto framebuffer_info = vk::FramebufferCreateInfo()
-        .setAttachmentCount(uint32_t(image_view_handles.size()))
-        .setPAttachments(image_view_handles.data())
-        .setRenderPass(render_pass)
+      auto framebufferInfo = vk::FramebufferCreateInfo()
+        .setAttachmentCount(uint32_t(imageViewHandles.size()))
+        .setPAttachments(imageViewHandles.data())
+        .setRenderPass(renderPass)
         .setWidth(size.width)
         .setHeight(size.height)
         .setLayers(1);
 
-      this->framebuffer = logical_device.createFramebufferUnique(framebuffer_info);
+      this->framebuffer = logicalDevice.createFramebufferUnique(framebufferInfo);
     }
   private:
     vk::UniqueFramebuffer framebuffer;

@@ -13,11 +13,11 @@ namespace legit
     #else
       static vk::UniqueSurfaceKHR CreateSurface(vk::Instance instance, WindowDesc desc)
       {
-        auto surface_create_info = vk::WaylandSurfaceCreateInfoKHR()
+        auto surfaceCreateInfo = vk::WaylandSurfaceCreateInfoKHR()
           .setDisplay(desc.display)
           .setSurface(desc.surface);
 
-        return instance.createWaylandSurfaceKHRUnique(surface_create_info);
+        return instance.createWaylandSurfaceKHRUnique(surfaceCreateInfo);
 
       }
     #endif
