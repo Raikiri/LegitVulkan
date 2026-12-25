@@ -28,40 +28,40 @@ namespace legit
       i8vec4,
       color32
     };
-    void AddVertexInputBinding(uint32_t bufferBinding, uint32_t stride)
+    void AddVertexInputBinding(uint32_t buffer_binding, uint32_t stride)
     {
-      auto bindingDesc = vk::VertexInputBindingDescription()
-        .setBinding(bufferBinding)
+      auto binding_desc = vk::VertexInputBindingDescription()
+        .setBinding(buffer_binding)
         .setStride(stride)
         .setInputRate(vk::VertexInputRate::eVertex);
-      bindingDescriptors.push_back(bindingDesc);
+      binding_descriptors.push_back(binding_desc);
     }
-    void AddVertexAttribute(uint32_t bufferBinding, uint32_t offset, AttribTypes attribType, uint32_t shaderLocation)
+    void AddVertexAttribute(uint32_t buffer_binding, uint32_t offset, AttribTypes attrib_type, uint32_t shader_location)
     {
-      auto vertexAttribute = vk::VertexInputAttributeDescription()
-        .setBinding(bufferBinding)
-        .setFormat(ConvertAttribTypeToFormat(attribType))
-        .setLocation(shaderLocation)
+      auto vertex_attribute = vk::VertexInputAttributeDescription()
+        .setBinding(buffer_binding)
+        .setFormat(ConvertAttribTypeToFormat(attrib_type))
+        .setLocation(shader_location)
         .setOffset(offset);
-      vertexAttributes.push_back(vertexAttribute);
+      vertex_attributes.push_back(vertex_attribute);
     }
     const std::vector<vk::VertexInputBindingDescription> &GetBindingDescriptors() const
     {
-      return bindingDescriptors;
+      return binding_descriptors;
     }
     const std::vector<vk::VertexInputAttributeDescription> &GetVertexAttributes() const
     {
-      return vertexAttributes;
+      return vertex_attributes;
     }
 
     bool operator<(const VertexDeclaration &other) const
     {
-      return std::tie(bindingDescriptors, vertexAttributes) < std::tie(other.bindingDescriptors, other.vertexAttributes);
+      return std::tie(binding_descriptors, vertex_attributes) < std::tie(other.binding_descriptors, other.vertex_attributes);
     }
   private:
-    static vk::Format ConvertAttribTypeToFormat(AttribTypes attribType)
+    static vk::Format ConvertAttribTypeToFormat(AttribTypes attrib_type)
     {
-      switch (attribType)
+      switch (attrib_type)
       {
       case AttribTypes::floatType: return vk::Format::eR32Sfloat; break;
       case AttribTypes::vec2: return vk::Format::eR32G32Sfloat; break;
@@ -74,7 +74,7 @@ namespace legit
       }
       return vk::Format::eUndefined;
     }
-    std::vector<vk::VertexInputBindingDescription> bindingDescriptors;
-    std::vector<vk::VertexInputAttributeDescription> vertexAttributes;
+    std::vector<vk::VertexInputBindingDescription> binding_descriptors;
+    std::vector<vk::VertexInputAttributeDescription> vertex_attributes;
   };
 }

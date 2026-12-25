@@ -1,12 +1,12 @@
 namespace legit
 {
-  static uint32_t FindMemoryTypeIndex(vk::PhysicalDevice physicalDevice, uint32_t suitableIndices, vk::MemoryPropertyFlags memoryVisibility)
+  static uint32_t FindMemoryTypeIndex(vk::PhysicalDevice physical_device, uint32_t suitable_indices, vk::MemoryPropertyFlags memory_visibility)
   {
-    vk::PhysicalDeviceMemoryProperties availableMemProperties = physicalDevice.getMemoryProperties();
+    vk::PhysicalDeviceMemoryProperties available_mem_properties = physical_device.getMemoryProperties();
 
-    for (uint32_t i = 0; i < availableMemProperties.memoryTypeCount; i++)
+    for (uint32_t i = 0; i < available_mem_properties.memoryTypeCount; i++)
     {
-      if ((suitableIndices & (1 << i)) && (availableMemProperties.memoryTypes[i].propertyFlags & memoryVisibility) == memoryVisibility)
+      if ((suitable_indices & (1 << i)) && (available_mem_properties.memoryTypes[i].propertyFlags & memory_visibility) == memory_visibility)
       {
         return i;
       }
@@ -20,55 +20,55 @@ namespace legit
   public:
     vk::Buffer GetHandle() const
     {
-      return bufferHandle.get();
+      return buffer_handle.get();
     }
     vk::DeviceMemory GetMemory() const
     {
-      return bufferMemory.get();
+      return buffer_memory.get();
     }
     void *Map() const
     {
-      return logicalDevice.mapMemory(GetMemory(), 0, size);
+      return logical_device.mapMemory(GetMemory(), 0, size);
     }
     void Unmap() const
     {
-      logicalDevice.unmapMemory(GetMemory());
+      logical_device.unmapMemory(GetMemory());
     }
-    Buffer(vk::PhysicalDevice physicalDevice, vk::Device logicalDevice, vk::DeviceSize size, vk::BufferUsageFlags usageFlags, vk::MemoryPropertyFlags memoryVisibility)
+    Buffer(vk::PhysicalDevice physical_device, vk::Device logical_device, vk::DeviceSize size, vk::BufferUsageFlags usage_flags, vk::MemoryPropertyFlags memory_visibility)
     {
-      this->logicalDevice = logicalDevice;
+      this->logical_device = logical_device;
       this->size = size;
-      bool allowAllocateDeviceAddress = bool(usageFlags & vk::BufferUsageFlagBits::eShaderDeviceAddress);
-      auto bufferInfo = vk::BufferCreateInfo()
+      bool allow_allocate_device_address = bool(usage_flags & vk::BufferUsageFlagBits::eShaderDeviceAddress);
+      auto buffer_info = vk::BufferCreateInfo()
         .setSize(size)
-        .setUsage(usageFlags)
+        .setUsage(usage_flags)
         .setSharingMode(vk::SharingMode::eExclusive);
-      bufferHandle = logicalDevice.createBufferUnique(bufferInfo);
+      buffer_handle = logical_device.createBufferUnique(buffer_info);
 
-      vk::MemoryRequirements bufferMemRequirements = logicalDevice.getBufferMemoryRequirements(bufferHandle.get());
+      vk::MemoryRequirements buffer_mem_requirements = logical_device.getBufferMemoryRequirements(buffer_handle.get());
 
-      auto allocateFlagsInfo = vk::MemoryAllocateFlagsInfo()
+      auto allocate_flags_info = vk::MemoryAllocateFlagsInfo()
         .setFlags(vk::MemoryAllocateFlagBits::eDeviceAddress);
 
-      auto allocInfo = vk::MemoryAllocateInfo()
-        .setAllocationSize(bufferMemRequirements.size)
-        .setMemoryTypeIndex(FindMemoryTypeIndex(physicalDevice, bufferMemRequirements.memoryTypeBits, memoryVisibility))
-        .setPNext(allowAllocateDeviceAddress ? &allocateFlagsInfo : nullptr);
+      auto alloc_info = vk::MemoryAllocateInfo()
+        .setAllocationSize(buffer_mem_requirements.size)
+        .setMemoryTypeIndex(FindMemoryTypeIndex(physical_device, buffer_mem_requirements.memoryTypeBits, memory_visibility))
+        .setPNext(allow_allocate_device_address ? &allocate_flags_info : nullptr);
       
-      bufferMemory = logicalDevice.allocateMemoryUnique(allocInfo);
+      buffer_memory = logical_device.allocateMemoryUnique(alloc_info);
 
-      logicalDevice.bindBufferMemory(bufferHandle.get(), bufferMemory.get(), 0);
+      logical_device.bindBufferMemory(buffer_handle.get(), buffer_memory.get(), 0);
     }
     vk::DeviceAddress GetDeviceAddress() const
     {
-      auto deviceAddressInfo = vk::BufferDeviceAddressInfo()
-        .setBuffer(bufferHandle.get());
-      return logicalDevice.getBufferAddress(deviceAddressInfo);
+      auto device_address_info = vk::BufferDeviceAddressInfo()
+        .setBuffer(buffer_handle.get());
+      return logical_device.getBufferAddress(device_address_info);
     }
   private:
-    vk::UniqueBuffer bufferHandle;
-    vk::UniqueDeviceMemory bufferMemory;
-    vk::Device logicalDevice;
+    vk::UniqueBuffer buffer_handle;
+    vk::UniqueDeviceMemory buffer_memory;
+    vk::Device logical_device;
     vk::DeviceSize size;
     friend class Core;
   };

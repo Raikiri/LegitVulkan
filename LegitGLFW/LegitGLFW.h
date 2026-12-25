@@ -54,15 +54,15 @@ namespace legit
 
       legit::WindowDesc GetWindowDesc()
       {
-        legit::WindowDesc windowDesc = {};
+        legit::WindowDesc window_desc = {};
         #if defined(WIN32)
           windowDesc.hInstance = GetModuleHandle(NULL);
           windowDesc.hWnd = glfwGetWin32Window(glfw_window);
         #else
-          windowDesc.display = glfwGetWaylandDisplay();
-          windowDesc.surface = glfwGetWaylandWindow(glfw_window);
+          window_desc.display = glfwGetWaylandDisplay();
+          window_desc.surface = glfwGetWaylandWindow(glfw_window);
         #endif
-        return windowDesc;
+        return window_desc;
       }
 
       GLFWwindow* glfw_window;

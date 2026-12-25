@@ -6,7 +6,7 @@ namespace legit
   class RenderPassCache
   {
   public:
-    RenderPassCache(vk::Device _logicalDevice) : logicalDevice(_logicalDevice)
+    RenderPassCache(vk::Device _logicalDevice) : logical_device(_logicalDevice)
     {
     }
     struct RenderPassKey
@@ -14,27 +14,27 @@ namespace legit
       RenderPassKey()
       {
       }
-      std::vector<legit::RenderPass::AttachmentDesc> colorAttachmentDescs;
-      legit::RenderPass::AttachmentDesc depthAttachmentDesc;
+      std::vector<legit::RenderPass::AttachmentDesc> color_attachment_descs;
+      legit::RenderPass::AttachmentDesc depth_attachment_desc;
 
       bool operator < (const RenderPassKey &other) const
       {
-        return std::tie(colorAttachmentDescs, depthAttachmentDesc) < std::tie(other.colorAttachmentDescs, other.depthAttachmentDesc);
+        return std::tie(color_attachment_descs, depth_attachment_desc) < std::tie(other.color_attachment_descs, other.depth_attachment_desc);
       }
     };
 
     legit::RenderPass *GetRenderPass(const RenderPassKey &key)
     {
-      auto &renderPass = renderPassCache[key];
-      if (!renderPass)
+      auto &render_pass = render_pass_cache[key];
+      if (!render_pass)
       {
-        renderPass = std::unique_ptr<legit::RenderPass>(new legit::RenderPass(logicalDevice, key.colorAttachmentDescs, key.depthAttachmentDesc));
+        render_pass = std::unique_ptr<legit::RenderPass>(new legit::RenderPass(logical_device, key.color_attachment_descs, key.depth_attachment_desc));
       }
-      return renderPass.get();
+      return render_pass.get();
     }
   private:
-    std::map<RenderPassKey, std::unique_ptr<legit::RenderPass>> renderPassCache;
-    vk::Device logicalDevice;
+    std::map<RenderPassKey, std::unique_ptr<legit::RenderPass>> render_pass_cache;
+    vk::Device logical_device;
   };
 
   class FramebufferCache
@@ -43,96 +43,96 @@ namespace legit
     struct PassInfo
     {
       const legit::Framebuffer *framebuffer;
-      const legit::RenderPass *renderPass;
+      const legit::RenderPass *render_pass;
       
       vk::Viewport viewport;
-      vk::Rect2D scissorRect;
+      vk::Rect2D scissor_rect;
     };
 
     struct Attachment
     {
-      const legit::ImageView *imageView;
-      vk::ClearValue clearValue;
+      const legit::ImageView *image_view;
+      vk::ClearValue clear_value;
     };
 
-    PassInfo BeginPass(vk::CommandBuffer commandBuffer, const std::vector<Attachment> colorAttachments, Attachment *depthAttachment, legit::RenderPass *renderPass, vk::Extent2D renderAreaExtent, vk::SubpassContents contents = vk::SubpassContents::eInline)
+    PassInfo BeginPass(vk::CommandBuffer command_buffer, const std::vector<Attachment> color_attachments, Attachment *depth_attachment, legit::RenderPass *render_pass, vk::Extent2D render_area_extent, vk::SubpassContents contents = vk::SubpassContents::eInline)
     {
-      PassInfo passInfo = GetPassInfo(colorAttachments,  depthAttachment, renderPass, renderAreaExtent);
+      PassInfo pass_info = GetPassInfo(color_attachments,  depth_attachment, render_pass, render_area_extent);
 
 
-      FramebufferKey framebufferKey;
+      FramebufferKey framebuffer_key;
 
-      std::vector<vk::ClearValue> clearValues;
+      std::vector<vk::ClearValue> clear_values;
 
-      size_t attachmentsUsed = 0;
-      for (auto attachment : colorAttachments)
+      size_t attachments_used = 0;
+      for (auto attachment : color_attachments)
       {
-        clearValues.push_back(attachment.clearValue);
+        clear_values.push_back(attachment.clear_value);
       }
-      if (depthAttachment)
+      if (depth_attachment)
       {
-        clearValues.push_back(depthAttachment->clearValue);
+        clear_values.push_back(depth_attachment->clear_value);
       }
 
 
-      vk::Rect2D rect = vk::Rect2D(vk::Offset2D(), renderAreaExtent);
-      auto passBeginInfo = vk::RenderPassBeginInfo()
-        .setRenderPass(renderPass->GetHandle())
-        .setFramebuffer(passInfo.framebuffer->GetHandle())
+      vk::Rect2D rect = vk::Rect2D(vk::Offset2D(), render_area_extent);
+      auto pass_begin_info = vk::RenderPassBeginInfo()
+        .setRenderPass(render_pass->GetHandle())
+        .setFramebuffer(pass_info.framebuffer->GetHandle())
         .setRenderArea(rect)
-        .setClearValueCount(uint32_t(clearValues.size()))
-        .setPClearValues(clearValues.data());
+        .setClearValueCount(uint32_t(clear_values.size()))
+        .setPClearValues(clear_values.data());
 
-      commandBuffer.beginRenderPass(passBeginInfo, contents);
+      command_buffer.beginRenderPass(pass_begin_info, contents);
       if(contents != vk::SubpassContents::eSecondaryCommandBuffers)
       {
-        commandBuffer.setViewport(0, { passInfo.viewport });
-        commandBuffer.setScissor(0, { passInfo.scissorRect });
+        command_buffer.setViewport(0, { pass_info.viewport });
+        command_buffer.setScissor(0, { pass_info.scissor_rect });
       }
 
-      return passInfo;
+      return pass_info;
     }
 
-    void EndPass(vk::CommandBuffer commandBuffer)
+    void EndPass(vk::CommandBuffer command_buffer)
     {
-      commandBuffer.endRenderPass();
+      command_buffer.endRenderPass();
     }
     
-    PassInfo GetPassInfo(const std::vector<Attachment> colorAttachments, Attachment *depthAttachment, legit::RenderPass *renderPass, vk::Extent2D renderAreaExtent)
+    PassInfo GetPassInfo(const std::vector<Attachment> color_attachments, Attachment *depth_attachment, legit::RenderPass *render_pass, vk::Extent2D render_area_extent)
     {
-      PassInfo passInfo;
-      FramebufferKey framebufferKey;
-      size_t attachmentsUsed = 0;
-      for (auto attachment : colorAttachments)
+      PassInfo pass_info;
+      FramebufferKey framebuffer_key;
+      size_t attachments_used = 0;
+      for (auto attachment : color_attachments)
       {
-        framebufferKey.colorAttachmentViews[attachmentsUsed++] = attachment.imageView;
+        framebuffer_key.color_attachment_views[attachments_used++] = attachment.image_view;
       }
-      if (depthAttachment)
+      if (depth_attachment)
       {
-        framebufferKey.depthAttachmentView = depthAttachment->imageView;
+        framebuffer_key.depth_attachment_view = depth_attachment->image_view;
       }
 
-      passInfo.renderPass = renderPass;
+      pass_info.render_pass = render_pass;
 
-      framebufferKey.extent = renderAreaExtent;
-      framebufferKey.renderPass = renderPass->GetHandle();
-      legit::Framebuffer *framebuffer = GetFramebuffer(framebufferKey);
-      passInfo.framebuffer = framebuffer;
+      framebuffer_key.extent = render_area_extent;
+      framebuffer_key.render_pass = render_pass->GetHandle();
+      legit::Framebuffer *framebuffer = GetFramebuffer(framebuffer_key);
+      pass_info.framebuffer = framebuffer;
         
-      passInfo.viewport = vk::Viewport()
-        .setWidth(float(renderAreaExtent.width))
-        .setHeight(float(renderAreaExtent.height))
+      pass_info.viewport = vk::Viewport()
+        .setWidth(float(render_area_extent.width))
+        .setHeight(float(render_area_extent.height))
         .setMinDepth(0.0f)
         .setMaxDepth(1.0f);
         
-      passInfo.scissorRect = vk::Rect2D(vk::Offset2D(), renderAreaExtent);
+      pass_info.scissor_rect = vk::Rect2D(vk::Offset2D(), render_area_extent);
 
 
-      return passInfo;
+      return pass_info;
     }
 
 
-    FramebufferCache(vk::Device _logicalDevice) : logicalDevice(_logicalDevice)
+    FramebufferCache(vk::Device _logicalDevice) : logical_device(_logicalDevice)
     {
     }
   private:
@@ -142,43 +142,43 @@ namespace legit
     {
       FramebufferKey()
       {
-        std::fill(colorAttachmentViews.begin(), colorAttachmentViews.end(), nullptr);
-        depthAttachmentView = nullptr;
-        renderPass = nullptr;
+        std::fill(color_attachment_views.begin(), color_attachment_views.end(), nullptr);
+        depth_attachment_view = nullptr;
+        render_pass = nullptr;
       }
-      std::array<const legit::ImageView *, 8> colorAttachmentViews;
-      const legit::ImageView *depthAttachmentView;
+      std::array<const legit::ImageView *, 8> color_attachment_views;
+      const legit::ImageView *depth_attachment_view;
       vk::Extent2D extent;
-      vk::RenderPass renderPass;
+      vk::RenderPass render_pass;
       bool operator < (const FramebufferKey  &other) const
       {
-        return std::tie(colorAttachmentViews, depthAttachmentView, extent.width, extent.height) < std::tie(other.colorAttachmentViews, other.depthAttachmentView, other.extent.width, other.extent.height);
+        return std::tie(color_attachment_views, depth_attachment_view, extent.width, extent.height) < std::tie(other.color_attachment_views, other.depth_attachment_view, other.extent.width, other.extent.height);
       }
     };
 
 
     legit::Framebuffer *GetFramebuffer(FramebufferKey key)
     {
-      auto &framebuffer = framebufferCache[key];
+      auto &framebuffer = framebuffer_cache[key];
 
       if (!framebuffer)
       {
-        std::vector<const legit::ImageView *> imageViews;
-        for (auto imageView : key.colorAttachmentViews)
+        std::vector<const legit::ImageView *> image_views;
+        for (auto image_view : key.color_attachment_views)
         {
-          if (imageView)
-            imageViews.push_back(imageView);
+          if (image_view)
+            image_views.push_back(image_view);
         }
-        if (key.depthAttachmentView)
-          imageViews.push_back(key.depthAttachmentView);
+        if (key.depth_attachment_view)
+          image_views.push_back(key.depth_attachment_view);
 
-        framebuffer = std::unique_ptr<legit::Framebuffer>(new legit::Framebuffer(logicalDevice, imageViews, key.extent, key.renderPass));
+        framebuffer = std::unique_ptr<legit::Framebuffer>(new legit::Framebuffer(logical_device, image_views, key.extent, key.render_pass));
       }
       return framebuffer.get();
     }
 
-    std::map<FramebufferKey, std::unique_ptr<legit::Framebuffer>> framebufferCache;
+    std::map<FramebufferKey, std::unique_ptr<legit::Framebuffer>> framebuffer_cache;
 
-    vk::Device logicalDevice;
+    vk::Device logical_device;
   };
 }

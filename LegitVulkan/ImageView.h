@@ -8,95 +8,95 @@ namespace legit
   public:
     vk::ImageView GetHandle() const
     {
-      return imageView.get();
+      return image_view.get();
     }
     const legit::ImageData *GetImageData() const
     {
-      return imageData;
+      return image_data;
     }
-    uint32_t GetBaseMipLevel() const { return baseMipLevel; }
-    uint32_t GetMipLevelsCount() const { return mipLevelsCount; }
-    uint32_t GetBaseArrayLayer() const { return baseArrayLayer; }
-    uint32_t GetArrayLayersCount() const { return arrayLayersCount; }
+    uint32_t GetBaseMipLevel() const { return base_mip_level; }
+    uint32_t GetMipLevelsCount() const { return mip_levels_count; }
+    uint32_t GetBaseArrayLayer() const { return base_array_layer; }
+    uint32_t GetArrayLayersCount() const { return array_layers_count; }
     glm::uvec3 GetBaseSize() const { return GetImageData()->GetMipSize(GetBaseMipLevel());}
-    ImageView(vk::Device logicalDevice, legit::ImageData *imageData, uint32_t baseMipLevel, uint32_t mipLevelsCount, uint32_t baseArrayLayer, uint32_t arrayLayersCount)
+    ImageView(vk::Device logical_device, legit::ImageData *image_data, uint32_t base_mip_level, uint32_t mip_levels_count, uint32_t base_array_layer, uint32_t array_layers_count)
     {
-      this->imageData = imageData;
-      this->baseMipLevel = baseMipLevel;
-      this->mipLevelsCount = mipLevelsCount;
-      this->baseArrayLayer = baseArrayLayer;
-      this->arrayLayersCount = arrayLayersCount;
+      this->image_data = image_data;
+      this->base_mip_level = base_mip_level;
+      this->mip_levels_count = mip_levels_count;
+      this->base_array_layer = base_array_layer;
+      this->array_layers_count = array_layers_count;
 
-      vk::Format format = imageData->GetFormat();
-      vk::ImageAspectFlags aspectFlags;
-
-
-      auto subresourceRange = vk::ImageSubresourceRange()
-        .setAspectMask(imageData->GetAspectFlags())
-        .setBaseMipLevel(baseMipLevel)
-        .setLevelCount(mipLevelsCount)
-        .setBaseArrayLayer(baseArrayLayer)
-        .setLayerCount(arrayLayersCount);
+      vk::Format format = image_data->GetFormat();
+      vk::ImageAspectFlags aspect_flags;
 
 
-      vk::ImageViewType viewType;
-      if (imageData->GetType() == vk::ImageType::e1D)
-        viewType = arrayLayersCount == 1u ? vk::ImageViewType::e1D : vk::ImageViewType::e1DArray;
-      if (imageData->GetType() == vk::ImageType::e2D)
-        viewType = arrayLayersCount == 1u ? vk::ImageViewType::e2D : vk::ImageViewType::e2DArray;
-      if (imageData->GetType() == vk::ImageType::e3D)
+      auto subresource_range = vk::ImageSubresourceRange()
+        .setAspectMask(image_data->GetAspectFlags())
+        .setBaseMipLevel(base_mip_level)
+        .setLevelCount(mip_levels_count)
+        .setBaseArrayLayer(base_array_layer)
+        .setLayerCount(array_layers_count);
+
+
+      vk::ImageViewType view_type;
+      if (image_data->GetType() == vk::ImageType::e1D)
+        view_type = array_layers_count == 1u ? vk::ImageViewType::e1D : vk::ImageViewType::e1DArray;
+      if (image_data->GetType() == vk::ImageType::e2D)
+        view_type = array_layers_count == 1u ? vk::ImageViewType::e2D : vk::ImageViewType::e2DArray;
+      if (image_data->GetType() == vk::ImageType::e3D)
       {
-        assert(arrayLayersCount == 1u);
-        viewType = vk::ImageViewType::e3D;
+        assert(array_layers_count == 1u);
+        view_type = vk::ImageViewType::e3D;
       }
 
 
-      auto imageViewCreateInfo = vk::ImageViewCreateInfo()
-        .setImage(imageData->GetHandle())
-        .setViewType(viewType)
+      auto image_view_create_info = vk::ImageViewCreateInfo()
+        .setImage(image_data->GetHandle())
+        .setViewType(view_type)
         .setFormat(format)
-        .setSubresourceRange(subresourceRange);
-      imageView = logicalDevice.createImageViewUnique(imageViewCreateInfo);
+        .setSubresourceRange(subresource_range);
+      image_view = logical_device.createImageViewUnique(image_view_create_info);
     }
-    ImageView(vk::Device logicalDevice, legit::ImageData *cubemapImageData, uint32_t baseMipLevel, uint32_t mipLevelsCount)
+    ImageView(vk::Device logical_device, legit::ImageData *cubemap_image_data, uint32_t base_mip_level, uint32_t mip_levels_count)
     {
-      this->imageData = cubemapImageData;
-      this->baseMipLevel = baseMipLevel;
-      this->mipLevelsCount = mipLevelsCount;
-      this->baseArrayLayer = 0;
-      this->arrayLayersCount = 6;
+      this->image_data = cubemap_image_data;
+      this->base_mip_level = base_mip_level;
+      this->mip_levels_count = mip_levels_count;
+      this->base_array_layer = 0;
+      this->array_layers_count = 6;
 
-      vk::Format format = imageData->GetFormat();
-      vk::ImageAspectFlags aspectFlags;
-
-
-      auto subresourceRange = vk::ImageSubresourceRange()
-        .setAspectMask(imageData->GetAspectFlags())
-        .setBaseMipLevel(baseMipLevel)
-        .setLevelCount(mipLevelsCount)
-        .setBaseArrayLayer(baseArrayLayer)
-        .setLayerCount(arrayLayersCount);
+      vk::Format format = image_data->GetFormat();
+      vk::ImageAspectFlags aspect_flags;
 
 
-      vk::ImageViewType viewType = vk::ImageViewType::eCube;
-      assert(imageData->GetType() == vk::ImageType::e2D);
-      assert(imageData->GetArrayLayersCount() == 6);
+      auto subresource_range = vk::ImageSubresourceRange()
+        .setAspectMask(image_data->GetAspectFlags())
+        .setBaseMipLevel(base_mip_level)
+        .setLevelCount(mip_levels_count)
+        .setBaseArrayLayer(base_array_layer)
+        .setLayerCount(array_layers_count);
 
-      auto imageViewCreateInfo = vk::ImageViewCreateInfo()
-        .setImage(imageData->GetHandle())
-        .setViewType(viewType)
+
+      vk::ImageViewType view_type = vk::ImageViewType::eCube;
+      assert(image_data->GetType() == vk::ImageType::e2D);
+      assert(image_data->GetArrayLayersCount() == 6);
+
+      auto image_view_create_info = vk::ImageViewCreateInfo()
+        .setImage(image_data->GetHandle())
+        .setViewType(view_type)
         .setFormat(format)
-        .setSubresourceRange(subresourceRange);
-      imageView = logicalDevice.createImageViewUnique(imageViewCreateInfo);
+        .setSubresourceRange(subresource_range);
+      image_view = logical_device.createImageViewUnique(image_view_create_info);
     }
   private:
-    vk::UniqueImageView imageView;
-    legit::ImageData *imageData;
-    uint32_t baseMipLevel;
-    uint32_t mipLevelsCount;
+    vk::UniqueImageView image_view;
+    legit::ImageData *image_data;
+    uint32_t base_mip_level;
+    uint32_t mip_levels_count;
 
-    uint32_t baseArrayLayer;
-    uint32_t arrayLayersCount;
+    uint32_t base_array_layer;
+    uint32_t array_layers_count;
 
     friend class legit::Swapchain;
     friend class legit::RenderTarget;

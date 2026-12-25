@@ -7,19 +7,19 @@ namespace legit
 
   static vk::ImageUsageFlags GetGeneralUsageFlags(vk::Format format)
   {
-    vk::ImageUsageFlags usageFlags = vk::ImageUsageFlagBits::eSampled;
+    vk::ImageUsageFlags usage_flags = vk::ImageUsageFlagBits::eSampled;
     if (IsDepthFormat(format))
     {
-      usageFlags |= vk::ImageUsageFlagBits::eDepthStencilAttachment | vk::ImageUsageFlagBits::eSampled;
+      usage_flags |= vk::ImageUsageFlagBits::eDepthStencilAttachment | vk::ImageUsageFlagBits::eSampled;
     }
     else
     {
-      usageFlags |= vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eSampled;
+      usage_flags |= vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eSampled;
     }
-    return usageFlags;
+    return usage_flags;
   }
-  static const vk::ImageUsageFlags colorImageUsage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eSampled;
-  static const vk::ImageUsageFlags depthImageUsage = vk::ImageUsageFlagBits::eDepthStencilAttachment | vk::ImageUsageFlagBits::eSampled;
+  static const vk::ImageUsageFlags color_image_usage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eSampled;
+  static const vk::ImageUsageFlags depth_image_usage = vk::ImageUsageFlagBits::eDepthStencilAttachment | vk::ImageUsageFlagBits::eSampled;
 
   class Swapchain;
   class RenderTarget;
@@ -29,17 +29,17 @@ namespace legit
   {
     bool Contains(const ImageSubresourceRange &other)
     {
-      return baseMipLevel <= other.baseMipLevel && baseArrayLayer <= other.baseArrayLayer && mipsCount >= other.mipsCount && arrayLayersCount >= other.arrayLayersCount;
+      return base_mip_level <= other.base_mip_level && base_array_layer <= other.base_array_layer && mips_count >= other.mips_count && array_layers_count >= other.array_layers_count;
     }
 
     bool operator < (const ImageSubresourceRange &other) const
     {
-      return std::tie(baseMipLevel, mipsCount, baseArrayLayer, arrayLayersCount) < std::tie(other.baseMipLevel, other.mipsCount, other.baseArrayLayer, other.arrayLayersCount);
+      return std::tie(base_mip_level, mips_count, base_array_layer, array_layers_count) < std::tie(other.base_mip_level, other.mips_count, other.base_array_layer, other.array_layers_count);
     }
-    uint32_t baseMipLevel;
-    uint32_t mipsCount;
-    uint32_t baseArrayLayer;
-    uint32_t arrayLayersCount;
+    uint32_t base_mip_level;
+    uint32_t mips_count;
+    uint32_t base_array_layer;
+    uint32_t array_layers_count;
   };
 
   class ImageData
@@ -47,7 +47,7 @@ namespace legit
   public:
     vk::Image GetHandle() const
     {
-      return imageHandle;
+      return image_handle;
     }
     vk::Format GetFormat() const
     {
@@ -55,133 +55,133 @@ namespace legit
     }
     vk::ImageType GetType() const
     {
-      return imageType;
+      return image_type;
     }
-    glm::uvec3 GetMipSize(uint32_t mipLevel) const
+    glm::uvec3 GetMipSize(uint32_t mip_level) const
     {
-      return mipInfos[mipLevel].size;
+      return mip_infos[mip_level].size;
     }
     vk::ImageAspectFlags GetAspectFlags() const
     {
-      return aspectFlags;
+      return aspect_flags;
     }
     uint32_t GetArrayLayersCount() const
     {
-      return arrayLayersCount;
+      return array_layers_count;
     }
     uint32_t GetMipsCount() const
     {
-      return mipsCount;
+      return mips_count;
     }
-    ImageUsageTypes GetSubresourceBaseUsageType(uint32_t mipLevel, uint32_t arrayLayer) const
+    ImageUsageTypes GetSubresourceBaseUsageType(uint32_t mip_level, uint32_t array_layer) const
     {
-      return mipInfos[mipLevel].layerInfos[arrayLayer].baseUsageType;
+      return mip_infos[mip_level].layer_infos[array_layer].base_usage_type;
     }
     bool operator <(const ImageData &other) const
     {
-      return std::tie(imageHandle) < std::tie(other.imageHandle);
+      return std::tie(image_handle) < std::tie(other.image_handle);
     }
 
   private:
-    ImageData(vk::Image imageHandle, vk::ImageType imageType, glm::uvec3 size, uint32_t mipsCount, uint32_t arrayLayersCount, vk::Format format, legit::ImageUsageTypes baseUsageType)
+    ImageData(vk::Image image_handle, vk::ImageType image_type, glm::uvec3 size, uint32_t mips_count, uint32_t array_layers_count, vk::Format format, legit::ImageUsageTypes base_usage_type)
     {
-      this->imageHandle = imageHandle;
+      this->image_handle = image_handle;
       this->format = format;
-      this->mipsCount = mipsCount;
-      this->arrayLayersCount = arrayLayersCount;
-      this->imageType = imageType;
+      this->mips_count = mips_count;
+      this->array_layers_count = array_layers_count;
+      this->image_type = image_type;
 
-      glm::uvec3 currSize = size;
+      glm::uvec3 curr_size = size;
 
-      for (size_t mipLevel = 0; mipLevel < mipsCount; mipLevel++)
+      for (size_t mip_level = 0; mip_level < mips_count; mip_level++)
       {
-        MipInfo mipInfo;
-        assert(currSize.x > 0 && currSize.y > 0 && currSize.z > 0);
-        mipInfo.size = currSize;
-        if(currSize.x > 1)
-          currSize.x /= 2;
-        if ((imageType == vk::ImageType::e2D || imageType == vk::ImageType::e3D) && currSize.y > 1)
-          currSize.y /= 2;
-        if ((imageType == vk::ImageType::e3D) && currSize.z > 1)
-          currSize.z /= 2;
+        MipInfo mip_info;
+        assert(curr_size.x > 0 && curr_size.y > 0 && curr_size.z > 0);
+        mip_info.size = curr_size;
+        if(curr_size.x > 1)
+          curr_size.x /= 2;
+        if ((image_type == vk::ImageType::e2D || image_type == vk::ImageType::e3D) && curr_size.y > 1)
+          curr_size.y /= 2;
+        if ((image_type == vk::ImageType::e3D) && curr_size.z > 1)
+          curr_size.z /= 2;
 
-        mipInfo.layerInfos.resize(arrayLayersCount);
-        for (size_t layerIndex = 0; layerIndex < arrayLayersCount; layerIndex++)
+        mip_info.layer_infos.resize(array_layers_count);
+        for (size_t layer_index = 0; layer_index < array_layers_count; layer_index++)
         {
-          mipInfo.layerInfos[layerIndex].baseUsageType = baseUsageType;
+          mip_info.layer_infos[layer_index].base_usage_type = base_usage_type;
         }
-        mipInfos.push_back(mipInfo);
+        mip_infos.push_back(mip_info);
       }
       if (legit::IsDepthFormat(format))
-        this->aspectFlags = vk::ImageAspectFlagBits::eDepth;// | vk::ImageAspectFlagBits::eStencil;
+        this->aspect_flags = vk::ImageAspectFlagBits::eDepth;// | vk::ImageAspectFlagBits::eStencil;
       else
-        this->aspectFlags = vk::ImageAspectFlagBits::eColor;
+        this->aspect_flags = vk::ImageAspectFlagBits::eColor;
     }
 
     void SetDebugName(std::string _debugName)
     {
-      this->debugName = _debugName;
+      this->debug_name = _debugName;
     }
 
     struct SubImageInfo
     {
-      legit::ImageUsageTypes baseUsageType;
+      legit::ImageUsageTypes base_usage_type;
     };
     struct MipInfo
     {
-      std::vector<SubImageInfo> layerInfos;
+      std::vector<SubImageInfo> layer_infos;
       glm::uvec3 size;
     };
-    std::vector<MipInfo> mipInfos;
+    std::vector<MipInfo> mip_infos;
 
-    vk::ImageAspectFlags aspectFlags;
-    vk::Image imageHandle;
+    vk::ImageAspectFlags aspect_flags;
+    vk::Image image_handle;
     vk::Format format;
-    vk::ImageType imageType;
-    uint32_t mipsCount;
-    uint32_t arrayLayersCount;
-    std::string debugName;
+    vk::ImageType image_type;
+    uint32_t mips_count;
+    uint32_t array_layers_count;
+    std::string debug_name;
 
     friend class legit::Image;
     friend class legit::Swapchain;
     friend class Core;
   };
   
-  static void AddTransitionBarrier(legit::ImageData *imageData, legit::ImageUsageTypes srcUsageType, legit::ImageUsageTypes dstUsageType, vk::CommandBuffer commandBuffer)
+  static void AddTransitionBarrier(legit::ImageData *image_data, legit::ImageUsageTypes src_usage_type, legit::ImageUsageTypes dst_usage_type, vk::CommandBuffer command_buffer)
   {
-    auto srcImageAccessPattern = GetSrcImageAccessPattern(srcUsageType);
-    auto dstImageAccessPattern = GetDstImageAccessPattern(dstUsageType);
+    auto src_image_access_pattern = GetSrcImageAccessPattern(src_usage_type);
+    auto dst_image_access_pattern = GetDstImageAccessPattern(dst_usage_type);
 
     auto range = vk::ImageSubresourceRange()
-      .setAspectMask(imageData->GetAspectFlags())
+      .setAspectMask(image_data->GetAspectFlags())
       .setBaseArrayLayer(0)
-      .setLayerCount(imageData->GetArrayLayersCount())
+      .setLayerCount(image_data->GetArrayLayersCount())
       .setBaseMipLevel(0)
-      .setLevelCount(imageData->GetMipsCount());
+      .setLevelCount(image_data->GetMipsCount());
 
-    auto imageBarrier = vk::ImageMemoryBarrier()
-      .setSrcAccessMask(srcImageAccessPattern.accessMask)
-      .setOldLayout(srcImageAccessPattern.layout)
-      .setDstAccessMask(dstImageAccessPattern.accessMask)
-      .setNewLayout(dstImageAccessPattern.layout)
+    auto image_barrier = vk::ImageMemoryBarrier()
+      .setSrcAccessMask(src_image_access_pattern.access_mask)
+      .setOldLayout(src_image_access_pattern.layout)
+      .setDstAccessMask(dst_image_access_pattern.access_mask)
+      .setNewLayout(dst_image_access_pattern.layout)
       .setSubresourceRange(range)
-      .setImage(imageData->GetHandle());
+      .setImage(image_data->GetHandle());
 
-    imageBarrier
+    image_barrier
       .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
       .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
 
-    commandBuffer.pipelineBarrier(srcImageAccessPattern.stage, dstImageAccessPattern.stage, vk::DependencyFlags(), {}, {}, { imageBarrier });
+    command_buffer.pipelineBarrier(src_image_access_pattern.stage, dst_image_access_pattern.stage, vk::DependencyFlags(), {}, {}, { image_barrier });
   }
 
-  static uint32_t CountMips(glm::uvec2 baseSize)
+  static uint32_t CountMips(glm::uvec2 base_size)
   {
     uint32_t count = 1;
-    for(;baseSize.x > 1 || baseSize.y > 1;)
+    for(;base_size.x > 1 || base_size.y > 1;)
     {
-      if(baseSize.x > 1u) baseSize.x /= 2u;
-      if(baseSize.y > 1u) baseSize.y /= 2u;
-      assert(baseSize.x > 0 && baseSize.y > 0);
+      if(base_size.x > 1u) base_size.x /= 2u;
+      if(base_size.y > 1u) base_size.y /= 2u;
+      assert(base_size.x > 0 && base_size.y > 0);
       count++;
     }
     return count;
@@ -192,21 +192,21 @@ namespace legit
   public:
     legit::ImageData *GetImageData()
     {
-      return imageData.get();
+      return image_data.get();
     }
     vk::DeviceMemory GetMemory()
     {
-      return imageMemory.get();
+      return image_memory.get();
     }
 
-    static vk::ImageCreateInfo CreateInfo1d(glm::uint size, uint32_t mipsCount, uint32_t arrayLayersCount, vk::Format format, vk::ImageUsageFlags usage)
+    static vk::ImageCreateInfo CreateInfo1d(glm::uint size, uint32_t mips_count, uint32_t array_layers_count, vk::Format format, vk::ImageUsageFlags usage)
     {
       auto layout = vk::ImageLayout::eUndefined;
-      auto imageInfo = vk::ImageCreateInfo()
+      auto image_info = vk::ImageCreateInfo()
         .setImageType(vk::ImageType::e1D)
         .setExtent(vk::Extent3D(size, 1, 1))
-        .setMipLevels(mipsCount)
-        .setArrayLayers(arrayLayersCount)
+        .setMipLevels(mips_count)
+        .setArrayLayers(array_layers_count)
         .setFormat(format)
         .setInitialLayout(layout) //images must be created in undefined layout
         .setUsage(usage)
@@ -214,17 +214,17 @@ namespace legit
         .setSamples(vk::SampleCountFlagBits::e1)
         .setFlags(vk::ImageCreateFlags());/*
                                           .setTiling(vk::ImageTiling::eOptimal);*/
-      return imageInfo;
+      return image_info;
     }
 
-    static vk::ImageCreateInfo CreateInfo2d(glm::uvec2 size, uint32_t mipsCount, uint32_t arrayLayersCount, vk::Format format, vk::ImageUsageFlags usage)
+    static vk::ImageCreateInfo CreateInfo2d(glm::uvec2 size, uint32_t mips_count, uint32_t array_layers_count, vk::Format format, vk::ImageUsageFlags usage)
     {
       auto layout = vk::ImageLayout::eUndefined;
-      auto imageInfo = vk::ImageCreateInfo()
+      auto image_info = vk::ImageCreateInfo()
         .setImageType(vk::ImageType::e2D)
         .setExtent(vk::Extent3D(size.x, size.y, 1))
-        .setMipLevels(mipsCount == uint32_t(-1) ? CountMips(size) : mipsCount)
-        .setArrayLayers(arrayLayersCount)
+        .setMipLevels(mips_count == uint32_t(-1) ? CountMips(size) : mips_count)
+        .setArrayLayers(array_layers_count)
         .setFormat(format)
         .setInitialLayout(layout) //images must be created in undefined layout
         .setUsage(usage)
@@ -232,17 +232,17 @@ namespace legit
         .setSamples(vk::SampleCountFlagBits::e1)
         .setFlags(vk::ImageCreateFlags());/*
                                           .setTiling(vk::ImageTiling::eOptimal);*/
-      return imageInfo;
+      return image_info;
     }
 
-    static vk::ImageCreateInfo CreateInfoVolume(glm::uvec3 size, uint32_t mipsCount, uint32_t arrayLayersCount, vk::Format format, vk::ImageUsageFlags usage)
+    static vk::ImageCreateInfo CreateInfoVolume(glm::uvec3 size, uint32_t mips_count, uint32_t array_layers_count, vk::Format format, vk::ImageUsageFlags usage)
     {
       auto layout = vk::ImageLayout::eUndefined;
-      auto imageInfo = vk::ImageCreateInfo()
+      auto image_info = vk::ImageCreateInfo()
         .setImageType(vk::ImageType::e3D)
         .setExtent(vk::Extent3D(size.x, size.y, size.z))
-        .setMipLevels(mipsCount)
-        .setArrayLayers(arrayLayersCount)
+        .setMipLevels(mips_count)
+        .setArrayLayers(array_layers_count)
         .setFormat(format)
         .setInitialLayout(layout) //images must be created in undefined layout
         .setUsage(usage)
@@ -250,16 +250,16 @@ namespace legit
         .setSamples(vk::SampleCountFlagBits::e1)
         .setFlags(vk::ImageCreateFlags())
          .setTiling(vk::ImageTiling::eOptimal);
-      return imageInfo;
+      return image_info;
     }
 
-    static vk::ImageCreateInfo CreateInfoCube(glm::uvec2 size, uint32_t mipsCount, vk::Format format, vk::ImageUsageFlags usage)
+    static vk::ImageCreateInfo CreateInfoCube(glm::uvec2 size, uint32_t mips_count, vk::Format format, vk::ImageUsageFlags usage)
     {
       auto layout = vk::ImageLayout::eUndefined;
-      auto imageInfo = vk::ImageCreateInfo()
+      auto image_info = vk::ImageCreateInfo()
         .setImageType(vk::ImageType::e2D)
         .setExtent(vk::Extent3D(size.x, size.y, 1))
-        .setMipLevels(mipsCount == uint32_t(-1) ? CountMips(size) : mipsCount)
+        .setMipLevels(mips_count == uint32_t(-1) ? CountMips(size) : mips_count)
         .setArrayLayers(6)
         .setFormat(format)
         .setInitialLayout(layout) //images must be created in undefined layout
@@ -268,42 +268,42 @@ namespace legit
         .setSamples(vk::SampleCountFlagBits::e1)
         .setFlags(vk::ImageCreateFlagBits::eCubeCompatible);/*
                                           .setTiling(vk::ImageTiling::eOptimal);*/
-      return imageInfo;
+      return image_info;
     }
 
 
-    Image(vk::PhysicalDevice physicalDevice, vk::Device logicalDevice, vk::ImageCreateInfo imageInfo, vk::MemoryPropertyFlags memFlags = vk::MemoryPropertyFlagBits::eDeviceLocal)
+    Image(vk::PhysicalDevice physical_device, vk::Device logical_device, vk::ImageCreateInfo image_info, vk::MemoryPropertyFlags mem_flags = vk::MemoryPropertyFlagBits::eDeviceLocal)
     {
-      Init(physicalDevice, logicalDevice, imageInfo, memFlags, legit::ImageUsageTypes::None);
+      Init(physical_device, logical_device, image_info, mem_flags, legit::ImageUsageTypes::None);
     }
-    Image(vk::PhysicalDevice physicalDevice, vk::Device logicalDevice, vk::ImageCreateInfo imageInfo, vk::CommandBuffer commandBuffer, legit::ImageUsageTypes baseUsageType, vk::MemoryPropertyFlags memFlags = vk::MemoryPropertyFlagBits::eDeviceLocal)
+    Image(vk::PhysicalDevice physical_device, vk::Device logical_device, vk::ImageCreateInfo image_info, vk::CommandBuffer command_buffer, legit::ImageUsageTypes base_usage_type, vk::MemoryPropertyFlags mem_flags = vk::MemoryPropertyFlagBits::eDeviceLocal)
     {
-      Init(physicalDevice, logicalDevice, imageInfo, memFlags, baseUsageType);
-      AddTransitionBarrier(GetImageData(), legit::ImageUsageTypes::Unknown, baseUsageType, commandBuffer);
+      Init(physical_device, logical_device, image_info, mem_flags, base_usage_type);
+      AddTransitionBarrier(GetImageData(), legit::ImageUsageTypes::Unknown, base_usage_type, command_buffer);
     }
   private:
-    void Init(vk::PhysicalDevice physicalDevice, vk::Device logicalDevice, vk::ImageCreateInfo imageInfo, vk::MemoryPropertyFlags memFlags, legit::ImageUsageTypes baseUsageType)
+    void Init(vk::PhysicalDevice physical_device, vk::Device logical_device, vk::ImageCreateInfo image_info, vk::MemoryPropertyFlags mem_flags, legit::ImageUsageTypes base_usage_type)
     {
-      imageHandle = logicalDevice.createImageUnique(imageInfo);
-      glm::uvec3 size = { imageInfo.extent.width, imageInfo.extent.height, imageInfo.extent.depth };
+      image_handle = logical_device.createImageUnique(image_info);
+      glm::uvec3 size = { image_info.extent.width, image_info.extent.height, image_info.extent.depth };
 
-      imageData.reset(new legit::ImageData(imageHandle.get(), imageInfo.imageType, size, imageInfo.mipLevels, imageInfo.arrayLayers, imageInfo.format, baseUsageType));
+      image_data.reset(new legit::ImageData(image_handle.get(), image_info.imageType, size, image_info.mipLevels, image_info.arrayLayers, image_info.format, base_usage_type));
 
-      vk::MemoryRequirements imageMemRequirements = logicalDevice.getImageMemoryRequirements(imageHandle.get());
+      vk::MemoryRequirements image_mem_requirements = logical_device.getImageMemoryRequirements(image_handle.get());
 
-      this->bytesPerPixelAvg = double(imageMemRequirements.size) / double(imageInfo.extent.width * imageInfo.extent.height * imageInfo.extent.depth * imageInfo.arrayLayers); //does not count mips. for padding checks
+      this->bytes_per_pixel_avg = double(image_mem_requirements.size) / double(image_info.extent.width * image_info.extent.height * image_info.extent.depth * image_info.arrayLayers); //does not count mips. for padding checks
 
-      auto allocInfo = vk::MemoryAllocateInfo()
-        .setAllocationSize(imageMemRequirements.size)
-        .setMemoryTypeIndex(legit::FindMemoryTypeIndex(physicalDevice, imageMemRequirements.memoryTypeBits, memFlags));
+      auto alloc_info = vk::MemoryAllocateInfo()
+        .setAllocationSize(image_mem_requirements.size)
+        .setMemoryTypeIndex(legit::FindMemoryTypeIndex(physical_device, image_mem_requirements.memoryTypeBits, mem_flags));
 
-      imageMemory = logicalDevice.allocateMemoryUnique(allocInfo);
+      image_memory = logical_device.allocateMemoryUnique(alloc_info);
 
-      logicalDevice.bindImageMemory(imageHandle.get(), imageMemory.get(), 0);
+      logical_device.bindImageMemory(image_handle.get(), image_memory.get(), 0);
     }
-    vk::UniqueImage imageHandle;
-    std::unique_ptr<legit::ImageData> imageData;
-    vk::UniqueDeviceMemory imageMemory;
-    double bytesPerPixelAvg;
+    vk::UniqueImage image_handle;
+    std::unique_ptr<legit::ImageData> image_data;
+    vk::UniqueDeviceMemory image_memory;
+    double bytes_per_pixel_avg;
   };
 }

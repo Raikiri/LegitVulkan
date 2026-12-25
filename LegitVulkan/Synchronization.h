@@ -25,14 +25,14 @@ namespace legit
   struct ImageAccessPattern
   {
     vk::PipelineStageFlags stage;
-    vk::AccessFlags accessMask;
+    vk::AccessFlags access_mask;
     vk::ImageLayout layout;
-    QueueFamilyTypes queueFamilyType;
+    QueueFamilyTypes queue_family_type;
   };
   struct ImageSubresourceBarrier
   {
-    ImageAccessPattern accessPattern;
-    ImageAccessPattern dstAccessPattern;
+    ImageAccessPattern access_pattern;
+    ImageAccessPattern dst_access_pattern;
   };
 
   enum struct ImageUsageTypes
@@ -50,182 +50,182 @@ namespace legit
     Unknown //means it can be anything
   };
 
-  static ImageAccessPattern GetSrcImageAccessPattern(ImageUsageTypes usageType)
+  static ImageAccessPattern GetSrcImageAccessPattern(ImageUsageTypes usage_type)
   {
-    ImageAccessPattern accessPattern;
-    switch (usageType)
+    ImageAccessPattern access_pattern;
+    switch (usage_type)
     {
       case ImageUsageTypes::GraphicsShaderRead:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eFragmentShader;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::eShaderReadOnlyOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eFragmentShader;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::eShaderReadOnlyOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case ImageUsageTypes::GraphicsShaderReadWrite:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eVertexShader | vk::PipelineStageFlagBits::eFragmentShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderWrite;
-        accessPattern.layout = vk::ImageLayout::eGeneral;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eVertexShader | vk::PipelineStageFlagBits::eFragmentShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderWrite;
+        access_pattern.layout = vk::ImageLayout::eGeneral;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case ImageUsageTypes::ComputeShaderRead:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eComputeShader;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::eShaderReadOnlyOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Compute;
+        access_pattern.stage = vk::PipelineStageFlagBits::eComputeShader;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::eShaderReadOnlyOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Compute;
       }break;
       case ImageUsageTypes::ComputeShaderReadWrite:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eComputeShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderWrite;
-        accessPattern.layout = vk::ImageLayout::eGeneral;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Compute;
+        access_pattern.stage = vk::PipelineStageFlagBits::eComputeShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderWrite;
+        access_pattern.layout = vk::ImageLayout::eGeneral;
+        access_pattern.queue_family_type = QueueFamilyTypes::Compute;
       }break;
       case ImageUsageTypes::TransferDst:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTransfer;
-        accessPattern.accessMask = vk::AccessFlagBits::eTransferWrite;
-        accessPattern.layout = vk::ImageLayout::eTransferDstOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Transfer;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTransfer;
+        access_pattern.access_mask = vk::AccessFlagBits::eTransferWrite;
+        access_pattern.layout = vk::ImageLayout::eTransferDstOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Transfer;
       }break;
       case ImageUsageTypes::TransferSrc:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTransfer;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::eTransferSrcOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Transfer;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTransfer;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::eTransferSrcOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Transfer;
       }break;
       case ImageUsageTypes::ColorAttachment:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eColorAttachmentOutput;
-        accessPattern.accessMask = vk::AccessFlagBits::eColorAttachmentWrite;
-        accessPattern.layout = vk::ImageLayout::eColorAttachmentOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eColorAttachmentOutput;
+        access_pattern.access_mask = vk::AccessFlagBits::eColorAttachmentWrite;
+        access_pattern.layout = vk::ImageLayout::eColorAttachmentOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case ImageUsageTypes::DepthAttachment:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eLateFragmentTests;
-        accessPattern.accessMask = vk::AccessFlagBits::eDepthStencilAttachmentWrite;
-        accessPattern.layout = vk::ImageLayout::eDepthStencilAttachmentOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eLateFragmentTests;
+        access_pattern.access_mask = vk::AccessFlagBits::eDepthStencilAttachmentWrite;
+        access_pattern.layout = vk::ImageLayout::eDepthStencilAttachmentOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case ImageUsageTypes::Present:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::ePresentSrcKHR;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Present;
+        access_pattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::ePresentSrcKHR;
+        access_pattern.queue_family_type = QueueFamilyTypes::Present;
       }break;
       case ImageUsageTypes::None:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTopOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::eUndefined;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Undefined;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTopOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::eUndefined;
+        access_pattern.queue_family_type = QueueFamilyTypes::Undefined;
       }break;
       case ImageUsageTypes::Unknown:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::eUndefined;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Undefined;
+        access_pattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::eUndefined;
+        access_pattern.queue_family_type = QueueFamilyTypes::Undefined;
       }break;
     };
-    return accessPattern;
+    return access_pattern;
   }
 
-  static ImageAccessPattern GetDstImageAccessPattern(ImageUsageTypes usageType)
+  static ImageAccessPattern GetDstImageAccessPattern(ImageUsageTypes usage_type)
   {
-    ImageAccessPattern accessPattern;
-    switch (usageType)
+    ImageAccessPattern access_pattern;
+    switch (usage_type)
     {
       case ImageUsageTypes::GraphicsShaderRead:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eVertexShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderRead;
-        accessPattern.layout = vk::ImageLayout::eShaderReadOnlyOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eVertexShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderRead;
+        access_pattern.layout = vk::ImageLayout::eShaderReadOnlyOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case ImageUsageTypes::GraphicsShaderReadWrite:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eVertexShader | vk::PipelineStageFlagBits::eFragmentShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderRead | vk::AccessFlagBits::eShaderWrite;
-        accessPattern.layout = vk::ImageLayout::eGeneral;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eVertexShader | vk::PipelineStageFlagBits::eFragmentShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderRead | vk::AccessFlagBits::eShaderWrite;
+        access_pattern.layout = vk::ImageLayout::eGeneral;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case ImageUsageTypes::ComputeShaderRead:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eComputeShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderRead;
-        accessPattern.layout = vk::ImageLayout::eShaderReadOnlyOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Compute;
+        access_pattern.stage = vk::PipelineStageFlagBits::eComputeShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderRead;
+        access_pattern.layout = vk::ImageLayout::eShaderReadOnlyOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Compute;
       }break;
       case ImageUsageTypes::ComputeShaderReadWrite:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eComputeShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderWrite | vk::AccessFlagBits::eShaderRead;
-        accessPattern.layout = vk::ImageLayout::eGeneral;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Compute;
+        access_pattern.stage = vk::PipelineStageFlagBits::eComputeShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderWrite | vk::AccessFlagBits::eShaderRead;
+        access_pattern.layout = vk::ImageLayout::eGeneral;
+        access_pattern.queue_family_type = QueueFamilyTypes::Compute;
       }break;
       case ImageUsageTypes::TransferDst:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTransfer;
-        accessPattern.accessMask = vk::AccessFlagBits::eTransferWrite;
-        accessPattern.layout = vk::ImageLayout::eTransferDstOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Transfer;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTransfer;
+        access_pattern.access_mask = vk::AccessFlagBits::eTransferWrite;
+        access_pattern.layout = vk::ImageLayout::eTransferDstOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Transfer;
       }break;
       case ImageUsageTypes::TransferSrc:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTransfer;
-        accessPattern.accessMask = vk::AccessFlagBits::eTransferRead;
-        accessPattern.layout = vk::ImageLayout::eTransferSrcOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Transfer;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTransfer;
+        access_pattern.access_mask = vk::AccessFlagBits::eTransferRead;
+        access_pattern.layout = vk::ImageLayout::eTransferSrcOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Transfer;
       }break;
       case ImageUsageTypes::ColorAttachment:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eColorAttachmentOutput;
-        accessPattern.accessMask = vk::AccessFlagBits::eColorAttachmentRead | vk::AccessFlagBits::eColorAttachmentWrite;
-        accessPattern.layout = vk::ImageLayout::eColorAttachmentOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eColorAttachmentOutput;
+        access_pattern.access_mask = vk::AccessFlagBits::eColorAttachmentRead | vk::AccessFlagBits::eColorAttachmentWrite;
+        access_pattern.layout = vk::ImageLayout::eColorAttachmentOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case ImageUsageTypes::DepthAttachment:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eLateFragmentTests | vk::PipelineStageFlagBits::eEarlyFragmentTests;
-        accessPattern.accessMask = vk::AccessFlagBits::eDepthStencilAttachmentRead | vk::AccessFlagBits::eDepthStencilAttachmentWrite;
-        accessPattern.layout = vk::ImageLayout::eDepthStencilAttachmentOptimal;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eLateFragmentTests | vk::PipelineStageFlagBits::eEarlyFragmentTests;
+        access_pattern.access_mask = vk::AccessFlagBits::eDepthStencilAttachmentRead | vk::AccessFlagBits::eDepthStencilAttachmentWrite;
+        access_pattern.layout = vk::ImageLayout::eDepthStencilAttachmentOptimal;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case ImageUsageTypes::Present:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::ePresentSrcKHR;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Present;
+        access_pattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::ePresentSrcKHR;
+        access_pattern.queue_family_type = QueueFamilyTypes::Present;
       }break;
       case ImageUsageTypes::None:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::eUndefined;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Undefined;
+        access_pattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::eUndefined;
+        access_pattern.queue_family_type = QueueFamilyTypes::Undefined;
       }break;
       case ImageUsageTypes::Unknown:
       {
         assert(0);
-        accessPattern.stage = vk::PipelineStageFlagBits::eTopOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.layout = vk::ImageLayout::eUndefined;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Undefined;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTopOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.layout = vk::ImageLayout::eUndefined;
+        access_pattern.queue_family_type = QueueFamilyTypes::Undefined;
       }break;
     };
-    return accessPattern;
+    return access_pattern;
   }
 
-  static bool IsImageBarrierNeeded(ImageUsageTypes srcUsageType, ImageUsageTypes dstUsageType)
+  static bool IsImageBarrierNeeded(ImageUsageTypes src_usage_type, ImageUsageTypes dst_usage_type)
   {
-    if (srcUsageType == ImageUsageTypes::GraphicsShaderRead && dstUsageType == ImageUsageTypes::GraphicsShaderRead)
+    if (src_usage_type == ImageUsageTypes::GraphicsShaderRead && dst_usage_type == ImageUsageTypes::GraphicsShaderRead)
       return false;
     return true;
   }
@@ -233,13 +233,13 @@ namespace legit
   struct BufferAccessPattern
   {
     vk::PipelineStageFlags stage;
-    vk::AccessFlags accessMask;
-    QueueFamilyTypes queueFamilyType;
+    vk::AccessFlags access_mask;
+    QueueFamilyTypes queue_family_type;
   };
   struct BufferBarrier
   {
-    ImageAccessPattern srcAccessPattern;
-    ImageAccessPattern dstAccessPattern;
+    ImageAccessPattern src_access_pattern;
+    ImageAccessPattern dst_access_pattern;
   };
 
   enum struct BufferUsageTypes
@@ -255,133 +255,133 @@ namespace legit
     Unknown
   };
 
-  static BufferAccessPattern GetSrcBufferAccessPattern(BufferUsageTypes usageType)
+  static BufferAccessPattern GetSrcBufferAccessPattern(BufferUsageTypes usage_type)
   {
-    BufferAccessPattern accessPattern;
-    switch (usageType)
+    BufferAccessPattern access_pattern;
+    switch (usage_type)
     {
       case BufferUsageTypes::VertexBuffer:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eVertexInput;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eVertexInput;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case BufferUsageTypes::GraphicsShaderReadWrite:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eVertexShader | vk::PipelineStageFlagBits::eFragmentShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderWrite;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eVertexShader | vk::PipelineStageFlagBits::eFragmentShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderWrite;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case BufferUsageTypes::ComputeShaderReadWrite:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eComputeShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderWrite;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Compute;
+        access_pattern.stage = vk::PipelineStageFlagBits::eComputeShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderWrite;
+        access_pattern.queue_family_type = QueueFamilyTypes::Compute;
       }break;
       case BufferUsageTypes::TransferDst:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTransfer;
-        accessPattern.accessMask = vk::AccessFlagBits::eTransferWrite;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Transfer;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTransfer;
+        access_pattern.access_mask = vk::AccessFlagBits::eTransferWrite;
+        access_pattern.queue_family_type = QueueFamilyTypes::Transfer;
       }break;
       case BufferUsageTypes::TransferSrc:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTransfer;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.queueFamilyType = QueueFamilyTypes::Transfer;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTransfer;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.queue_family_type = QueueFamilyTypes::Transfer;
       }break;
       case BufferUsageTypes::DrawIndirect:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eDrawIndirect;
-        accessPattern.accessMask = vk::AccessFlagBits::eIndirectCommandRead;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eDrawIndirect;
+        access_pattern.access_mask = vk::AccessFlagBits::eIndirectCommandRead;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case BufferUsageTypes::DispatchIndirect:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eDrawIndirect;
-        accessPattern.accessMask = vk::AccessFlagBits::eIndirectCommandRead;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Compute;
+        access_pattern.stage = vk::PipelineStageFlagBits::eDrawIndirect;
+        access_pattern.access_mask = vk::AccessFlagBits::eIndirectCommandRead;
+        access_pattern.queue_family_type = QueueFamilyTypes::Compute;
       }break;
       case BufferUsageTypes::None:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTopOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.queueFamilyType = QueueFamilyTypes::Undefined;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTopOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.queue_family_type = QueueFamilyTypes::Undefined;
       }break;
       case BufferUsageTypes::Unknown:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.queueFamilyType = QueueFamilyTypes::Undefined;
+        access_pattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.queue_family_type = QueueFamilyTypes::Undefined;
       }break;
     };
-    return accessPattern;
+    return access_pattern;
   }
 
-  static BufferAccessPattern GetDstBufferAccessPattern(BufferUsageTypes usageType)
+  static BufferAccessPattern GetDstBufferAccessPattern(BufferUsageTypes usage_type)
   {
-    BufferAccessPattern accessPattern;
-    switch (usageType)
+    BufferAccessPattern access_pattern;
+    switch (usage_type)
     {
       case BufferUsageTypes::VertexBuffer:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eVertexInput;
-        accessPattern.accessMask = vk::AccessFlagBits::eVertexAttributeRead;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eVertexInput;
+        access_pattern.access_mask = vk::AccessFlagBits::eVertexAttributeRead;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case BufferUsageTypes::GraphicsShaderReadWrite:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eVertexShader | vk::PipelineStageFlagBits::eFragmentShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderWrite | vk::AccessFlagBits::eShaderRead;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eVertexShader | vk::PipelineStageFlagBits::eFragmentShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderWrite | vk::AccessFlagBits::eShaderRead;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case BufferUsageTypes::ComputeShaderReadWrite:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eComputeShader;
-        accessPattern.accessMask = vk::AccessFlagBits::eShaderWrite | vk::AccessFlagBits::eShaderRead;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Compute;
+        access_pattern.stage = vk::PipelineStageFlagBits::eComputeShader;
+        access_pattern.access_mask = vk::AccessFlagBits::eShaderWrite | vk::AccessFlagBits::eShaderRead;
+        access_pattern.queue_family_type = QueueFamilyTypes::Compute;
       }break;
       case BufferUsageTypes::TransferDst:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTransfer;
-        accessPattern.accessMask = vk::AccessFlagBits::eTransferWrite;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Transfer;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTransfer;
+        access_pattern.access_mask = vk::AccessFlagBits::eTransferWrite;
+        access_pattern.queue_family_type = QueueFamilyTypes::Transfer;
       }break;
       case BufferUsageTypes::TransferSrc:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eTransfer;
-        accessPattern.accessMask = vk::AccessFlagBits::eTransferRead;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Transfer;
+        access_pattern.stage = vk::PipelineStageFlagBits::eTransfer;
+        access_pattern.access_mask = vk::AccessFlagBits::eTransferRead;
+        access_pattern.queue_family_type = QueueFamilyTypes::Transfer;
       }break;
       case BufferUsageTypes::DrawIndirect:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eDrawIndirect;
-        accessPattern.accessMask = vk::AccessFlagBits::eIndirectCommandRead;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Graphics;
+        access_pattern.stage = vk::PipelineStageFlagBits::eDrawIndirect;
+        access_pattern.access_mask = vk::AccessFlagBits::eIndirectCommandRead;
+        access_pattern.queue_family_type = QueueFamilyTypes::Graphics;
       }break;
       case BufferUsageTypes::DispatchIndirect:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eDrawIndirect;
-        accessPattern.accessMask = vk::AccessFlagBits::eIndirectCommandRead;
-        accessPattern.queueFamilyType = QueueFamilyTypes::Compute;
+        access_pattern.stage = vk::PipelineStageFlagBits::eDrawIndirect;
+        access_pattern.access_mask = vk::AccessFlagBits::eIndirectCommandRead;
+        access_pattern.queue_family_type = QueueFamilyTypes::Compute;
       }break;
       case BufferUsageTypes::None:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.queueFamilyType = QueueFamilyTypes::Undefined;
+        access_pattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.queue_family_type = QueueFamilyTypes::Undefined;
       }break;
       case BufferUsageTypes::Unknown:
       {
-        accessPattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
-        accessPattern.accessMask = vk::AccessFlags();
-        accessPattern.queueFamilyType = QueueFamilyTypes::Undefined;
+        access_pattern.stage = vk::PipelineStageFlagBits::eBottomOfPipe;
+        access_pattern.access_mask = vk::AccessFlags();
+        access_pattern.queue_family_type = QueueFamilyTypes::Undefined;
       }break;
     };
-    return accessPattern;
+    return access_pattern;
   }
 
-  static bool IsBufferBarrierNeeded(BufferUsageTypes srcUsageType, BufferUsageTypes dstUsageType)
+  static bool IsBufferBarrierNeeded(BufferUsageTypes src_usage_type, BufferUsageTypes dst_usage_type)
   {
     //could be smarter
     return true;

@@ -5,41 +5,41 @@ public:
   {
     this->core = _core;
 
-    imguiContext = ImGui::CreateContext();
-    ImGuiIO& imGuiIO = ImGui::GetIO();
-    imGuiIO.BackendFlags |= ImGuiBackendFlags_HasMouseCursors;
-    imGuiIO.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;       // Enable Keyboard Controls
+    imgui_context = ImGui::CreateContext();
+    ImGuiIO& im_gui_io = ImGui::GetIO();
+    im_gui_io.BackendFlags |= ImGuiBackendFlags_HasMouseCursors;
+    im_gui_io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;       // Enable Keyboard Controls
     //io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
-    imGuiIO.ConfigFlags |= ImGuiConfigFlags_IsSRGB;
-    imGuiIO.ConfigWindowsResizeFromEdges = true;
+    im_gui_io.ConfigFlags |= ImGuiConfigFlags_IsSRGB;
+    im_gui_io.ConfigWindowsResizeFromEdges = true;
     //imGuiIO.ConfigFlags |= ImGuiConfigFlags_;
     //imGuiIO.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     // TODO: Set optional io.ConfigFlags values, e.g. 'io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard' to enable keyboard controls.
     // TODO: Fill optional fields of the io structure later.
     // TODO: Load TTF/OTF fonts if you don't want to use the default font.
-    glfwSetScrollCallback(window, [](GLFWwindow* window, double xOffset, double yOffset)
+    glfwSetScrollCallback(window, [](GLFWwindow* window, double x_offset, double y_offset)
     {
-      ImGui::GetIO().MouseWheel = float(yOffset);
-      ImGui::GetIO().MouseWheelH = float(xOffset);
+      ImGui::GetIO().MouseWheel = float(y_offset);
+      ImGui::GetIO().MouseWheelH = float(x_offset);
     });
     SetupStyle();
     ImFontConfig config;
     config.OversampleH = 4;
     config.OversampleV = 4;
     //imGuiIO.Fonts->AddFontFromFileTTF("../data/Fonts/DroidSansMono.ttf", 18.0f, &config);
-    imGuiIO.Fonts->AddFontFromFileTTF("../data/Fonts/Ruda-Bold.ttf", 15.0f, &config);
+    im_gui_io.Fonts->AddFontFromFileTTF("../data/Fonts/Ruda-Bold.ttf", 15.0f, &config);
 
     LoadImguiFont();
 
-    imageSpaceSampler.reset(new legit::Sampler(core->GetLogicalDevice(), vk::SamplerAddressMode::eClampToEdge, vk::Filter::eLinear, vk::SamplerMipmapMode::eNearest));
+    image_space_sampler.reset(new legit::Sampler(core->GetLogicalDevice(), vk::SamplerAddressMode::eClampToEdge, vk::Filter::eLinear, vk::SamplerMipmapMode::eNearest));
     ReloadShaders();
 
-    glfwSetWindowUserPointer(window, &(this->inputState));
+    glfwSetWindowUserPointer(window, &(this->input_state));
     InitCallbacks(window);
   }
   ~ImGuiRenderer()
   {
-    ImGui::DestroyContext(imguiContext);
+    ImGui::DestroyContext(imgui_context);
   }
 
   void SetupStyle()
@@ -195,42 +195,42 @@ public:
     style->Colors[ImGuiCol_ModalWindowDarkening] = ImVec4(1.00f, 0.98f, 0.95f, 0.73f);*/
   }
 
-  void RecreateSwapchainResources(vk::Extent2D viewportExtent, size_t inFlightFramesCount)
+  void RecreateSwapchainResources(vk::Extent2D viewport_extent, size_t in_flight_frames_count)
   {
-    this->viewportExtent = viewportExtent;
-    frameResources.clear();
+    this->viewport_extent = viewport_extent;
+    frame_resources.clear();
 
-    frameResources.resize(inFlightFramesCount);
+    frame_resources.resize(in_flight_frames_count);
 
-    for (size_t frameIndex = 0; frameIndex < inFlightFramesCount; frameIndex++)
+    for (size_t frame_index = 0; frame_index < in_flight_frames_count; frame_index++)
     {
-      frameResources[frameIndex].reset(new FrameResources(core, 150000, 150000));
+      frame_resources[frame_index].reset(new FrameResources(core, 150000, 150000));
     }
   }
 
-  void RenderFrame(const legit::InFlightQueue::FrameInfo &frameInfo, GLFWwindow *window, ImDrawData* drawData)
+  void RenderFrame(const legit::InFlightQueue::FrameInfo &frame_info, GLFWwindow *window, ImDrawData* draw_data)
   {
-    auto frameResources = this->frameResources[frameInfo.frameIndex].get();
-    assert(frameResources);
+    auto frame_resources = this->frame_resources[frame_info.frame_index].get();
+    assert(frame_resources);
 
-    UploadBuffers(frameResources->imGuiVertexBuffer.get(), frameResources->imGuiIndexBuffer.get(), drawData);
-    auto vertexBuffer = frameResources->imGuiVertexBuffer->GetHandle();
-    auto indexBuffer = frameResources->imGuiIndexBuffer->GetHandle();
+    UploadBuffers(frame_resources->im_gui_vertex_buffer.get(), frame_resources->im_gui_index_buffer.get(), draw_data);
+    auto vertex_buffer = frame_resources->im_gui_vertex_buffer->GetHandle();
+    auto index_buffer = frame_resources->im_gui_index_buffer->GetHandle();
     core->GetRenderGraph()->AddPass(
       legit::RenderGraph::RenderPassDesc()
-        .SetColorAttachments({ frameInfo.swapchainImageViewProxyId }, vk::AttachmentLoadOp::eLoad)
-        .SetRenderAreaExtent(viewportExtent)
-        .SetProfilerInfo(legit::Colors::peterRiver, "ImGuiPass")
-        .SetRecordFunc([this, frameInfo, drawData, vertexBuffer, indexBuffer](legit::RenderGraph::RenderPassContext passContext)
+        .SetColorAttachments({ frame_info.swapchain_image_view_proxy_id }, vk::AttachmentLoadOp::eLoad)
+        .SetRenderAreaExtent(viewport_extent)
+        .SetProfilerInfo(legit::Colors::peter_river, "ImGuiPass")
+        .SetRecordFunc([this, frame_info, draw_data, vertex_buffer, index_buffer](legit::RenderGraph::RenderPassContext pass_context)
     {
-      auto pipeineInfo = this->core->GetPipelineCache()->BindGraphicsPipeline(
-        passContext.GetCommandBuffer(), 
-        passContext.GetRenderPass()->GetHandle(), 
+      auto pipeine_info = this->core->GetPipelineCache()->BindGraphicsPipeline(
+        pass_context.GetCommandBuffer(), 
+        pass_context.GetRenderPass()->GetHandle(), 
         legit::DepthSettings::Disabled(), 
         { legit::BlendSettings::AlphaBlend() }, 
         GetImGuiVertexDeclaration(), 
         vk::PrimitiveTopology::eTriangleList, 
-        imGuiShader.program.get());
+        im_gui_shader.program.get());
       {
         /*glm::vec2 tileSize(0.1f, 0.1f);
         glm::vec2 tilePadding(0.02f, 0.02f);
@@ -266,46 +266,46 @@ public:
             currMin.y += tileSize.y + tilePadding.y;
           }
         }*/
-        const legit::DescriptorSetLayoutKey *shaderDataSetInfo = imGuiShader.program->GetSetInfo(ShaderDataSetIndex);
-        auto shaderData = frameInfo.memoryPool->BeginSet(shaderDataSetInfo);
+        const legit::DescriptorSetLayoutKey *shader_data_set_info = im_gui_shader.program->GetSetInfo(shader_data_set_index);
+        auto shader_data = frame_info.memory_pool->BeginSet(shader_data_set_info);
         {
-          auto shaderDataBuffer = frameInfo.memoryPool->GetUniformBufferData<ImGuiShader::ImGuiShaderData>("ImGuiShaderData");
-          shaderDataBuffer->projMatrix = glm::ortho(0.0f, float(viewportExtent.width), 0.0f, float(viewportExtent.height));
+          auto shader_data_buffer = frame_info.memory_pool->GetUniformBufferData<ImGuiShader::ImGuiShaderData>("ImGuiShaderData");
+          shader_data_buffer->proj_matrix = glm::ortho(0.0f, float(viewport_extent.width), 0.0f, float(viewport_extent.height));
         }
-        frameInfo.memoryPool->EndSet();
+        frame_info.memory_pool->EndSet();
 
-        auto shaderDataSet = this->core->GetDescriptorSetCache()->GetDescriptorSet(*shaderDataSetInfo, shaderData.uniformBufferBindings, {}, {});
+        auto shader_data_set = this->core->GetDescriptorSetCache()->GetDescriptorSet(*shader_data_set_info, shader_data.uniform_buffer_bindings, {}, {});
 
-        const legit::DescriptorSetLayoutKey *drawCallSetInfo = imGuiShader.program->GetSetInfo(DrawCallDataSetIndex);
+        const legit::DescriptorSetLayoutKey *draw_call_set_info = im_gui_shader.program->GetSetInfo(draw_call_data_set_index);
         
-        uint32_t listIndexOffset = 0;
-        uint32_t listVertexOffset = 0;
-        for (int cmdListIndex = 0; cmdListIndex < drawData->CmdListsCount; cmdListIndex++)
+        uint32_t list_index_offset = 0;
+        uint32_t list_vertex_offset = 0;
+        for (int cmd_list_index = 0; cmd_list_index < draw_data->CmdListsCount; cmd_list_index++)
         {
-          const ImDrawList* cmdList = drawData->CmdLists[cmdListIndex];
-          const ImDrawVert* vertexBufferData = cmdList->VtxBuffer.Data;  // vertex buffer generated by Dear ImGui
-          const ImDrawIdx* indexBufferData = cmdList->IdxBuffer.Data;   // index buffer generated by Dear ImGui
+          const ImDrawList* cmd_list = draw_data->CmdLists[cmd_list_index];
+          const ImDrawVert* vertex_buffer_data = cmd_list->VtxBuffer.Data;  // vertex buffer generated by Dear ImGui
+          const ImDrawIdx* index_buffer_data = cmd_list->IdxBuffer.Data;   // index buffer generated by Dear ImGui
 
-          for (int cmdIndex = 0; cmdIndex < cmdList->CmdBuffer.Size; cmdIndex++)
+          for (int cmd_index = 0; cmd_index < cmd_list->CmdBuffer.Size; cmd_index++)
           {
-            const ImDrawCmd* drawCmd = &cmdList->CmdBuffer[cmdIndex];
-            if (drawCmd->UserCallback)
+            const ImDrawCmd* draw_cmd = &cmd_list->CmdBuffer[cmd_index];
+            if (draw_cmd->UserCallback)
             {
-              drawCmd->UserCallback(cmdList, drawCmd);
+              draw_cmd->UserCallback(cmd_list, draw_cmd);
             }
             else
             {
               // The texture for the draw call is specified by pcmd->TextureId.
               // The vast majority of draw calls will use the Dear ImGui texture atlas, which value you have set yourself during initialization.
 
-              legit::ImageView *texImageView = (legit::ImageView *)drawCmd->GetTexID();
-              legit::ImageSamplerBinding texBinding = drawCallSetInfo->MakeImageSamplerBinding("tex", texImageView, imageSpaceSampler.get());
+              legit::ImageView *tex_image_view = (legit::ImageView *)draw_cmd->GetTexID();
+              legit::ImageSamplerBinding tex_binding = draw_call_set_info->MakeImageSamplerBinding("tex", tex_image_view, image_space_sampler.get());
 
-              auto drawCallSet = this->core->GetDescriptorSetCache()->GetDescriptorSet(*drawCallSetInfo, {}, {}, { texBinding });
+              auto draw_call_set = this->core->GetDescriptorSetCache()->GetDescriptorSet(*draw_call_set_info, {}, {}, { tex_binding });
 
-              passContext.GetCommandBuffer().bindDescriptorSets(vk::PipelineBindPoint::eGraphics, pipeineInfo.pipelineLayout, ShaderDataSetIndex,
-                { shaderDataSet, drawCallSet },
-                { shaderData.dynamicOffset });
+              pass_context.GetCommandBuffer().bindDescriptorSets(vk::PipelineBindPoint::eGraphics, pipeine_info.pipeline_layout, shader_data_set_index,
+                { shader_data_set, draw_call_set },
+                { shader_data.dynamic_offset });
 
 
               // We are using scissoring to clip some objects. All low-level graphics API should supports it.
@@ -323,13 +323,13 @@ public:
               // By default the indices ImDrawIdx are 16-bits, you can change them to 32-bits in imconfig.h if your engine doesn't support 16-bits indices.
               //MyEngineDrawIndexedTriangles(pcmd->ElemCount, sizeof(ImDrawIdx) == 2 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT, idx_buffer, vtx_buffer);
 
-              passContext.GetCommandBuffer().bindVertexBuffers(0, { vertexBuffer }, { 0 });
-              passContext.GetCommandBuffer().bindIndexBuffer(indexBuffer, 0, sizeof(ImDrawIdx) == 2 ? vk::IndexType::eUint16 : vk::IndexType::eUint32);
-              passContext.GetCommandBuffer().drawIndexed(drawCmd->ElemCount, 1, listIndexOffset + drawCmd->IdxOffset, listVertexOffset + drawCmd->VtxOffset, 0);
+              pass_context.GetCommandBuffer().bindVertexBuffers(0, { vertex_buffer }, { 0 });
+              pass_context.GetCommandBuffer().bindIndexBuffer(index_buffer, 0, sizeof(ImDrawIdx) == 2 ? vk::IndexType::eUint16 : vk::IndexType::eUint32);
+              pass_context.GetCommandBuffer().drawIndexed(draw_cmd->ElemCount, 1, list_index_offset + draw_cmd->IdxOffset, list_vertex_offset + draw_cmd->VtxOffset, 0);
             }
           }
-          listIndexOffset += cmdList->IdxBuffer.Size;
-          listVertexOffset += cmdList->VtxBuffer.Size;
+          list_index_offset += cmd_list->IdxBuffer.Size;
+          list_vertex_offset += cmd_list->VtxBuffer.Size;
         }
       }
     }));
@@ -337,27 +337,27 @@ public:
 
   void ProcessInput(GLFWwindow *window)
   {
-    bool isWindowFocused = glfwGetWindowAttrib(window, GLFW_FOCUSED);
+    bool is_window_focused = glfwGetWindowAttrib(window, GLFW_FOCUSED);
 
-    auto &imguiIO = ImGui::GetIO();
+    auto &imgui_io = ImGui::GetIO();
 
-    glm::f64vec2 mousePos;
-    glfwGetCursorPos(window, &mousePos.x, &mousePos.y);
+    glm::f64vec2 mouse_pos;
+    glfwGetCursorPos(window, &mouse_pos.x, &mouse_pos.y);
 
-    imguiIO.MousePos = ImVec2(float(mousePos.x), float(mousePos.y));             // set the mouse position
+    imgui_io.MousePos = ImVec2(float(mouse_pos.x), float(mouse_pos.y));             // set the mouse position
 
     //imguiIO.MouseWheel = inputState.mouseWheel;
     //inputState.mouseWheel = 0.0f;
 
     // Setup time step
-    double currTime = glfwGetTime();
-    imguiIO.DeltaTime = inputState.lastUpdateTime > 0.0 ? (float)(currTime - inputState.lastUpdateTime) : (float)(1.0f / 60.0f);
-    inputState.lastUpdateTime = currTime;
+    double curr_time = glfwGetTime();
+    imgui_io.DeltaTime = input_state.last_update_time > 0.0 ? (float)(curr_time - input_state.last_update_time) : (float)(1.0f / 60.0f);
+    input_state.last_update_time = curr_time;
     
-    imguiIO.AddKeyEvent(ImGuiMod_Ctrl,  (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS) || (glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS));
-    imguiIO.AddKeyEvent(ImGuiMod_Shift, (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT)   == GLFW_PRESS) || (glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT)   == GLFW_PRESS));
-    imguiIO.AddKeyEvent(ImGuiMod_Alt,   (glfwGetKey(window, GLFW_KEY_LEFT_ALT)     == GLFW_PRESS) || (glfwGetKey(window, GLFW_KEY_RIGHT_ALT)     == GLFW_PRESS));
-    imguiIO.AddKeyEvent(ImGuiMod_Super, (glfwGetKey(window, GLFW_KEY_LEFT_SUPER)   == GLFW_PRESS) || (glfwGetKey(window, GLFW_KEY_RIGHT_SUPER)   == GLFW_PRESS));
+    imgui_io.AddKeyEvent(ImGuiMod_Ctrl,  (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS) || (glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS));
+    imgui_io.AddKeyEvent(ImGuiMod_Shift, (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT)   == GLFW_PRESS) || (glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT)   == GLFW_PRESS));
+    imgui_io.AddKeyEvent(ImGuiMod_Alt,   (glfwGetKey(window, GLFW_KEY_LEFT_ALT)     == GLFW_PRESS) || (glfwGetKey(window, GLFW_KEY_RIGHT_ALT)     == GLFW_PRESS));
+    imgui_io.AddKeyEvent(ImGuiMod_Super, (glfwGetKey(window, GLFW_KEY_LEFT_SUPER)   == GLFW_PRESS) || (glfwGetKey(window, GLFW_KEY_RIGHT_SUPER)   == GLFW_PRESS));
     /*for (int i = 0; i < 3; i++)
     {
       imguiIO.MouseDown[i] = inputState.mouseButtonsPressed[i] || glfwGetMouseButton(window, i) != 0;    // If a mouse press event came, always pass it as "mouse held this frame", so we don't miss click-release events that are shorter than 1 frame.
@@ -365,19 +365,19 @@ public:
     }*/
 
     // Hide OS mouse cursor if ImGui is drawing it
-    glfwSetInputMode(window, GLFW_CURSOR, imguiIO.MouseDrawCursor ? GLFW_CURSOR_HIDDEN : GLFW_CURSOR_NORMAL);
+    glfwSetInputMode(window, GLFW_CURSOR, imgui_io.MouseDrawCursor ? GLFW_CURSOR_HIDDEN : GLFW_CURSOR_NORMAL);
   }
   void ReloadShaders()
   {
-    imGuiShader.vertex.reset(new legit::Shader(core->GetLogicalDevice(), "../data/Shaders/spirv/ImGui/ImGui.vert.spv"));
-    imGuiShader.fragment.reset(new legit::Shader(core->GetLogicalDevice(), "../data/Shaders/spirv/ImGui/ImGui.frag.spv"));
-    imGuiShader.program.reset(new legit::ShaderProgram(imGuiShader.vertex.get(), imGuiShader.fragment.get()));
+    im_gui_shader.vertex.reset(new legit::Shader(core->GetLogicalDevice(), "../data/Shaders/spirv/ImGui/ImGui.vert.spv"));
+    im_gui_shader.fragment.reset(new legit::Shader(core->GetLogicalDevice(), "../data/Shaders/spirv/ImGui/ImGui.frag.spv"));
+    im_gui_shader.program.reset(new legit::ShaderProgram(im_gui_shader.vertex.get(), im_gui_shader.fragment.get()));
   }
 private:
   //from https://github.com/ocornut/imgui/blob/02af06ea5f57696b93f0dfe77a9e2525522ba76e/backends/imgui_impl_glfw.cpp
-  static ImGuiKey GetImGuiKey(int glfwKey)
+  static ImGuiKey GetImGuiKey(int glfw_key)
   {
-    switch (glfwKey)
+    switch (glfw_key)
     {
         case GLFW_KEY_TAB: return ImGuiKey_Tab;
         case GLFW_KEY_LEFT: return ImGuiKey_LeftArrow;
@@ -504,7 +504,7 @@ private:
 
   void InitCallbacks(GLFWwindow *window)
   {
-    ImGuiIO& imguiIO = ImGui::GetIO();
+    ImGuiIO& imgui_io = ImGui::GetIO();
     /*imguiIO.SetClipboardTextFn = [this]() {};
     imguiIO.GetClipboardTextFn = GetClipboardText;*/
 /*#ifdef _WIN32
@@ -518,11 +518,11 @@ private:
 
   static void KeyCallback(GLFWwindow* window, int key, int, int action, int mods)
   {
-    InputState *inputState = (InputState*)glfwGetWindowUserPointer(window);
+    InputState *input_state = (InputState*)glfwGetWindowUserPointer(window);
 
-    ImGuiIO& imguiIO = ImGui::GetIO();
-    bool isDown = (action != GLFW_RELEASE);
-    imguiIO.AddKeyEvent(GetImGuiKey(key), action != GLFW_RELEASE);
+    ImGuiIO& imgui_io = ImGui::GetIO();
+    bool is_down = (action != GLFW_RELEASE);
+    imgui_io.AddKeyEvent(GetImGuiKey(key), action != GLFW_RELEASE);
 
     (void)mods; // Modifiers are not reliable across systems
 
@@ -530,31 +530,31 @@ private:
 
   static void CharCallback(GLFWwindow* window, unsigned int c)
   {
-    InputState *inputState = (InputState*)glfwGetWindowUserPointer(window);
+    InputState *input_state = (InputState*)glfwGetWindowUserPointer(window);
 
-    ImGuiIO& imguiIO = ImGui::GetIO();
+    ImGuiIO& imgui_io = ImGui::GetIO();
     if (c > 0 && c < 0x10000)
-      imguiIO.AddInputCharacter((unsigned short)c);
+      imgui_io.AddInputCharacter((unsigned short)c);
   }
 
   static void MouseButtonCallback(GLFWwindow *window, int button, int action, int /*mods*/)
   {
-    InputState *inputState = (InputState*)glfwGetWindowUserPointer(window);
+    InputState *input_state = (InputState*)glfwGetWindowUserPointer(window);
 
-    ImGuiIO& imguiIO = ImGui::GetIO();
+    ImGuiIO& imgui_io = ImGui::GetIO();
     if (button < 512)
     {
-      imguiIO.MouseDown[button] = (action != GLFW_RELEASE);
+      imgui_io.MouseDown[button] = (action != GLFW_RELEASE);
     }
   }
 
-  static void ScrollCallback(GLFWwindow *window, double xOffset, double yOffset)
+  static void ScrollCallback(GLFWwindow *window, double x_offset, double y_offset)
   {
-    InputState *inputState = (InputState*)glfwGetWindowUserPointer(window);
+    InputState *input_state = (InputState*)glfwGetWindowUserPointer(window);
 
-    ImGuiIO& imguiIO = ImGui::GetIO();
-    imguiIO.MouseWheel += float(yOffset);
-    imguiIO.MouseWheelH += float(xOffset);
+    ImGuiIO& imgui_io = ImGui::GetIO();
+    imgui_io.MouseWheel += float(y_offset);
+    imgui_io.MouseWheelH += float(x_offset);
   }
 
   /*static const char* GetClipboardText()
@@ -567,31 +567,31 @@ private:
     glfwSetClipboardString(g_Window, text);
   }*/
 
-  void UploadBuffers(legit::Buffer *vertexBuffer, legit::Buffer *indexBuffer, ImDrawData* drawData)
+  void UploadBuffers(legit::Buffer *vertex_buffer, legit::Buffer *index_buffer, ImDrawData* draw_data)
   {
-    ImDrawVert *vertBufMemory = (ImDrawVert*)vertexBuffer->Map();
-    ImDrawIdx *indexBufMemory = (ImDrawIdx*)indexBuffer->Map();
+    ImDrawVert *vert_buf_memory = (ImDrawVert*)vertex_buffer->Map();
+    ImDrawIdx *index_buf_memory = (ImDrawIdx*)index_buffer->Map();
 
-    for (int cmdListIndex = 0; cmdListIndex < drawData->CmdListsCount; cmdListIndex++)
+    for (int cmd_list_index = 0; cmd_list_index < draw_data->CmdListsCount; cmd_list_index++)
     {
-      const ImDrawList* cmdList = drawData->CmdLists[cmdListIndex];
+      const ImDrawList* cmd_list = draw_data->CmdLists[cmd_list_index];
 
-      memcpy(vertBufMemory, cmdList->VtxBuffer.Data, cmdList->VtxBuffer.Size * sizeof(ImDrawVert));
-      memcpy(indexBufMemory, cmdList->IdxBuffer.Data, cmdList->IdxBuffer.Size * sizeof(ImDrawIdx));
+      memcpy(vert_buf_memory, cmd_list->VtxBuffer.Data, cmd_list->VtxBuffer.Size * sizeof(ImDrawVert));
+      memcpy(index_buf_memory, cmd_list->IdxBuffer.Data, cmd_list->IdxBuffer.Size * sizeof(ImDrawIdx));
 
-      vertBufMemory += cmdList->VtxBuffer.Size;
-      indexBufMemory += cmdList->IdxBuffer.Size;
+      vert_buf_memory += cmd_list->VtxBuffer.Size;
+      index_buf_memory += cmd_list->IdxBuffer.Size;
     }
-    indexBuffer->Unmap();
-    vertexBuffer->Unmap();
+    index_buffer->Unmap();
+    vertex_buffer->Unmap();
   }
 
   struct InputState
   {
-    float mouseWheel = 0.0f;
-    double lastUpdateTime = 0.0;
-    bool mouseButtonsPressed[3] = { 0 };
-  }inputState;
+    float mouse_wheel = 0.0f;
+    double last_update_time = 0.0;
+    bool mouse_buttons_pressed[3] = { 0 };
+  }input_state;
   #pragma pack(push, 1)
   struct ImGuiVertex
   {
@@ -602,47 +602,47 @@ private:
   #pragma pack(pop)
   struct FrameResources
   {
-    FrameResources(legit::Core *core, size_t maxVerticesCount, size_t maxIndicesCount)
+    FrameResources(legit::Core *core, size_t max_vertices_count, size_t max_indices_count)
     {
-      imGuiIndexBuffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(core->GetPhysicalDevice(), core->GetLogicalDevice(), sizeof(glm::uint32_t) * maxIndicesCount, vk::BufferUsageFlagBits::eIndexBuffer, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
-      imGuiVertexBuffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(core->GetPhysicalDevice(), core->GetLogicalDevice(), sizeof(ImGuiVertex) * maxVerticesCount, vk::BufferUsageFlagBits::eVertexBuffer, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
+      im_gui_index_buffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(core->GetPhysicalDevice(), core->GetLogicalDevice(), sizeof(glm::uint32_t) * max_indices_count, vk::BufferUsageFlagBits::eIndexBuffer, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
+      im_gui_vertex_buffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(core->GetPhysicalDevice(), core->GetLogicalDevice(), sizeof(ImGuiVertex) * max_vertices_count, vk::BufferUsageFlagBits::eVertexBuffer, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
     }
 
-    std::unique_ptr<legit::Buffer> imGuiIndexBuffer;
-    std::unique_ptr<legit::Buffer> imGuiVertexBuffer;
+    std::unique_ptr<legit::Buffer> im_gui_index_buffer;
+    std::unique_ptr<legit::Buffer> im_gui_vertex_buffer;
   };
-  std::vector<std::unique_ptr<FrameResources> > frameResources;
+  std::vector<std::unique_ptr<FrameResources> > frame_resources;
 
   void LoadImguiFont()
   {
-    ImGuiIO& imGuiIO = ImGui::GetIO();
+    ImGuiIO& im_gui_io = ImGui::GetIO();
 
     int width, height;
     unsigned char* pixels = nullptr;
-    imGuiIO.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
+    im_gui_io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
 
-    auto texelData = legit::CreateSimpleImageTexelData(pixels, width, height);
-    auto fontCreateDesc = legit::Image::CreateInfo2d(texelData.baseSize, uint32_t(texelData.mips.size()), 1, texelData.format, vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst);
+    auto texel_data = legit::CreateSimpleImageTexelData(pixels, width, height);
+    auto font_create_desc = legit::Image::CreateInfo2d(texel_data.base_size, uint32_t(texel_data.mips.size()), 1, texel_data.format, vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst);
 
-    this->fontImage = std::unique_ptr<legit::Image>(new legit::Image(core->GetPhysicalDevice(), core->GetLogicalDevice(), fontCreateDesc));
-    legit::LoadTexelData(core, &texelData, fontImage->GetImageData());
-    this->fontImageView = std::unique_ptr<legit::ImageView>(new legit::ImageView(core->GetLogicalDevice(), fontImage->GetImageData(), 0, fontImage->GetImageData()->GetMipsCount(), 0, 1));
+    this->font_image = std::unique_ptr<legit::Image>(new legit::Image(core->GetPhysicalDevice(), core->GetLogicalDevice(), font_create_desc));
+    legit::LoadTexelData(core, &texel_data, font_image->GetImageData());
+    this->font_image_view = std::unique_ptr<legit::ImageView>(new legit::ImageView(core->GetLogicalDevice(), font_image->GetImageData(), 0, font_image->GetImageData()->GetMipsCount(), 0, 1));
 
-    imGuiIO.Fonts->TexID = (void*)fontImageView.get();
+    im_gui_io.Fonts->TexID = (void*)font_image_view.get();
   }
 
-  const static uint32_t ShaderDataSetIndex = 0;
-  const static uint32_t DrawCallDataSetIndex = 1;
+  const static uint32_t shader_data_set_index = 0;
+  const static uint32_t draw_call_data_set_index = 1;
 
   static legit::VertexDeclaration GetImGuiVertexDeclaration()
   {
-    legit::VertexDeclaration vertexDecl;
-    vertexDecl.AddVertexInputBinding(0, sizeof(ImDrawVert));
-    vertexDecl.AddVertexAttribute(0, offsetof(ImDrawVert, pos), legit::VertexDeclaration::AttribTypes::vec2, 0);
-    vertexDecl.AddVertexAttribute(0, offsetof(ImDrawVert, uv), legit::VertexDeclaration::AttribTypes::vec2, 1);
-    vertexDecl.AddVertexAttribute(0, offsetof(ImDrawVert, col), legit::VertexDeclaration::AttribTypes::color32, 2);
+    legit::VertexDeclaration vertex_decl;
+    vertex_decl.AddVertexInputBinding(0, sizeof(ImDrawVert));
+    vertex_decl.AddVertexAttribute(0, offsetof(ImDrawVert, pos), legit::VertexDeclaration::AttribTypes::vec2, 0);
+    vertex_decl.AddVertexAttribute(0, offsetof(ImDrawVert, uv), legit::VertexDeclaration::AttribTypes::vec2, 1);
+    vertex_decl.AddVertexAttribute(0, offsetof(ImDrawVert, col), legit::VertexDeclaration::AttribTypes::color32, 2);
 
-    return vertexDecl;
+    return vertex_decl;
   }
 
   struct ImGuiShader
@@ -650,21 +650,21 @@ private:
     #pragma pack(push, 1)
     struct ImGuiShaderData
     {
-      glm::mat4 projMatrix;
+      glm::mat4 proj_matrix;
     };
     #pragma pack(pop)
 
     std::unique_ptr<legit::Shader> vertex;
     std::unique_ptr<legit::Shader> fragment;
     std::unique_ptr<legit::ShaderProgram> program;
-  } imGuiShader;
+  } im_gui_shader;
 
-  vk::Extent2D viewportExtent;
+  vk::Extent2D viewport_extent;
 
-  std::unique_ptr<legit::ImageView> fontImageView;
-  std::unique_ptr<legit::Image> fontImage;
+  std::unique_ptr<legit::ImageView> font_image_view;
+  std::unique_ptr<legit::Image> font_image;
 
-  std::unique_ptr<legit::Sampler> imageSpaceSampler;
-  ImGuiContext *imguiContext;
+  std::unique_ptr<legit::Sampler> image_space_sampler;
+  ImGuiContext *imgui_context;
   legit::Core *core;
 };

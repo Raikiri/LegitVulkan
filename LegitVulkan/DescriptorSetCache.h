@@ -2,487 +2,487 @@ namespace legit
 {
   struct DescriptorSetBindings
   {
-    std::vector<UniformBufferBinding> uniformBufferBindings;
-    std::vector<ImageSamplerBinding> imageSamplerBindings;
-    std::vector<TextureBinding> textureBindings;
-    std::vector<SamplerBinding> samplerBindings;
-    std::vector<StorageBufferBinding> storageBufferBindings;
-    std::vector<StorageImageBinding> storageImageBindings;
-    std::vector<AccelerationStructureBinding> accelerationStructureBindings;
+    std::vector<UniformBufferBinding> uniform_buffer_bindings;
+    std::vector<ImageSamplerBinding> image_sampler_bindings;
+    std::vector<TextureBinding> texture_bindings;
+    std::vector<SamplerBinding> sampler_bindings;
+    std::vector<StorageBufferBinding> storage_buffer_bindings;
+    std::vector<StorageImageBinding> storage_image_bindings;
+    std::vector<AccelerationStructureBinding> acceleration_structure_bindings;
 
-    DescriptorSetBindings &SetUniformBufferBindings(std::vector<UniformBufferBinding> uniformBufferBindings)
+    DescriptorSetBindings &SetUniformBufferBindings(std::vector<UniformBufferBinding> uniform_buffer_bindings)
     {
-      this->uniformBufferBindings = uniformBufferBindings;
+      this->uniform_buffer_bindings = uniform_buffer_bindings;
       return *this;
     }
-    DescriptorSetBindings &SetImageSamplerBindings(std::vector<ImageSamplerBinding> imageSamplerBindings)
+    DescriptorSetBindings &SetImageSamplerBindings(std::vector<ImageSamplerBinding> image_sampler_bindings)
     {
-      this->imageSamplerBindings = imageSamplerBindings;
+      this->image_sampler_bindings = image_sampler_bindings;
       return *this;
     }
-    DescriptorSetBindings &SetTextureBindings(std::vector<TextureBinding> textureBindings)
+    DescriptorSetBindings &SetTextureBindings(std::vector<TextureBinding> texture_bindings)
     {
-      this->textureBindings = textureBindings;
+      this->texture_bindings = texture_bindings;
       return *this;
     }
-    DescriptorSetBindings &SetSamplerBindings(std::vector<SamplerBinding> samplerBindings)
+    DescriptorSetBindings &SetSamplerBindings(std::vector<SamplerBinding> sampler_bindings)
     {
-      this->samplerBindings = samplerBindings;
+      this->sampler_bindings = sampler_bindings;
       return *this;
     }
-    DescriptorSetBindings &SetStorageBufferBindings(std::vector<StorageBufferBinding> storageBufferBindings)
+    DescriptorSetBindings &SetStorageBufferBindings(std::vector<StorageBufferBinding> storage_buffer_bindings)
     {
-      this->storageBufferBindings = storageBufferBindings;
+      this->storage_buffer_bindings = storage_buffer_bindings;
       return *this;
     }
-    DescriptorSetBindings &SetStorageImageBindings(std::vector<StorageImageBinding> storageImageBindings)
+    DescriptorSetBindings &SetStorageImageBindings(std::vector<StorageImageBinding> storage_image_bindings)
     {
-      this->storageImageBindings = storageImageBindings;
+      this->storage_image_bindings = storage_image_bindings;
       return *this;
     }
-    DescriptorSetBindings &SetAccelerationStructureBindings(std::vector<AccelerationStructureBinding> accelerationStructureBindings)
+    DescriptorSetBindings &SetAccelerationStructureBindings(std::vector<AccelerationStructureBinding> acceleration_structure_bindings)
     {
-      this->accelerationStructureBindings = accelerationStructureBindings;
+      this->acceleration_structure_bindings = acceleration_structure_bindings;
       return *this;
     }
   };
   class DescriptorSetCache
   {
   public:
-    DescriptorSetCache(vk::Device _logicalDevice, bool enableRaytracing) :
-      logicalDevice(_logicalDevice)
+    DescriptorSetCache(vk::Device _logicalDevice, bool enable_raytracing) :
+      logical_device(_logicalDevice)
     {
-      std::vector<vk::DescriptorPoolSize> poolSizes;
-      auto uniformPoolSize = vk::DescriptorPoolSize()
+      std::vector<vk::DescriptorPoolSize> pool_sizes;
+      auto uniform_pool_size = vk::DescriptorPoolSize()
         .setDescriptorCount(1000)
         .setType(vk::DescriptorType::eUniformBufferDynamic);
-      poolSizes.push_back(uniformPoolSize);
+      pool_sizes.push_back(uniform_pool_size);
 
-      auto imageSamplerPoolSize = vk::DescriptorPoolSize()
+      auto image_sampler_pool_size = vk::DescriptorPoolSize()
         .setDescriptorCount(1000)
         .setType(vk::DescriptorType::eCombinedImageSampler);
-      poolSizes.push_back(imageSamplerPoolSize);
+      pool_sizes.push_back(image_sampler_pool_size);
 
-      auto texturePoolSize = vk::DescriptorPoolSize()
+      auto texture_pool_size = vk::DescriptorPoolSize()
         .setDescriptorCount(1000)
         .setType(vk::DescriptorType::eSampledImage);
-      poolSizes.push_back(texturePoolSize);
+      pool_sizes.push_back(texture_pool_size);
 
-      auto samplerSize = vk::DescriptorPoolSize()
+      auto sampler_size = vk::DescriptorPoolSize()
         .setDescriptorCount(1000)
         .setType(vk::DescriptorType::eSampler);
-      poolSizes.push_back(samplerSize);
+      pool_sizes.push_back(sampler_size);
 
-      auto storagePoolSize = vk::DescriptorPoolSize()
+      auto storage_pool_size = vk::DescriptorPoolSize()
         .setDescriptorCount(1000)
         .setType(vk::DescriptorType::eStorageBuffer);
-      poolSizes.push_back(storagePoolSize);
+      pool_sizes.push_back(storage_pool_size);
 
-      auto storageImagePoolSize = vk::DescriptorPoolSize()
+      auto storage_image_pool_size = vk::DescriptorPoolSize()
         .setDescriptorCount(1000)
         .setType(vk::DescriptorType::eStorageImage);
-      poolSizes.push_back(storageImagePoolSize);
+      pool_sizes.push_back(storage_image_pool_size);
 
-      if(enableRaytracing)
+      if(enable_raytracing)
       {
-        auto accelerationStructurePoolSize = vk::DescriptorPoolSize()
+        auto acceleration_structure_pool_size = vk::DescriptorPoolSize()
           .setDescriptorCount(1000)
           .setType(vk::DescriptorType::eAccelerationStructureKHR);
-        poolSizes.push_back(accelerationStructurePoolSize);
+        pool_sizes.push_back(acceleration_structure_pool_size);
       }
 
-      auto poolCreateInfo = vk::DescriptorPoolCreateInfo()
+      auto pool_create_info = vk::DescriptorPoolCreateInfo()
         .setMaxSets(1000)
-        .setPoolSizeCount(uint32_t(poolSizes.size()))
+        .setPoolSizeCount(uint32_t(pool_sizes.size()))
         .setFlags(vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet)
-        .setPPoolSizes(poolSizes.data());
-      descriptorPool = logicalDevice.createDescriptorPoolUnique(poolCreateInfo);
+        .setPPoolSizes(pool_sizes.data());
+      descriptor_pool = logical_device.createDescriptorPoolUnique(pool_create_info);
     }
-    vk::DescriptorSetLayout GetDescriptorSetLayout(const legit::DescriptorSetLayoutKey &descriptorSetLayoutKey)
+    vk::DescriptorSetLayout GetDescriptorSetLayout(const legit::DescriptorSetLayoutKey &descriptor_set_layout_key)
     {
-      auto &descriptorSetLayout = descriptorSetLayoutCache[descriptorSetLayoutKey];
+      auto &descriptor_set_layout = descriptor_set_layout_cache[descriptor_set_layout_key];
 
-      if (!descriptorSetLayout)
+      if (!descriptor_set_layout)
       {
-        std::vector<vk::DescriptorSetLayoutBinding> layoutBindings;
+        std::vector<vk::DescriptorSetLayoutBinding> layout_bindings;
 
-        std::vector<legit::DescriptorSetLayoutKey::UniformBufferId> uniformBufferIds;
-        uniformBufferIds.resize(descriptorSetLayoutKey.GetUniformBuffersCount());
-        descriptorSetLayoutKey.GetUniformBufferIds(uniformBufferIds.data());
+        std::vector<legit::DescriptorSetLayoutKey::UniformBufferId> uniform_buffer_ids;
+        uniform_buffer_ids.resize(descriptor_set_layout_key.GetUniformBuffersCount());
+        descriptor_set_layout_key.GetUniformBufferIds(uniform_buffer_ids.data());
 
-        for (auto uniformBufferId : uniformBufferIds)
+        for (auto uniform_buffer_id : uniform_buffer_ids)
         {
-          auto bufferInfo = descriptorSetLayoutKey.GetUniformBufferInfo(uniformBufferId);
-          auto bufferLayoutBinding = vk::DescriptorSetLayoutBinding()
-            .setBinding(bufferInfo.shaderBindingIndex)
+          auto buffer_info = descriptor_set_layout_key.GetUniformBufferInfo(uniform_buffer_id);
+          auto buffer_layout_binding = vk::DescriptorSetLayoutBinding()
+            .setBinding(buffer_info.shader_binding_index)
             .setDescriptorCount(1) //if this is an array of buffers
             .setDescriptorType(vk::DescriptorType::eUniformBufferDynamic)
-            .setStageFlags(bufferInfo.stageFlags);
-          layoutBindings.push_back(bufferLayoutBinding);
+            .setStageFlags(buffer_info.stage_flags);
+          layout_bindings.push_back(buffer_layout_binding);
         }
 
-        std::vector<legit::DescriptorSetLayoutKey::StorageBufferId> storageBufferIds;
-        storageBufferIds.resize(descriptorSetLayoutKey.GetStorageBuffersCount());
-        descriptorSetLayoutKey.GetStorageBufferIds(storageBufferIds.data());
+        std::vector<legit::DescriptorSetLayoutKey::StorageBufferId> storage_buffer_ids;
+        storage_buffer_ids.resize(descriptor_set_layout_key.GetStorageBuffersCount());
+        descriptor_set_layout_key.GetStorageBufferIds(storage_buffer_ids.data());
 
-        for (auto storageBufferId : storageBufferIds)
+        for (auto storage_buffer_id : storage_buffer_ids)
         {
-          auto bufferInfo = descriptorSetLayoutKey.GetStorageBufferInfo(storageBufferId);
-          auto bufferLayoutBinding = vk::DescriptorSetLayoutBinding()
-            .setBinding(bufferInfo.shaderBindingIndex)
-            .setDescriptorCount(bufferInfo.count)
+          auto buffer_info = descriptor_set_layout_key.GetStorageBufferInfo(storage_buffer_id);
+          auto buffer_layout_binding = vk::DescriptorSetLayoutBinding()
+            .setBinding(buffer_info.shader_binding_index)
+            .setDescriptorCount(buffer_info.count)
             .setDescriptorType(vk::DescriptorType::eStorageBuffer)
-            .setStageFlags(bufferInfo.stageFlags);
-          layoutBindings.push_back(bufferLayoutBinding);
+            .setStageFlags(buffer_info.stage_flags);
+          layout_bindings.push_back(buffer_layout_binding);
         }
 
-        std::vector<legit::DescriptorSetLayoutKey::ImageSamplerId> imageSamplerIds;
-        imageSamplerIds.resize(descriptorSetLayoutKey.GetImageSamplersCount());
-        descriptorSetLayoutKey.GetImageSamplerIds(imageSamplerIds.data());
+        std::vector<legit::DescriptorSetLayoutKey::ImageSamplerId> image_sampler_ids;
+        image_sampler_ids.resize(descriptor_set_layout_key.GetImageSamplersCount());
+        descriptor_set_layout_key.GetImageSamplerIds(image_sampler_ids.data());
 
-        for (auto imageSamplerId : imageSamplerIds)
+        for (auto image_sampler_id : image_sampler_ids)
         {
-          auto imageSamplerInfo = descriptorSetLayoutKey.GetImageSamplerInfo(imageSamplerId);
+          auto image_sampler_info = descriptor_set_layout_key.GetImageSamplerInfo(image_sampler_id);
 
-          auto imageSamplerLayoutBinding = vk::DescriptorSetLayoutBinding()
-            .setBinding(imageSamplerInfo.shaderBindingIndex)
+          auto image_sampler_layout_binding = vk::DescriptorSetLayoutBinding()
+            .setBinding(image_sampler_info.shader_binding_index)
             .setDescriptorCount(1) //if this is an array of image samplers
             .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
-            .setStageFlags(imageSamplerInfo.stageFlags);
-          layoutBindings.push_back(imageSamplerLayoutBinding);
+            .setStageFlags(image_sampler_info.stage_flags);
+          layout_bindings.push_back(image_sampler_layout_binding);
         }
         
-        std::vector<legit::DescriptorSetLayoutKey::TextureId> textureIds;
-        textureIds.resize(descriptorSetLayoutKey.GetTexturesCount());
-        descriptorSetLayoutKey.GetTextureIds(textureIds.data());
+        std::vector<legit::DescriptorSetLayoutKey::TextureId> texture_ids;
+        texture_ids.resize(descriptor_set_layout_key.GetTexturesCount());
+        descriptor_set_layout_key.GetTextureIds(texture_ids.data());
 
-        for (auto textureId : textureIds)
+        for (auto texture_id : texture_ids)
         {
-          auto textureInfo = descriptorSetLayoutKey.GetTextureInfo(textureId);
+          auto texture_info = descriptor_set_layout_key.GetTextureInfo(texture_id);
 
-          auto textureLayoutBinding = vk::DescriptorSetLayoutBinding()
-            .setBinding(textureInfo.shaderBindingIndex)
+          auto texture_layout_binding = vk::DescriptorSetLayoutBinding()
+            .setBinding(texture_info.shader_binding_index)
             .setDescriptorCount(1) //if this is an array of image samplers
             .setDescriptorType(vk::DescriptorType::eSampledImage)
-            .setStageFlags(textureInfo.stageFlags);
-          layoutBindings.push_back(textureLayoutBinding);
+            .setStageFlags(texture_info.stage_flags);
+          layout_bindings.push_back(texture_layout_binding);
         }
         
-        std::vector<legit::DescriptorSetLayoutKey::SamplerId> samplerIds;
-        samplerIds.resize(descriptorSetLayoutKey.GetSamplersCount());
-        descriptorSetLayoutKey.GetSamplerIds(samplerIds.data());
+        std::vector<legit::DescriptorSetLayoutKey::SamplerId> sampler_ids;
+        sampler_ids.resize(descriptor_set_layout_key.GetSamplersCount());
+        descriptor_set_layout_key.GetSamplerIds(sampler_ids.data());
 
-        for (auto samplerId : samplerIds)
+        for (auto sampler_id : sampler_ids)
         {
-          auto samplerInfo = descriptorSetLayoutKey.GetSamplerInfo(samplerId);
+          auto sampler_info = descriptor_set_layout_key.GetSamplerInfo(sampler_id);
 
-          auto samplerLayoutBinding = vk::DescriptorSetLayoutBinding()
-            .setBinding(samplerInfo.shaderBindingIndex)
+          auto sampler_layout_binding = vk::DescriptorSetLayoutBinding()
+            .setBinding(sampler_info.shader_binding_index)
             .setDescriptorCount(1) //if this is an array of image samplers
             .setDescriptorType(vk::DescriptorType::eSampler)
-            .setStageFlags(samplerInfo.stageFlags);
-          layoutBindings.push_back(samplerLayoutBinding);
+            .setStageFlags(sampler_info.stage_flags);
+          layout_bindings.push_back(sampler_layout_binding);
         }
 
 
-        std::vector<legit::DescriptorSetLayoutKey::StorageImageId> storageImageIds;
-        storageImageIds.resize(descriptorSetLayoutKey.GetStorageImagesCount());
-        descriptorSetLayoutKey.GetStorageImageIds(storageImageIds.data());
+        std::vector<legit::DescriptorSetLayoutKey::StorageImageId> storage_image_ids;
+        storage_image_ids.resize(descriptor_set_layout_key.GetStorageImagesCount());
+        descriptor_set_layout_key.GetStorageImageIds(storage_image_ids.data());
 
-        for (auto storageImageId : storageImageIds)
+        for (auto storage_image_id : storage_image_ids)
         {
-          auto imageInfo = descriptorSetLayoutKey.GetStorageImageInfo(storageImageId);
-          auto imageLayoutBinding = vk::DescriptorSetLayoutBinding()
-            .setBinding(imageInfo.shaderBindingIndex)
+          auto image_info = descriptor_set_layout_key.GetStorageImageInfo(storage_image_id);
+          auto image_layout_binding = vk::DescriptorSetLayoutBinding()
+            .setBinding(image_info.shader_binding_index)
             .setDescriptorCount(1) //if this is an array of buffers
             .setDescriptorType(vk::DescriptorType::eStorageImage)
-            .setStageFlags(imageInfo.stageFlags);
-          layoutBindings.push_back(imageLayoutBinding);
+            .setStageFlags(image_info.stage_flags);
+          layout_bindings.push_back(image_layout_binding);
         }
         
-        std::vector<legit::DescriptorSetLayoutKey::AccelerationStructureId> accelerationStructureIds;
-        accelerationStructureIds.resize(descriptorSetLayoutKey.GetAccelerationStructuresCount());
-        descriptorSetLayoutKey.GetAccelerationStructureIds(accelerationStructureIds.data());
+        std::vector<legit::DescriptorSetLayoutKey::AccelerationStructureId> acceleration_structure_ids;
+        acceleration_structure_ids.resize(descriptor_set_layout_key.GetAccelerationStructuresCount());
+        descriptor_set_layout_key.GetAccelerationStructureIds(acceleration_structure_ids.data());
 
-        for (auto accelerationStructureId : accelerationStructureIds)
+        for (auto acceleration_structure_id : acceleration_structure_ids)
         {
-          auto imageInfo = descriptorSetLayoutKey.GetAccelerationStructureInfo(accelerationStructureId);
-          auto imageLayoutBinding = vk::DescriptorSetLayoutBinding()
-            .setBinding(imageInfo.shaderBindingIndex)
+          auto image_info = descriptor_set_layout_key.GetAccelerationStructureInfo(acceleration_structure_id);
+          auto image_layout_binding = vk::DescriptorSetLayoutBinding()
+            .setBinding(image_info.shader_binding_index)
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eAccelerationStructureKHR)
-            .setStageFlags(imageInfo.stageFlags);
-          layoutBindings.push_back(imageLayoutBinding);
+            .setStageFlags(image_info.stage_flags);
+          layout_bindings.push_back(image_layout_binding);
         }
 
-        auto descriptorLayoutInfo = vk::DescriptorSetLayoutCreateInfo()
-          .setBindingCount(uint32_t(layoutBindings.size()))
-          .setPBindings(layoutBindings.data());
+        auto descriptor_layout_info = vk::DescriptorSetLayoutCreateInfo()
+          .setBindingCount(uint32_t(layout_bindings.size()))
+          .setPBindings(layout_bindings.data());
 
-        descriptorSetLayout = logicalDevice.createDescriptorSetLayoutUnique(descriptorLayoutInfo);
+        descriptor_set_layout = logical_device.createDescriptorSetLayoutUnique(descriptor_layout_info);
       }
-      return descriptorSetLayout.get();
+      return descriptor_set_layout.get();
     }
 
     vk::DescriptorSet GetDescriptorSet(
-      legit::DescriptorSetLayoutKey setLayoutKey,
-      const std::vector<UniformBufferBinding> &uniformBufferBindings,
-      const std::vector<StorageBufferBinding> &storageBufferBindings,
-      const std::vector<ImageSamplerBinding> &imageSamplerBindings)
+      legit::DescriptorSetLayoutKey set_layout_key,
+      const std::vector<UniformBufferBinding> &uniform_buffer_bindings,
+      const std::vector<StorageBufferBinding> &storage_buffer_bindings,
+      const std::vector<ImageSamplerBinding> &image_sampler_bindings)
     {
-      auto setBindings = legit::DescriptorSetBindings()
-        .SetUniformBufferBindings(uniformBufferBindings)
-        .SetStorageBufferBindings(storageBufferBindings)
-        .SetImageSamplerBindings(imageSamplerBindings);
-      return GetDescriptorSet(setLayoutKey, setBindings);
+      auto set_bindings = legit::DescriptorSetBindings()
+        .SetUniformBufferBindings(uniform_buffer_bindings)
+        .SetStorageBufferBindings(storage_buffer_bindings)
+        .SetImageSamplerBindings(image_sampler_bindings);
+      return GetDescriptorSet(set_layout_key, set_bindings);
     }
-    vk::DescriptorSet GetDescriptorSet(legit::DescriptorSetLayoutKey setLayoutKey, const legit::DescriptorSetBindings &setBindings)
+    vk::DescriptorSet GetDescriptorSet(legit::DescriptorSetLayoutKey set_layout_key, const legit::DescriptorSetBindings &set_bindings)
     {
       DescriptorSetKey key;
-      key.bindings = setBindings;
-      key.layout = GetDescriptorSetLayout(setLayoutKey);
+      key.bindings = set_bindings;
+      key.layout = GetDescriptorSetLayout(set_layout_key);
       
-      auto &descriptorSet = descriptorSetCache[key];
-      if (!descriptorSet)
+      auto &descriptor_set = descriptor_set_cache[key];
+      if (!descriptor_set)
       {
-        auto setAllocInfo = vk::DescriptorSetAllocateInfo()
-          .setDescriptorPool(this->descriptorPool.get())
+        auto set_alloc_info = vk::DescriptorSetAllocateInfo()
+          .setDescriptorPool(this->descriptor_pool.get())
           .setDescriptorSetCount(1)
           .setPSetLayouts(&key.layout);
 
-        descriptorSet = std::move(logicalDevice.allocateDescriptorSetsUnique(setAllocInfo)[0]);
+        descriptor_set = std::move(logical_device.allocateDescriptorSetsUnique(set_alloc_info)[0]);
 
-        std::vector<vk::WriteDescriptorSet> setWrites;
+        std::vector<vk::WriteDescriptorSet> set_writes;
 
-        assert(setLayoutKey.GetUniformBuffersCount() == setBindings.uniformBufferBindings.size());
-        std::vector<vk::DescriptorBufferInfo> uniformBufferInfos(setBindings.uniformBufferBindings.size()); //cannot be kept in local variable
-        for (size_t uniformBufferIndex = 0; uniformBufferIndex < setBindings.uniformBufferBindings.size(); uniformBufferIndex++)
+        assert(set_layout_key.GetUniformBuffersCount() == set_bindings.uniform_buffer_bindings.size());
+        std::vector<vk::DescriptorBufferInfo> uniform_buffer_infos(set_bindings.uniform_buffer_bindings.size()); //cannot be kept in local variable
+        for (size_t uniform_buffer_index = 0; uniform_buffer_index < set_bindings.uniform_buffer_bindings.size(); uniform_buffer_index++)
         {
-          auto &uniformBinding = setBindings.uniformBufferBindings[uniformBufferIndex];
+          auto &uniform_binding = set_bindings.uniform_buffer_bindings[uniform_buffer_index];
 
           {
-            auto uniformBufferId = setLayoutKey.GetUniformBufferId(uniformBinding.shaderBindingId);
-            assert(uniformBufferId.IsValid());
-            auto uniformBufferData = setLayoutKey.GetUniformBufferInfo(uniformBufferId);
-            assert(uniformBufferData.size == uniformBinding.size);
+            auto uniform_buffer_id = set_layout_key.GetUniformBufferId(uniform_binding.shader_binding_id);
+            assert(uniform_buffer_id.IsValid());
+            auto uniform_buffer_data = set_layout_key.GetUniformBufferInfo(uniform_buffer_id);
+            assert(uniform_buffer_data.size == uniform_binding.size);
           }
 
-          uniformBufferInfos[uniformBufferIndex] = vk::DescriptorBufferInfo()
-            .setBuffer(uniformBinding.buffer->GetHandle())
-            .setOffset(uniformBinding.offset)
-            .setRange(uniformBinding.size);
+          uniform_buffer_infos[uniform_buffer_index] = vk::DescriptorBufferInfo()
+            .setBuffer(uniform_binding.buffer->GetHandle())
+            .setOffset(uniform_binding.offset)
+            .setRange(uniform_binding.size);
 
-          auto setWrite = vk::WriteDescriptorSet()
+          auto set_write = vk::WriteDescriptorSet()
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eUniformBufferDynamic)
-            .setDstBinding(uniformBinding.shaderBindingId)
-            .setDstSet(descriptorSet.get())
-            .setPBufferInfo(&uniformBufferInfos[uniformBufferIndex]);
+            .setDstBinding(uniform_binding.shader_binding_id)
+            .setDstSet(descriptor_set.get())
+            .setPBufferInfo(&uniform_buffer_infos[uniform_buffer_index]);
 
-          setWrites.push_back(setWrite);
+          set_writes.push_back(set_write);
         }
 
-        assert(setBindings.imageSamplerBindings.size() == setLayoutKey.GetImageSamplersCount());
-        std::vector<vk::DescriptorImageInfo> imageSamplerInfos(setBindings.imageSamplerBindings.size());
-        for (size_t imageSamplerIndex = 0; imageSamplerIndex < setBindings.imageSamplerBindings.size(); imageSamplerIndex++)
+        assert(set_bindings.image_sampler_bindings.size() == set_layout_key.GetImageSamplersCount());
+        std::vector<vk::DescriptorImageInfo> image_sampler_infos(set_bindings.image_sampler_bindings.size());
+        for (size_t image_sampler_index = 0; image_sampler_index < set_bindings.image_sampler_bindings.size(); image_sampler_index++)
         {
-          auto &imageSamplerBinding = setBindings.imageSamplerBindings[imageSamplerIndex];
+          auto &image_sampler_binding = set_bindings.image_sampler_bindings[image_sampler_index];
 
           {
-            auto imageSamplerId = setLayoutKey.GetImageSamplerId(imageSamplerBinding.shaderBindingId);
-            assert(imageSamplerId.IsValid());
-            auto imageSamplerData = setLayoutKey.GetImageSamplerInfo(imageSamplerId);
+            auto image_sampler_id = set_layout_key.GetImageSamplerId(image_sampler_binding.shader_binding_id);
+            assert(image_sampler_id.IsValid());
+            auto image_sampler_data = set_layout_key.GetImageSamplerInfo(image_sampler_id);
           }
 
-          imageSamplerInfos[imageSamplerIndex] = vk::DescriptorImageInfo()
-            .setImageView(imageSamplerBinding.imageView->GetHandle())
-            .setSampler(imageSamplerBinding.sampler->GetHandle())
+          image_sampler_infos[image_sampler_index] = vk::DescriptorImageInfo()
+            .setImageView(image_sampler_binding.image_view->GetHandle())
+            .setSampler(image_sampler_binding.sampler->GetHandle())
             .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal);
 
           //auto imageInfo 
-          auto setWrite = vk::WriteDescriptorSet()
+          auto set_write = vk::WriteDescriptorSet()
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
-            .setDstBinding(imageSamplerBinding.shaderBindingId)
-            .setDstSet(descriptorSet.get())
-            .setPImageInfo(&imageSamplerInfos[imageSamplerIndex]);
+            .setDstBinding(image_sampler_binding.shader_binding_id)
+            .setDstSet(descriptor_set.get())
+            .setPImageInfo(&image_sampler_infos[image_sampler_index]);
 
-          setWrites.push_back(setWrite);
+          set_writes.push_back(set_write);
         }
 
-        assert(setBindings.textureBindings.size() == setLayoutKey.GetTexturesCount());
-        std::vector<vk::DescriptorImageInfo> textureInfos(setBindings.textureBindings.size());
-        for (size_t textureIndex = 0; textureIndex < setBindings.textureBindings.size(); textureIndex++)
+        assert(set_bindings.texture_bindings.size() == set_layout_key.GetTexturesCount());
+        std::vector<vk::DescriptorImageInfo> texture_infos(set_bindings.texture_bindings.size());
+        for (size_t texture_index = 0; texture_index < set_bindings.texture_bindings.size(); texture_index++)
         {
-          auto &textureBinding = setBindings.textureBindings[textureIndex];
+          auto &texture_binding = set_bindings.texture_bindings[texture_index];
 
           {
-            auto textureId = setLayoutKey.GetTextureId(textureBinding.shaderBindingId);
-            assert(textureId.IsValid());
-            auto textureData = setLayoutKey.GetTextureInfo(textureId);
+            auto texture_id = set_layout_key.GetTextureId(texture_binding.shader_binding_id);
+            assert(texture_id.IsValid());
+            auto texture_data = set_layout_key.GetTextureInfo(texture_id);
           }
 
-          textureInfos[textureIndex] = vk::DescriptorImageInfo()
-            .setImageView(textureBinding.imageView->GetHandle())
+          texture_infos[texture_index] = vk::DescriptorImageInfo()
+            .setImageView(texture_binding.image_view->GetHandle())
             .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal);
 
           //auto imageInfo 
-          auto setWrite = vk::WriteDescriptorSet()
+          auto set_write = vk::WriteDescriptorSet()
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eSampledImage)
-            .setDstBinding(textureBinding.shaderBindingId)
-            .setDstSet(descriptorSet.get())
-            .setPImageInfo(&textureInfos[textureIndex]);
+            .setDstBinding(texture_binding.shader_binding_id)
+            .setDstSet(descriptor_set.get())
+            .setPImageInfo(&texture_infos[texture_index]);
 
-          setWrites.push_back(setWrite);
+          set_writes.push_back(set_write);
         }
         
-        assert(setBindings.samplerBindings.size() == setLayoutKey.GetSamplersCount());
-        std::vector<vk::DescriptorImageInfo> samplerInfos(setBindings.samplerBindings.size());
-        for (size_t samplerIndex = 0; samplerIndex < setBindings.samplerBindings.size(); samplerIndex++)
+        assert(set_bindings.sampler_bindings.size() == set_layout_key.GetSamplersCount());
+        std::vector<vk::DescriptorImageInfo> sampler_infos(set_bindings.sampler_bindings.size());
+        for (size_t sampler_index = 0; sampler_index < set_bindings.sampler_bindings.size(); sampler_index++)
         {
-          auto &samplerBinding = setBindings.samplerBindings[samplerIndex];
+          auto &sampler_binding = set_bindings.sampler_bindings[sampler_index];
 
           {
-            auto samplerId = setLayoutKey.GetSamplerId(samplerBinding.shaderBindingId);
-            assert(samplerId.IsValid());
-            auto samplerData = setLayoutKey.GetSamplerInfo(samplerId);
+            auto sampler_id = set_layout_key.GetSamplerId(sampler_binding.shader_binding_id);
+            assert(sampler_id.IsValid());
+            auto sampler_data = set_layout_key.GetSamplerInfo(sampler_id);
           }
 
-          samplerInfos[samplerIndex] = vk::DescriptorImageInfo()
-            .setSampler(samplerBinding.sampler->GetHandle())
+          sampler_infos[sampler_index] = vk::DescriptorImageInfo()
+            .setSampler(sampler_binding.sampler->GetHandle())
             .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal);
 
           //auto imageInfo 
-          auto setWrite = vk::WriteDescriptorSet()
+          auto set_write = vk::WriteDescriptorSet()
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eSampler)
-            .setDstBinding(samplerBinding.shaderBindingId)
-            .setDstSet(descriptorSet.get())
-            .setPImageInfo(&samplerInfos[samplerIndex]);
+            .setDstBinding(sampler_binding.shader_binding_id)
+            .setDstSet(descriptor_set.get())
+            .setPImageInfo(&sampler_infos[sampler_index]);
 
-          setWrites.push_back(setWrite);
+          set_writes.push_back(set_write);
         }        
         
-        assert(setBindings.storageBufferBindings.size() == setLayoutKey.GetStorageBuffersCount());
+        assert(set_bindings.storage_buffer_bindings.size() == set_layout_key.GetStorageBuffersCount());
 
-        size_t bufferInfosCount = 0;
-        for (size_t storageBufferIndex = 0; storageBufferIndex < setBindings.storageBufferBindings.size(); storageBufferIndex++)
+        size_t buffer_infos_count = 0;
+        for (size_t storage_buffer_index = 0; storage_buffer_index < set_bindings.storage_buffer_bindings.size(); storage_buffer_index++)
         {
-          bufferInfosCount += setBindings.storageBufferBindings[storageBufferIndex].descriptors.size();
+          buffer_infos_count += set_bindings.storage_buffer_bindings[storage_buffer_index].descriptors.size();
         }
-        std::vector<vk::DescriptorBufferInfo> storageBufferInfos(bufferInfosCount);
+        std::vector<vk::DescriptorBufferInfo> storage_buffer_infos(buffer_infos_count);
 
-        size_t bufferInfoStart = 0;
-        for (size_t storageBufferIndex = 0; storageBufferIndex < setBindings.storageBufferBindings.size(); storageBufferIndex++)
+        size_t buffer_info_start = 0;
+        for (size_t storage_buffer_index = 0; storage_buffer_index < set_bindings.storage_buffer_bindings.size(); storage_buffer_index++)
         {
-          auto &storageBinding = setBindings.storageBufferBindings[storageBufferIndex];
+          auto &storage_binding = set_bindings.storage_buffer_bindings[storage_buffer_index];
 
           {
-            auto storageBufferId = setLayoutKey.GetStorageBufferId(storageBinding.shaderBindingId);
-            assert(storageBufferId.IsValid());
-            auto storageBufferData = setLayoutKey.GetStorageBufferInfo(storageBufferId);
+            auto storage_buffer_id = set_layout_key.GetStorageBufferId(storage_binding.shader_binding_id);
+            assert(storage_buffer_id.IsValid());
+            auto storage_buffer_data = set_layout_key.GetStorageBufferInfo(storage_buffer_id);
             //assert(storageBufferData.size == storageBinding.size);
           }
 
-          for(size_t descIdx = 0; descIdx < storageBinding.descriptors.size(); descIdx++)
+          for(size_t desc_idx = 0; desc_idx < storage_binding.descriptors.size(); desc_idx++)
           {
-            storageBufferInfos[bufferInfoStart + descIdx] = vk::DescriptorBufferInfo()
-              .setBuffer(storageBinding.descriptors[descIdx].buffer->GetHandle())
-              .setOffset(storageBinding.descriptors[descIdx].offset)
-              .setRange(storageBinding.descriptors[descIdx].size);
+            storage_buffer_infos[buffer_info_start + desc_idx] = vk::DescriptorBufferInfo()
+              .setBuffer(storage_binding.descriptors[desc_idx].buffer->GetHandle())
+              .setOffset(storage_binding.descriptors[desc_idx].offset)
+              .setRange(storage_binding.descriptors[desc_idx].size);
           }
-          auto setWrite = vk::WriteDescriptorSet()
-            .setDescriptorCount(storageBinding.descriptors.size())
+          auto set_write = vk::WriteDescriptorSet()
+            .setDescriptorCount(storage_binding.descriptors.size())
             .setDescriptorType(vk::DescriptorType::eStorageBuffer)
-            .setDstBinding(storageBinding.shaderBindingId)
-            .setDstSet(descriptorSet.get())
-            .setPBufferInfo(storageBufferInfos.data() + bufferInfoStart);
-          bufferInfoStart += storageBinding.descriptors.size();
-          setWrites.push_back(setWrite);
+            .setDstBinding(storage_binding.shader_binding_id)
+            .setDstSet(descriptor_set.get())
+            .setPBufferInfo(storage_buffer_infos.data() + buffer_info_start);
+          buffer_info_start += storage_binding.descriptors.size();
+          set_writes.push_back(set_write);
         }
-        assert(bufferInfoStart == bufferInfosCount);
+        assert(buffer_info_start == buffer_infos_count);
 
-        assert(setBindings.storageImageBindings.size() == setLayoutKey.GetStorageImagesCount());
+        assert(set_bindings.storage_image_bindings.size() == set_layout_key.GetStorageImagesCount());
         
-        size_t storageImageViewsCount = 0;
-        for (size_t storageImageIndex = 0; storageImageIndex < setBindings.storageImageBindings.size(); storageImageIndex++)
+        size_t storage_image_views_count = 0;
+        for (size_t storage_image_index = 0; storage_image_index < set_bindings.storage_image_bindings.size(); storage_image_index++)
         {
-          storageImageViewsCount += setBindings.storageImageBindings[storageImageIndex].imageViews.size();
+          storage_image_views_count += set_bindings.storage_image_bindings[storage_image_index].image_views.size();
         }
         
-        std::vector<vk::DescriptorImageInfo> storageImageInfos(storageImageViewsCount);
-        size_t storageImageViewsStart = 0;
-        for (size_t storageImageIndex = 0; storageImageIndex < setBindings.storageImageBindings.size(); storageImageIndex++)
+        std::vector<vk::DescriptorImageInfo> storage_image_infos(storage_image_views_count);
+        size_t storage_image_views_start = 0;
+        for (size_t storage_image_index = 0; storage_image_index < set_bindings.storage_image_bindings.size(); storage_image_index++)
         {
-          auto &storageBinding = setBindings.storageImageBindings[storageImageIndex];
+          auto &storage_binding = set_bindings.storage_image_bindings[storage_image_index];
 
           {
-            auto storageImageId = setLayoutKey.GetStorageImageId(storageBinding.shaderBindingId);
-            assert(storageImageId.IsValid());
-            auto storageImageData = setLayoutKey.GetStorageImageInfo(storageImageId);
+            auto storage_image_id = set_layout_key.GetStorageImageId(storage_binding.shader_binding_id);
+            assert(storage_image_id.IsValid());
+            auto storage_image_data = set_layout_key.GetStorageImageInfo(storage_image_id);
             //assert(storageImageData.format == storageBinding.format);
           }
 
-          for(size_t arrIndex = 0; arrIndex < storageBinding.imageViews.size(); arrIndex++)
+          for(size_t arr_index = 0; arr_index < storage_binding.image_views.size(); arr_index++)
           {
-            storageImageInfos[storageImageViewsStart + arrIndex] = vk::DescriptorImageInfo()
-              .setImageView(storageBinding.imageViews[arrIndex]->GetHandle())
+            storage_image_infos[storage_image_views_start + arr_index] = vk::DescriptorImageInfo()
+              .setImageView(storage_binding.image_views[arr_index]->GetHandle())
               .setImageLayout(vk::ImageLayout::eGeneral);
           }
 
-          if(setBindings.imageSamplerBindings.size() > 0)
-            storageImageInfos[storageImageIndex].setSampler(setBindings.imageSamplerBindings[0].sampler->GetHandle());
+          if(set_bindings.image_sampler_bindings.size() > 0)
+            storage_image_infos[storage_image_index].setSampler(set_bindings.image_sampler_bindings[0].sampler->GetHandle());
 
-          auto setWrite = vk::WriteDescriptorSet()
-            .setDescriptorCount(storageBinding.imageViews.size())
+          auto set_write = vk::WriteDescriptorSet()
+            .setDescriptorCount(storage_binding.image_views.size())
             .setDescriptorType(vk::DescriptorType::eStorageImage)
-            .setDstBinding(storageBinding.shaderBindingId)
-            .setDstSet(descriptorSet.get())
-            .setPImageInfo(storageImageInfos.data() + storageImageViewsStart);
+            .setDstBinding(storage_binding.shader_binding_id)
+            .setDstSet(descriptor_set.get())
+            .setPImageInfo(storage_image_infos.data() + storage_image_views_start);
 
-          setWrites.push_back(setWrite);
-          storageImageViewsStart += storageBinding.imageViews.size();
+          set_writes.push_back(set_write);
+          storage_image_views_start += storage_binding.image_views.size();
         }
-        assert(storageImageViewsStart == storageImageViewsCount);
+        assert(storage_image_views_start == storage_image_views_count);
         
-        assert(setBindings.accelerationStructureBindings.size() == setLayoutKey.GetAccelerationStructuresCount());
-        std::vector<vk::WriteDescriptorSetAccelerationStructureKHR> accelerationStructureWrites(setBindings.accelerationStructureBindings.size());
-        std::vector<vk::AccelerationStructureKHR> accelerationStructureArray(setBindings.accelerationStructureBindings.size());
-        for (size_t accelerationStructureIndex = 0; accelerationStructureIndex < setBindings.accelerationStructureBindings.size(); accelerationStructureIndex++)
+        assert(set_bindings.acceleration_structure_bindings.size() == set_layout_key.GetAccelerationStructuresCount());
+        std::vector<vk::WriteDescriptorSetAccelerationStructureKHR> acceleration_structure_writes(set_bindings.acceleration_structure_bindings.size());
+        std::vector<vk::AccelerationStructureKHR> acceleration_structure_array(set_bindings.acceleration_structure_bindings.size());
+        for (size_t acceleration_structure_index = 0; acceleration_structure_index < set_bindings.acceleration_structure_bindings.size(); acceleration_structure_index++)
         {
-          auto &accelerationStructureBinding = setBindings.accelerationStructureBindings[accelerationStructureIndex];
+          auto &acceleration_structure_binding = set_bindings.acceleration_structure_bindings[acceleration_structure_index];
 
           {
-            auto accelerationStructureId = setLayoutKey.GetAccelerationStructureId(accelerationStructureBinding.shaderBindingId);
-            assert(accelerationStructureId.IsValid());
-            auto accelerationStructureData = setLayoutKey.GetAccelerationStructureInfo(accelerationStructureId);
+            auto acceleration_structure_id = set_layout_key.GetAccelerationStructureId(acceleration_structure_binding.shader_binding_id);
+            assert(acceleration_structure_id.IsValid());
+            auto acceleration_structure_data = set_layout_key.GetAccelerationStructureInfo(acceleration_structure_id);
             //assert(accelerationStructureData.format == storageBinding.format);
           }
 
-          accelerationStructureArray[accelerationStructureIndex] = accelerationStructureBinding.accelerationStructure->GetHandle();
-          accelerationStructureWrites[accelerationStructureIndex] = vk::WriteDescriptorSetAccelerationStructureKHR()
+          acceleration_structure_array[acceleration_structure_index] = acceleration_structure_binding.acceleration_structure->GetHandle();
+          acceleration_structure_writes[acceleration_structure_index] = vk::WriteDescriptorSetAccelerationStructureKHR()
             .setAccelerationStructureCount(1)
-            .setPAccelerationStructures(&accelerationStructureArray[accelerationStructureIndex]);
+            .setPAccelerationStructures(&acceleration_structure_array[acceleration_structure_index]);
             
-          auto setWrite = vk::WriteDescriptorSet()
+          auto set_write = vk::WriteDescriptorSet()
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eAccelerationStructureKHR)
-            .setDstBinding(accelerationStructureBinding.shaderBindingId)
-            .setDstSet(descriptorSet.get())
-            .setPNext(&accelerationStructureWrites[accelerationStructureIndex]);
+            .setDstBinding(acceleration_structure_binding.shader_binding_id)
+            .setDstSet(descriptor_set.get())
+            .setPNext(&acceleration_structure_writes[acceleration_structure_index]);
 
-          setWrites.push_back(setWrite);
+          set_writes.push_back(set_write);
         }
         
-        logicalDevice.updateDescriptorSets(setWrites, {});
+        logical_device.updateDescriptorSets(set_writes, {});
       }
-      return descriptorSet.get();
+      return descriptor_set.get();
     }
     void Clear()
     {
-      this->descriptorSetCache.clear();
-      this->descriptorSetLayoutCache.clear();
+      this->descriptor_set_cache.clear();
+      this->descriptor_set_layout_cache.clear();
     }
   private:
     struct DescriptorSetKey
@@ -494,27 +494,27 @@ namespace legit
         return
           std::tie(
             layout,
-            bindings.uniformBufferBindings,
-            bindings.imageSamplerBindings,
-            bindings.textureBindings,
-            bindings.samplerBindings,
-            bindings.storageBufferBindings,
-            bindings.storageImageBindings,
-            bindings.accelerationStructureBindings) <
+            bindings.uniform_buffer_bindings,
+            bindings.image_sampler_bindings,
+            bindings.texture_bindings,
+            bindings.sampler_bindings,
+            bindings.storage_buffer_bindings,
+            bindings.storage_image_bindings,
+            bindings.acceleration_structure_bindings) <
           std::tie(
             other.layout,
-            other.bindings.uniformBufferBindings,
-            other.bindings.imageSamplerBindings,
-            other.bindings.textureBindings,
-            other.bindings.samplerBindings,
-            other.bindings.storageBufferBindings,
-            other.bindings.storageImageBindings,
-            other.bindings.accelerationStructureBindings);
+            other.bindings.uniform_buffer_bindings,
+            other.bindings.image_sampler_bindings,
+            other.bindings.texture_bindings,
+            other.bindings.sampler_bindings,
+            other.bindings.storage_buffer_bindings,
+            other.bindings.storage_image_bindings,
+            other.bindings.acceleration_structure_bindings);
       }
     };
-    std::map<legit::DescriptorSetLayoutKey, vk::UniqueDescriptorSetLayout> descriptorSetLayoutCache;
-    vk::UniqueDescriptorPool descriptorPool;
-    std::map<DescriptorSetKey, vk::UniqueDescriptorSet> descriptorSetCache;
-    vk::Device logicalDevice;
+    std::map<legit::DescriptorSetLayoutKey, vk::UniqueDescriptorSetLayout> descriptor_set_layout_cache;
+    vk::UniqueDescriptorPool descriptor_pool;
+    std::map<DescriptorSetKey, vk::UniqueDescriptorSet> descriptor_set_cache;
+    vk::Device logical_device;
   };
 }

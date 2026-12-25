@@ -3,59 +3,59 @@ namespace legit
   class StagedBuffer
   {
   public:
-    StagedBuffer(vk::PhysicalDevice physicalDevice, vk::Device logicalDevice, vk::DeviceSize size, vk::BufferUsageFlags bufferUsage)
+    StagedBuffer(vk::PhysicalDevice physical_device, vk::Device logical_device, vk::DeviceSize size, vk::BufferUsageFlags buffer_usage)
     {
       this->size = size;
-      stagingBuffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(physicalDevice, logicalDevice, size, vk::BufferUsageFlagBits::eTransferSrc, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
-      deviceLocalBuffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(physicalDevice, logicalDevice, size, bufferUsage | vk::BufferUsageFlagBits::eTransferDst, vk::MemoryPropertyFlagBits::eDeviceLocal));
+      staging_buffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(physical_device, logical_device, size, vk::BufferUsageFlagBits::eTransferSrc, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
+      device_local_buffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(physical_device, logical_device, size, buffer_usage | vk::BufferUsageFlagBits::eTransferDst, vk::MemoryPropertyFlagBits::eDeviceLocal));
     }
     void *Map()
     {
-      return stagingBuffer->Map();
+      return staging_buffer->Map();
     }
-    void Unmap(vk::CommandBuffer commandBuffer)
+    void Unmap(vk::CommandBuffer command_buffer)
     {
-      stagingBuffer->Unmap();
+      staging_buffer->Unmap();
       
-      auto copyRegion = vk::BufferCopy()
+      auto copy_region = vk::BufferCopy()
         .setSrcOffset(0)
         .setDstOffset(0)
         .setSize(size);
-      commandBuffer.copyBuffer(stagingBuffer->GetHandle(), deviceLocalBuffer->GetHandle(), { copyRegion });
+      command_buffer.copyBuffer(staging_buffer->GetHandle(), device_local_buffer->GetHandle(), { copy_region });
     }
     vk::Buffer GetBuffer()
     {
-      return deviceLocalBuffer->GetHandle();
+      return device_local_buffer->GetHandle();
     }
     legit::Buffer *GetDeviceLocalBuffer()
     {
-      return deviceLocalBuffer.get();
+      return device_local_buffer.get();
     }
   private:
-    std::unique_ptr<legit::Buffer> stagingBuffer;
-    std::unique_ptr<legit::Buffer> deviceLocalBuffer;
+    std::unique_ptr<legit::Buffer> staging_buffer;
+    std::unique_ptr<legit::Buffer> device_local_buffer;
     vk::DeviceSize size;
   };
 
-  static void LoadBufferData(legit::Core *core, const void *bufferData, size_t bufferSize, legit::Buffer *dstBuffer)
+  static void LoadBufferData(legit::Core *core, const void *buffer_data, size_t buffer_size, legit::Buffer *dst_buffer)
   {
-    auto stagingBuffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(core->GetPhysicalDevice(), core->GetLogicalDevice(), bufferSize, vk::BufferUsageFlagBits::eTransferSrc, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
+    auto staging_buffer = std::unique_ptr<legit::Buffer>(new legit::Buffer(core->GetPhysicalDevice(), core->GetLogicalDevice(), buffer_size, vk::BufferUsageFlagBits::eTransferSrc, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
 
-    void *bufferMappedData = stagingBuffer->Map();
-    memcpy(bufferMappedData, bufferData, bufferSize);
-    stagingBuffer->Unmap();
+    void *buffer_mapped_data = staging_buffer->Map();
+    memcpy(buffer_mapped_data, buffer_data, buffer_size);
+    staging_buffer->Unmap();
 
-    auto copyRegion = vk::BufferCopy()
+    auto copy_region = vk::BufferCopy()
       .setSrcOffset(0)
       .setDstOffset(0)
-      .setSize(bufferSize);
+      .setSize(buffer_size);
 
-    legit::ExecuteOnceQueue transferQueue(core);
-    auto transferCommandBuffer = transferQueue.BeginCommandBuffer();
+    legit::ExecuteOnceQueue transfer_queue(core);
+    auto transfer_command_buffer = transfer_queue.BeginCommandBuffer();
     {
-      transferCommandBuffer.copyBuffer(stagingBuffer->GetHandle(), dstBuffer->GetHandle(), { copyRegion });
+      transfer_command_buffer.copyBuffer(staging_buffer->GetHandle(), dst_buffer->GetHandle(), { copy_region });
     }
-    transferQueue.EndCommandBuffer();
+    transfer_queue.EndCommandBuffer();
   }
 
 

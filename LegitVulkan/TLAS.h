@@ -5,95 +5,95 @@ namespace legit
     legit::BLAS* blas;
     glm::mat4 transform;
   };
-  std::unique_ptr<legit::Buffer> CreateInstanceBuffer(vk::PhysicalDevice physicalDevice, vk::Device logicalDevice, std::vector<BLASInstance> instances)
+  std::unique_ptr<legit::Buffer> CreateInstanceBuffer(vk::PhysicalDevice physical_device, vk::Device logical_device, std::vector<BLASInstance> instances)
   {
-    std::unique_ptr<legit::Buffer> instanceBuffer;
-    instanceBuffer.reset(new legit::Buffer(
-      physicalDevice,
-      logicalDevice,
+    std::unique_ptr<legit::Buffer> instance_buffer;
+    instance_buffer.reset(new legit::Buffer(
+      physical_device,
+      logical_device,
       sizeof(vk::AccelerationStructureInstanceKHR) * instances.size(),
       vk::BufferUsageFlagBits::eShaderDeviceAddress | vk::BufferUsageFlagBits::eAccelerationStructureBuildInputReadOnlyKHR,
       vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent));
 
-    auto *instanceData = (vk::AccelerationStructureInstanceKHR*)instanceBuffer->Map();
+    auto *instance_data = (vk::AccelerationStructureInstanceKHR*)instance_buffer->Map();
     {
-      for(size_t instanceIdx = 0; instanceIdx < instances.size(); instanceIdx++)
+      for(size_t instance_idx = 0; instance_idx < instances.size(); instance_idx++)
       {
-        instanceData[instanceIdx] = vk::AccelerationStructureInstanceKHR()
-          .setTransform(GlmMat4ToTransformMatrixKHR(instances[instanceIdx].transform))
+        instance_data[instance_idx] = vk::AccelerationStructureInstanceKHR()
+          .setTransform(GlmMat4ToTransformMatrixKHR(instances[instance_idx].transform))
           .setMask(0xFF)
           .setFlags(vk::GeometryInstanceFlagBitsKHR::eTriangleFacingCullDisable)
-          .setAccelerationStructureReference(instances[instanceIdx].blas->GetAccelerationStructure()->GetDeviceAddress());
+          .setAccelerationStructureReference(instances[instance_idx].blas->GetAccelerationStructure()->GetDeviceAddress());
       }
     }
-    instanceBuffer->Unmap();
-    return instanceBuffer;
+    instance_buffer->Unmap();
+    return instance_buffer;
   }
   
   class TLAS
   {
   public:
-    TLAS(vk::PhysicalDevice physicalDevice, vk::Device logicalDevice, const legit::ExecuteOnceQueue &queue, std::vector<BLASInstance> instances)
+    TLAS(vk::PhysicalDevice physical_device, vk::Device logical_device, const legit::ExecuteOnceQueue &queue, std::vector<BLASInstance> instances)
     {
-      auto instanceBuffer = CreateInstanceBuffer(physicalDevice, logicalDevice, instances);
+      auto instance_buffer = CreateInstanceBuffer(physical_device, logical_device, instances);
 
-      auto accelerationStructureGeometry = vk::AccelerationStructureGeometryKHR()
+      auto acceleration_structure_geometry = vk::AccelerationStructureGeometryKHR()
         .setGeometryType(vk::GeometryTypeKHR::eInstances)
         .setFlags(vk::GeometryFlagBitsKHR::eOpaque);
-      accelerationStructureGeometry.geometry = vk::AccelerationStructureGeometryInstancesDataKHR()
+      acceleration_structure_geometry.geometry = vk::AccelerationStructureGeometryInstancesDataKHR()
         .setArrayOfPointers(vk::False)
-        .setData(instanceBuffer->GetDeviceAddress());
+        .setData(instance_buffer->GetDeviceAddress());
         
 
-      auto buildGeomInfo = vk::AccelerationStructureBuildGeometryInfoKHR()
+      auto build_geom_info = vk::AccelerationStructureBuildGeometryInfoKHR()
         .setType(vk::AccelerationStructureTypeKHR::eTopLevel)
         .setFlags(vk::BuildAccelerationStructureFlagBitsKHR::ePreferFastTrace)
         .setMode(vk::BuildAccelerationStructureModeKHR::eBuild)
         .setGeometryCount(1)
-        .setPGeometries(&accelerationStructureGeometry);
+        .setPGeometries(&acceleration_structure_geometry);
 
-      std::vector<uint32_t> primitiveCounts;
-      primitiveCounts.push_back(instances.size());
+      std::vector<uint32_t> primitive_counts;
+      primitive_counts.push_back(instances.size());
 
-      auto buildSizesInfo = logicalDevice.getAccelerationStructureBuildSizesKHR(
+      auto build_sizes_info = logical_device.getAccelerationStructureBuildSizesKHR(
         vk::AccelerationStructureBuildTypeKHR::eDevice,
-        buildGeomInfo,
-        primitiveCounts);
+        build_geom_info,
+        primitive_counts);
 
-      accelerationStructure.reset(new legit::AccelerationStructure(physicalDevice, logicalDevice, vk::AccelerationStructureTypeKHR::eTopLevel, buildSizesInfo));
+      acceleration_structure.reset(new legit::AccelerationStructure(physical_device, logical_device, vk::AccelerationStructureTypeKHR::eTopLevel, build_sizes_info));
       
-      legit::Buffer scratchBuffer(
-        physicalDevice,
-        logicalDevice,
-        buildSizesInfo.buildScratchSize,
+      legit::Buffer scratch_buffer(
+        physical_device,
+        logical_device,
+        build_sizes_info.buildScratchSize,
         vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
         vk::MemoryPropertyFlagBits::eDeviceLocal);
 
-      buildGeomInfo
-        .setScratchData(scratchBuffer.GetDeviceAddress())
-        .setDstAccelerationStructure(accelerationStructure->GetHandle());
+      build_geom_info
+        .setScratchData(scratch_buffer.GetDeviceAddress())
+        .setDstAccelerationStructure(acceleration_structure->GetHandle());
 
-      auto buildRange = vk::AccelerationStructureBuildRangeInfoKHR()
+      auto build_range = vk::AccelerationStructureBuildRangeInfoKHR()
         .setPrimitiveCount(instances.size());
 
-      std::vector<vk::AccelerationStructureBuildRangeInfoKHR*> buildRanges;
-      buildRanges.push_back(&buildRange);
+      std::vector<vk::AccelerationStructureBuildRangeInfoKHR*> build_ranges;
+      build_ranges.push_back(&build_range);
 
-      auto commandBuffer = queue.BeginCommandBuffer();
+      auto command_buffer = queue.BeginCommandBuffer();
       {
-        commandBuffer.buildAccelerationStructuresKHR(
+        command_buffer.buildAccelerationStructuresKHR(
           1,
-          &buildGeomInfo,
-          buildRanges.data());
+          &build_geom_info,
+          build_ranges.data());
       }
       queue.EndCommandBuffer();
     }
     legit::AccelerationStructure *GetAccelerationStructure()
     {
-      return accelerationStructure.get();
+      return acceleration_structure.get();
     }
   private:
-    std::unique_ptr<legit::AccelerationStructure> accelerationStructure;
-    std::unique_ptr<legit::Buffer> instanceBuffer;
+    std::unique_ptr<legit::AccelerationStructure> acceleration_structure;
+    std::unique_ptr<legit::Buffer> instance_buffer;
   };
 }

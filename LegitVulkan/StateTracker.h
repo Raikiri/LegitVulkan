@@ -5,53 +5,53 @@ namespace legit
   {
     struct ImageSubresource
     {
-      const legit::ImageData *imageData;
-      uint32_t mipLevel;
-      uint32_t arrayLayer;
+      const legit::ImageData *image_data;
+      uint32_t mip_level;
+      uint32_t array_layer;
       bool operator < (const ImageSubresource &other) const
       {
-        return std::tie(imageData, mipLevel, arrayLayer) < std::tie(other.imageData, other.mipLevel, other.arrayLayer);
+        return std::tie(image_data, mip_level, array_layer) < std::tie(other.image_data, other.mip_level, other.array_layer);
       }
     };
     
     struct ImageBarrier
     {
-      vk::ImageMemoryBarrier imageMemoryBarrier;
-      vk::PipelineStageFlags srcStage;
-      vk::PipelineStageFlags dstStage;
+      vk::ImageMemoryBarrier image_memory_barrier;
+      vk::PipelineStageFlags src_stage;
+      vk::PipelineStageFlags dst_stage;
     };
     static std::optional<ImageBarrier> CreateImageBarrierIfNeeded(
-      const legit::ImageData *imageData,
+      const legit::ImageData *image_data,
       vk::ImageSubresourceRange range,
-      ImageUsageTypes srcUsageType,
-      ImageUsageTypes dstUsageType)
+      ImageUsageTypes src_usage_type,
+      ImageUsageTypes dst_usage_type)
     {
       if (
-        IsImageBarrierNeeded(srcUsageType, dstUsageType) &&
+        IsImageBarrierNeeded(src_usage_type, dst_usage_type) &&
         //srcUsageType != ImageUsageTypes::ColorAttachment && //this is done automatically when constructing render pass
         //srcUsageType != ImageUsageTypes::DepthAttachment &&
         range.layerCount > 0 &&
         range.levelCount > 0) //this is done automatically when constructing render pass
       {
-        auto srcImageAccessPattern = GetSrcImageAccessPattern(srcUsageType);
-        auto dstImageAccessPattern = GetDstImageAccessPattern(dstUsageType);
-        auto imageBarrier = vk::ImageMemoryBarrier()
-          .setSrcAccessMask(srcImageAccessPattern.accessMask)
-          .setOldLayout(srcImageAccessPattern.layout)
-          .setDstAccessMask(dstImageAccessPattern.accessMask)
-          .setNewLayout(dstImageAccessPattern.layout)
+        auto src_image_access_pattern = GetSrcImageAccessPattern(src_usage_type);
+        auto dst_image_access_pattern = GetDstImageAccessPattern(dst_usage_type);
+        auto image_barrier = vk::ImageMemoryBarrier()
+          .setSrcAccessMask(src_image_access_pattern.access_mask)
+          .setOldLayout(src_image_access_pattern.layout)
+          .setDstAccessMask(dst_image_access_pattern.access_mask)
+          .setNewLayout(dst_image_access_pattern.layout)
           .setSubresourceRange(range)
-          .setImage(imageData->GetHandle());
+          .setImage(image_data->GetHandle());
 
-        if (srcImageAccessPattern.queueFamilyType == dstImageAccessPattern.queueFamilyType)
+        if (src_image_access_pattern.queue_family_type == dst_image_access_pattern.queue_family_type)
         {
-          imageBarrier
+          image_barrier
             .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
         }
         else
         {
-          imageBarrier
+          image_barrier
             .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
           /*imageBarrier
@@ -59,22 +59,22 @@ namespace legit
             .setDstQueueFamilyIndex(dstImageAccessPattern.queueFamilyIndex);*/
         }
         ImageBarrier barrier;
-        barrier.srcStage = srcImageAccessPattern.stage;
-        barrier.dstStage = dstImageAccessPattern.stage;
-        barrier.imageMemoryBarrier = imageBarrier;
+        barrier.src_stage = src_image_access_pattern.stage;
+        barrier.dst_stage = dst_image_access_pattern.stage;
+        barrier.image_memory_barrier = image_barrier;
         return barrier;
       }
       return {};
     }
     
-    legit::ImageUsageTypes TransitionImageSubresource(ImageSubresource imgSubresource, ImageUsageTypes newUsageType)
+    legit::ImageUsageTypes TransitionImageSubresource(ImageSubresource img_subresource, ImageUsageTypes new_usage_type)
     {
-      auto it = imgSubresourceToCurrUsage.find(imgSubresource);
-      if(it != imgSubresourceToCurrUsage.end())
+      auto it = img_subresource_to_curr_usage.find(img_subresource);
+      if(it != img_subresource_to_curr_usage.end())
       {
-        auto lastUsage = it->second;
-        it->second = newUsageType;
-        return lastUsage;
+        auto last_usage = it->second;
+        it->second = new_usage_type;
+        return last_usage;
       }
       
       // VUID-VkImageMemoryBarrier-oldLayout-01197
@@ -82,46 +82,46 @@ namespace legit
       // oldLayout must be VK_IMAGE_LAYOUT_UNDEFINED or the current layout of the image subresources affected by the barrier
 
 
-      auto baseUsage = imgSubresource.imageData->GetSubresourceBaseUsageType(imgSubresource.mipLevel, imgSubresource.arrayLayer);
-      imgSubresourceToCurrUsage[imgSubresource] = newUsageType;
-      return baseUsage;
+      auto base_usage = img_subresource.image_data->GetSubresourceBaseUsageType(img_subresource.mip_level, img_subresource.array_layer);
+      img_subresource_to_curr_usage[img_subresource] = new_usage_type;
+      return base_usage;
     }
     
-    std::vector<ImageBarrier> TransitionImageAndCreateBarriers(const legit::ImageView *imageView, ImageUsageTypes dstUsageType)
+    std::vector<ImageBarrier> TransitionImageAndCreateBarriers(const legit::ImageView *image_view, ImageUsageTypes dst_usage_type)
     {
       auto range = vk::ImageSubresourceRange()
-        .setAspectMask(imageView->GetImageData()->GetAspectFlags());
-      const legit::ImageData *imageData = imageView->GetImageData();
+        .setAspectMask(image_view->GetImageData()->GetAspectFlags());
+      const legit::ImageData *image_data = image_view->GetImageData();
       std::vector<ImageBarrier> barriers;
       
-      for (uint32_t arrayLayer = imageView->GetBaseArrayLayer(); arrayLayer < imageView->GetBaseArrayLayer() + imageView->GetArrayLayersCount(); arrayLayer++)
+      for (uint32_t array_layer = image_view->GetBaseArrayLayer(); array_layer < image_view->GetBaseArrayLayer() + image_view->GetArrayLayersCount(); array_layer++)
       {
         range
-          .setBaseArrayLayer(arrayLayer)
+          .setBaseArrayLayer(array_layer)
           .setLayerCount(1)
-          .setBaseMipLevel(imageView->GetBaseMipLevel())
+          .setBaseMipLevel(image_view->GetBaseMipLevel())
           .setLevelCount(0);
-        ImageUsageTypes prevSubresourceUsageType = ImageUsageTypes::None;
+        ImageUsageTypes prev_subresource_usage_type = ImageUsageTypes::None;
 
-        for (uint32_t mipLevel = imageView->GetBaseMipLevel(); mipLevel < imageView->GetBaseMipLevel() + imageView->GetMipLevelsCount(); mipLevel++)
+        for (uint32_t mip_level = image_view->GetBaseMipLevel(); mip_level < image_view->GetBaseMipLevel() + image_view->GetMipLevelsCount(); mip_level++)
         {
-          auto lastUsageType = TransitionImageSubresource({imageView->GetImageData(), mipLevel, arrayLayer}, dstUsageType);
-          if (prevSubresourceUsageType != lastUsageType)
+          auto last_usage_type = TransitionImageSubresource({image_view->GetImageData(), mip_level, array_layer}, dst_usage_type);
+          if (prev_subresource_usage_type != last_usage_type)
           {
-            if(auto maybeBarrier = CreateImageBarrierIfNeeded(imageView->GetImageData(), range, prevSubresourceUsageType, dstUsageType))
+            if(auto maybe_barrier = CreateImageBarrierIfNeeded(image_view->GetImageData(), range, prev_subresource_usage_type, dst_usage_type))
             {
-              barriers.push_back(*maybeBarrier);
+              barriers.push_back(*maybe_barrier);
             }
             range
-              .setBaseMipLevel(mipLevel)
+              .setBaseMipLevel(mip_level)
               .setLevelCount(0);
-            prevSubresourceUsageType = lastUsageType;
+            prev_subresource_usage_type = last_usage_type;
           }
           range.levelCount++;
         }
-        if(auto maybeBarrier = CreateImageBarrierIfNeeded(imageView->GetImageData(), range, prevSubresourceUsageType, dstUsageType))
+        if(auto maybe_barrier = CreateImageBarrierIfNeeded(image_view->GetImageData(), range, prev_subresource_usage_type, dst_usage_type))
         {
-          barriers.push_back(*maybeBarrier);
+          barriers.push_back(*maybe_barrier);
         }
       }
       
@@ -130,33 +130,33 @@ namespace legit
     
     struct BufferBarrier
     {
-      vk::BufferMemoryBarrier bufferMemoryBarrier;
-      vk::PipelineStageFlags srcStage;
-      vk::PipelineStageFlags dstStage;
+      vk::BufferMemoryBarrier buffer_memory_barrier;
+      vk::PipelineStageFlags src_stage;
+      vk::PipelineStageFlags dst_stage;
     };
     
-    static std::optional<BufferBarrier> CreateBufferBufferBarrierIfNeeded(const legit::Buffer *buffer, BufferUsageTypes srcUsageType, BufferUsageTypes dstUsageType)
+    static std::optional<BufferBarrier> CreateBufferBufferBarrierIfNeeded(const legit::Buffer *buffer, BufferUsageTypes src_usage_type, BufferUsageTypes dst_usage_type)
     {
-      if (IsBufferBarrierNeeded(srcUsageType, dstUsageType))
+      if (IsBufferBarrierNeeded(src_usage_type, dst_usage_type))
       {
-        auto srcBufferAccessPattern = GetSrcBufferAccessPattern(srcUsageType);
-        auto dstBufferAccessPattern = GetDstBufferAccessPattern(dstUsageType);
-        auto bufferBarrier = vk::BufferMemoryBarrier()
-          .setSrcAccessMask(srcBufferAccessPattern.accessMask)
+        auto src_buffer_access_pattern = GetSrcBufferAccessPattern(src_usage_type);
+        auto dst_buffer_access_pattern = GetDstBufferAccessPattern(dst_usage_type);
+        auto buffer_barrier = vk::BufferMemoryBarrier()
+          .setSrcAccessMask(src_buffer_access_pattern.access_mask)
           .setOffset(0)
           .setSize(VK_WHOLE_SIZE)
-          .setDstAccessMask(dstBufferAccessPattern.accessMask)
+          .setDstAccessMask(dst_buffer_access_pattern.access_mask)
           .setBuffer(buffer->GetHandle());
 
-        if (srcBufferAccessPattern.queueFamilyType == dstBufferAccessPattern.queueFamilyType)
+        if (src_buffer_access_pattern.queue_family_type == dst_buffer_access_pattern.queue_family_type)
         {
-          bufferBarrier
+          buffer_barrier
             .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
         }
         else
         {
-          bufferBarrier
+          buffer_barrier
             .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED);
           /*imageBarrier
@@ -164,41 +164,41 @@ namespace legit
           .setDstQueueFamilyIndex(dstImageAccessPattern.queueFamilyIndex);*/
         }
         BufferBarrier barrier;
-        barrier.srcStage = srcBufferAccessPattern.stage;
-        barrier.dstStage = dstBufferAccessPattern.stage;
-        barrier.bufferMemoryBarrier = bufferBarrier;
+        barrier.src_stage = src_buffer_access_pattern.stage;
+        barrier.dst_stage = dst_buffer_access_pattern.stage;
+        barrier.buffer_memory_barrier = buffer_barrier;
         return barrier;
       }
       return {};
     }
     
-    legit::BufferUsageTypes TransitionBuffer(const legit::Buffer *buffer, BufferUsageTypes newUsageType)
+    legit::BufferUsageTypes TransitionBuffer(const legit::Buffer *buffer, BufferUsageTypes new_usage_type)
     {
-      auto it = bufferToCurrUsage.find(buffer);
-      if(it != bufferToCurrUsage.end())
+      auto it = buffer_to_curr_usage.find(buffer);
+      if(it != buffer_to_curr_usage.end())
       {
-        auto lastUsage = it->second;
-        it->second = newUsageType;
-        return lastUsage;
+        auto last_usage = it->second;
+        it->second = new_usage_type;
+        return last_usage;
       }
-      auto baseUsage = BufferUsageTypes::None;
-      bufferToCurrUsage[buffer] = newUsageType;
-      return baseUsage;
+      auto base_usage = BufferUsageTypes::None;
+      buffer_to_curr_usage[buffer] = new_usage_type;
+      return base_usage;
     }
 
-    std::vector<BufferBarrier> TransitionBufferAndCreateBarriers(const legit::Buffer *buffer, BufferUsageTypes dstUsageType)
+    std::vector<BufferBarrier> TransitionBufferAndCreateBarriers(const legit::Buffer *buffer, BufferUsageTypes dst_usage_type)
     {
-      auto lastUsageType = TransitionBuffer(buffer, dstUsageType);
-      std::vector<BufferBarrier> bufferBarriers;
-      if(auto maybeBarrier = CreateBufferBufferBarrierIfNeeded(buffer, lastUsageType, dstUsageType))
+      auto last_usage_type = TransitionBuffer(buffer, dst_usage_type);
+      std::vector<BufferBarrier> buffer_barriers;
+      if(auto maybe_barrier = CreateBufferBufferBarrierIfNeeded(buffer, last_usage_type, dst_usage_type))
       {
-        bufferBarriers.push_back(*maybeBarrier);
+        buffer_barriers.push_back(*maybe_barrier);
       }
-      return bufferBarriers;
+      return buffer_barriers;
     }
 
     
-    std::map<ImageSubresource, legit::ImageUsageTypes> imgSubresourceToCurrUsage;
-    std::map<const legit::Buffer*, legit::BufferUsageTypes> bufferToCurrUsage;
+    std::map<ImageSubresource, legit::ImageUsageTypes> img_subresource_to_curr_usage;
+    std::map<const legit::Buffer*, legit::BufferUsageTypes> buffer_to_curr_usage;
   };
 }
